@@ -1,4 +1,4 @@
-import {recess,glass,slab,f,shade,foliage,inkPath,wash,hatch} from '../depth/engine.js';
+import {recess,glass,slab,f,shade,foliage,inkPath,wash,hatch,patternFill} from '../depth/engine.js';
 export const meta={id:'tray-balcony',name:'Tray Balcony',cat:'Balcony & Railing',w:9,h:7.5,depth:48,c1:'#f6f1e6',c2:'#a9744f'};
 export function draw(p){const r=recess(p,shade(p.c2,-0.5));
  let s=r.svg+glass(p,r.ix,r.iy,r.iw,r.ih*0.82);
@@ -15,8 +15,8 @@ export function draw(p){const r=recess(p,shade(p.c2,-0.5));
  // downlights in soffit
  for(let i=0;i<4;i++)s+=`<circle cx="${f(r.ix+r.iw*(0.15+i*0.23))}" cy="${f(r.iy+0.12)}" r="0.09" fill="#ffe2ae"/>`;
  // curved balcony front (reference language): cream wash band, rounded corner, hatch under
- s+=inkPath(`M${f(p.x)},${f(p.y+p.h-2.9)} L${f(p.x+p.w-1.15)},${f(p.y+p.h-2.9)} Q${f(p.x+p.w)},${f(p.y+p.h-2.9)} ${f(p.x+p.w)},${f(p.y+p.h-1.2)} L${f(p.x+p.w)},${f(p.y+p.h)} L${f(p.x)},${f(p.y+p.h)} Z`,0.06,'#f1ead9');
- s+=wash(p.x,p.y+p.h-2.9,p.w,2.9,'#e6dcc4',p.id+'curve',0.85);
- s+=hatch(p.x+p.w*0.62,p.y+p.h-2.85,p.w*0.38,2.8,p.id+'ch',0.28,0.17);
- s+=foliage(p.x+0.25,p.y+p.h-3.35,p.w-0.5,0.45,'#6f9163',17,0.5);
+ s+=inkPath(`M${f(p.x)},${f(p.y+p.h-Math.min(2.2,p.h*0.42))} L${f(p.x+p.w-1.15)},${f(p.y+p.h-Math.min(2.2,p.h*0.42))} Q${f(p.x+p.w)},${f(p.y+p.h-Math.min(2.2,p.h*0.42))} ${f(p.x+p.w)},${f(p.y+p.h-1.2)} L${f(p.x+p.w)},${f(p.y+p.h)} L${f(p.x)},${f(p.y+p.h)} Z`,0.06,'#f1ead9');
+ s+=wash(p.x,p.y+p.h-Math.min(2.2,p.h*0.42),p.w,Math.min(2.2,p.h*0.42),'#e6dcc4',p.id+'curve',0.85); s+=patternFill('concrete',p.x,p.y+p.h-Math.min(2.2,p.h*0.42),p.w,Math.min(2.2,p.h*0.42),'#e6dcc4',p.id+'cb',0.30);
+ s+=hatch(p.x+p.w*0.62,p.y+p.h-Math.min(2.2,p.h*0.42),p.w*0.38,Math.min(2.2,p.h*0.42),p.id+'ch',0.28,0.17);
+ s+=foliage(p.x+0.25,p.y+p.h-Math.min(2.2,p.h*0.42)-0.45,p.w-0.5,0.45,'#6f9163',17,0.5);
  return s;}
