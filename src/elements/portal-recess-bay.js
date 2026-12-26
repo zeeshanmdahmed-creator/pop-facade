@@ -1,5 +1,5 @@
 import {recess,glass,woodSlats,frame,f,shade,ink,hatch} from '../depth/engine.js';
-export const meta={id:'portal-recess-bay',name:'Portal Recess Bay',cat:'Frames & Recesses',w:8,h:10.5,depth:30,c1:'#f7f2e7',c2:'#a9744f'};
+export const meta={id:'portal-recess-bay',name:'Portal Recess Bay',cat:'Structural & Projections',w:8,h:10.5,depth:30,c1:'#f7f2e7',c2:'#a9744f'};
 export function draw(p){const r=recess(p,shade(p.c2,-0.55));
  return r.svg+glass(p,r.ix,r.iy,r.iw,r.ih)
  +woodSlats(r.ix+r.iw*0.68,r.iy,r.iw*0.32,r.ih,p.c2,p.id)
