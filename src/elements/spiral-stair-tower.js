@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch} from '../depth/engine.js';
-export const meta={id:'spiral-stair-tower',name:'Spiral Stair Tower',cat:'Signature Elements',w:5.5,h:13,depth:36,c1:'#e8dcc2',c2:'#3a3a3e',dyn:[{key:'steps',label:'Step count',min:8,max:24,step:1,def:15}],states:['Open','Lit']};
+export const meta={id:'spiral-stair-tower',name:'Spiral Stair Tower',cat:'Signature',w:5.5,h:13,depth:36,c1:'#e8dcc2',c2:'#3a3a3e',dyn:[{key:'steps',label:'Step count',min:8,max:24,step:1,def:15}],states:['Open','Lit']};
 export function draw(p){const cx=p.x+p.w/2,rx=p.w/2;
  let s=`<path d="M${p.x},${f(p.y+.7)} Q${f(cx)},${f(p.y-.55)} ${f(p.x+p.w)},${f(p.y+.7)} L${f(p.x+p.w)},${p.y+p.h} L${p.x},${p.y+p.h} Z" fill="${p.c1}"/>`;
  s+=`<path d="M${f(p.x+rx*.35)},${f(p.y+.75)} Q${f(cx)},${f(p.y+.05)} ${f(p.x+p.w-rx*.35)},${f(p.y+.75)} L${f(p.x+p.w-rx*.35)},${p.y+p.h} L${f(p.x+rx*.35)},${p.y+p.h} Z" fill="#b9cdd2" opacity=".55"/>`;
