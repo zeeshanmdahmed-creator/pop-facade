@@ -1,5 +1,5 @@
 import {f,shade,ink} from '../depth/engine.js';
-export const meta={id:'glass-fin-railing',name:'Glass Fin Railing',cat:'Balcony & Railing',w:9,h:3.5,depth:8,c1:'#3c3c40',c2:'#c9d9dc'};
+export const meta={id:'glass-fin-railing',name:'Glass Fin Railing',cat:'Railings & Parapet',w:9,h:3.5,depth:8,c1:'#3c3c40',c2:'#c9d9dc'};
 export function draw(p){let s=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${p.c2}" opacity="0.30"/>
  <polygon points="${f(p.x+p.w*0.15)},${p.y+p.h} ${f(p.x+p.w*0.45)},${p.y} ${f(p.x+p.w*0.58)},${p.y} ${f(p.x+p.w*0.28)},${p.y+p.h}" fill="#fff" opacity="0.22"/>`;
  const n=Math.max(3,Math.round(p.w/1.5));
