@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch,glass,ret} from '../depth/engine.js';
-export const meta={id:'cantilevered-cube-room',name:'Cantilevered Cube Room',cat:'Signature Elements',w:8,h:7,depth:60,c1:'#3a3a3e',c2:'#c3d5da',dyn:[{key:'projection',label:'Cube projection',min:0.3,max:2.4,step:0.1,def:1.6}],states:['Glass','Solid']};
+export const meta={id:'cantilevered-cube-room',name:'Cantilevered Cube Room',cat:'Signature',w:8,h:7,depth:60,c1:'#3a3a3e',c2:'#c3d5da',dyn:[{key:'projection',label:'Cube projection',min:0.3,max:2.4,step:0.1,def:1.6}],states:['Glass','Solid']};
 export function draw(p){const r=Math.min(p.dyn?.projection??1.6,ret(p.depth)+.8),fx=p.x, fy=p.y+r*.75, fw=p.w-r, fh=p.h-r*.75;
  let s=`<polygon points="${f(fx+fw*.15)},${f(fy+fh+.25)} ${f(fx+fw)},${f(fy+fh+.25)} ${f(p.x+p.w)},${f(p.y+p.h)} ${f(fx+fw*.3)},${f(p.y+p.h)}" fill="#3c3a36" opacity=".28"/>`;
  s+=hatch(fx+fw*.2,fy+fh+.2,fw*.75,.75,p.id+'cc',.35,.15);
