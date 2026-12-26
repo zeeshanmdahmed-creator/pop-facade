@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch} from '../depth/engine.js';
-export const meta={id:'sculpted-wave-parapet',name:'Sculpted Wave Parapet',cat:'Signature Elements',w:14,h:3.2,depth:10,c1:'#f2ecdd',c2:'#e8c48a',dyn:[{key:'amp',label:'Wave amplitude',min:0.1,max:1.8,step:0.05,def:1.15}],states:['Lit','Unlit']};
+export const meta={id:'sculpted-wave-parapet',name:'Sculpted Wave Parapet',cat:'Signature',w:14,h:3.2,depth:10,c1:'#f2ecdd',c2:'#e8c48a',dyn:[{key:'amp',label:'Wave amplitude',min:0.1,max:1.8,step:0.05,def:1.15}],states:['Lit','Unlit']};
 export function draw(p){const base=p.y+p.h,amp=Math.min(p.dyn?.amp??1.15,p.h*.55),mid=p.y+amp+.25;
  let top=`M${p.x},${f(mid)}`;for(let i=1;i<=36;i++){top+=` L${f(p.x+p.w*i/36)},${f(mid-Math.sin(i/36*Math.PI*2.6)*amp)}`;}
  let s=`<path d="${top} L${p.x+p.w},${base} L${p.x},${base} Z" fill="${p.c1}"/>`;
