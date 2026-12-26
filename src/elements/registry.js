@@ -13,7 +13,23 @@ import * as ribbon from './ribbon-window-deep-mullions.js';
 import * as pergola from './pergola-raft.js';
 import * as planter from './planter-lip-cascading-green.js';
 import * as parapet from './parapet-cap-light-slot.js';
-export const ELEMENTS = [portal,stepped,brow,tray,finRail,loggia,finScreen,folded,stone,corner,pivot,ribbon,pergola,planter,parapet]
+import * as origami from './origami-fold-facade.js';
+import * as waveRibbon from './wave-ribbon-balcony.js';
+import * as mashrabiya from './mashrabiya-geometric-screen.js';
+import * as cubeRoom from './cantilevered-cube-room.js';
+import * as spiral from './spiral-stair-tower.js';
+import * as treePorch from './tree-trunk-column-porch.js';
+import * as moonGate from './moon-gate-portal.js';
+import * as kinetic from './kinetic-fin-wall.js';
+import * as terraced from './terraced-step-balcony.js';
+import * as ringWin from './floating-ring-window.js';
+import * as zigzag from './zigzag-brick-weave.js';
+import * as waterfall from './glass-waterfall-corner.js';
+import * as sunFan from './sun-path-louvre-fan.js';
+import * as courtyard from './courtyard-void-frame.js';
+import * as waveParapet from './sculpted-wave-parapet.js';
+export const ELEMENTS = [portal,stepped,brow,tray,finRail,loggia,finScreen,folded,stone,corner,pivot,ribbon,pergola,planter,parapet,
+  origami,waveRibbon,mashrabiya,cubeRoom,spiral,treePorch,moonGate,kinetic,terraced,ringWin,zigzag,waterfall,sunFan,courtyard,waveParapet]
   .map(m=>({...m.meta, draw:m.draw}));
 export const byId = Object.fromEntries(ELEMENTS.map(e=>[e.id,e]));
 export const CATEGORIES = [...new Set(ELEMENTS.map(e=>e.cat))];
