@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch,foliage} from '../depth/engine.js';
-export const meta={id:'wave-ribbon-balcony',name:'Wave Ribbon Balcony',cat:'Signature Elements',w:12,h:5,depth:42,c1:'#f2ecdd',c2:'#9a6a42',dyn:[{key:'amp',label:'Wave amplitude',min:0.1,max:1.6,step:0.05,def:0.85}],states:['Planter','Bare']};
+export const meta={id:'wave-ribbon-balcony',name:'Wave Ribbon Balcony',cat:'Signature',w:12,h:5,depth:42,c1:'#f2ecdd',c2:'#9a6a42',dyn:[{key:'amp',label:'Wave amplitude',min:0.1,max:1.6,step:0.05,def:0.85}],states:['Planter','Bare']};
 export function draw(p){const top=p.y+p.h*.38,amp=Math.min(p.dyn?.amp??.85,p.h*.34);let wave=`M${f(p.x)},${f(top)}`;
  for(let i=1;i<=24;i++){const x=p.x+p.w*i/24,y=top+Math.sin(i/24*Math.PI*2.2)*amp;wave+=` L${f(x)},${f(y)}`;}
  let s=`<rect x="${f(p.x+.2)}" y="${p.y}" width="${f(p.w-.4)}" height="${f(p.h*.42)}" fill="#c9d9dc" opacity=".38"/>`;
