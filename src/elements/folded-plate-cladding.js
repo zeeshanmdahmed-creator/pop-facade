@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch,patternFill} from '../depth/engine.js';
-export const meta={id:'folded-plate-cladding',name:'Folded Plate Cladding',cat:'Cladding & Screens',w:6,h:9,depth:7,c1:'#e3dccb',c2:'#a8b0b2'};
+export const meta={id:'folded-plate-cladding',name:'Folded Plate Cladding',cat:'Cladding & Panels',w:6,h:9,depth:7,c1:'#e3dccb',c2:'#a8b0b2'};
 export function draw(p){let s=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${shade(p.c2,-0.4)}"/>`;
  const mod=1.0;
  for(let fx=p.x;fx<p.x+p.w-0.1;fx+=mod){
