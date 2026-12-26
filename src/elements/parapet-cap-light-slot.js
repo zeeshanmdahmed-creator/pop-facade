@@ -1,5 +1,5 @@
 import {f,shade,slab,ink,hatch} from '../depth/engine.js';
-export const meta={id:'parapet-cap-light-slot',name:'Parapet Cap, Light Slot',cat:'Roof & Planters',w:14,h:2.5,depth:6,c1:'#f6f0e2',c2:'#e8c48a'};
+export const meta={id:'parapet-cap-light-slot',name:'Parapet Cap, Light Slot',cat:'Railings & Parapet',w:14,h:2.5,depth:6,c1:'#f6f0e2',c2:'#e8c48a'};
 export function draw(p){let s=`<defs><linearGradient id="${p.id}-wash" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="${p.c2}" stop-opacity="0.4"/><stop offset="1" stop-color="${p.c2}" stop-opacity="0"/></linearGradient></defs>
  <rect x="${p.x}" y="${f(p.y+0.85)}" width="${p.w}" height="${f(p.h-0.85)}" fill="${p.c1}"/>
