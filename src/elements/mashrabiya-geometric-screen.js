@@ -1,5 +1,5 @@
 import {f,shade,ink,glass} from '../depth/engine.js';
-export const meta={id:'mashrabiya-geometric-screen',name:'Mashrabiya Geometric Screen',cat:'Signature Elements',w:8,h:9,depth:12,c1:'#8a5a33',c2:'#c3d5da',dyn:[{key:'density',label:'Screen density',min:3,max:9,step:1,def:5}],states:['Screen','Open']};
+export const meta={id:'mashrabiya-geometric-screen',name:'Mashrabiya Geometric Screen',cat:'Signature',w:8,h:9,depth:12,c1:'#8a5a33',c2:'#c3d5da',dyn:[{key:'density',label:'Screen density',min:3,max:9,step:1,def:5}],states:['Screen','Open']};
 export function draw(p){let s=glass(p,p.x,p.y,p.w,p.h,p.c2);
  const cell=p.w/Math.round(p.dyn?.density??5),cols=Math.ceil(p.w/cell),rows=Math.ceil(p.h/cell);
  let d=`M${p.x},${p.y} h${p.w} v${p.h} h${-p.w} Z `;
