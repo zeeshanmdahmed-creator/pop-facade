@@ -1,5 +1,5 @@
 import {recess,woodSlats,f,shade,ink,hatch} from '../depth/engine.js';
-export const meta={id:'pivot-entry-portal',name:'Pivot Entry Portal',cat:'Windows & Doors',w:6,h:9.5,depth:24,c1:'#a9744f',c2:'#4a4a4e'};
+export const meta={id:'pivot-entry-portal',name:'Pivot Entry Portal',cat:'Doors',w:6,h:9.5,depth:24,c1:'#a9744f',c2:'#4a4a4e'};
 export function draw(p){const r=recess({...p,c1:p.c2},shade(p.c1,-0.55));
  let s=r.svg;
  s+=woodSlats(r.ix,r.iy,r.iw*0.72,r.ih,p.c1,p.id,0.5);
