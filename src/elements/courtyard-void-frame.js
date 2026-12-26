@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch,tree,ret} from '../depth/engine.js';
-export const meta={id:'courtyard-void-frame',name:'Courtyard Void Frame',cat:'Signature Elements',w:9,h:10,depth:66,c1:'#f2ecdd',c2:'#6f9163',dyn:[{key:'treeSize',label:'Courtyard tree size',min:0.3,max:1,step:0.02,def:0.78}],states:['Tree','Empty void']};
+export const meta={id:'courtyard-void-frame',name:'Courtyard Void Frame',cat:'Signature',w:9,h:10,depth:66,c1:'#f2ecdd',c2:'#6f9163',dyn:[{key:'treeSize',label:'Courtyard tree size',min:0.3,max:1,step:0.02,def:0.78}],states:['Tree','Empty void']};
 export function draw(p){const r=Math.min(1.55,ret(p.depth)),ix=p.x+r,iy=p.y+r*.82,iw=p.w-2*r,ih=p.h-r*1.45;
  let s=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${p.c1}"/>`;
  s+=`<rect x="${f(ix)}" y="${f(iy)}" width="${f(iw)}" height="${f(ih)}" fill="#dfe9e4"/>`;
