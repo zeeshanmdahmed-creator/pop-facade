@@ -1,5 +1,5 @@
-import {recess,glass,f,shade,slab} from '../depth/engine.js';
-export const meta={id:'screened-loggia',name:'Screened Loggia',cat:'Balcony & Railing',w:10,h:8,depth:42,c1:'#a85f36',c2:'#f0e7d6'};
+import {recess,glass,f,shade,slab,ink,hatch} from '../depth/engine.js';
+export const meta={id:'screened-loggia',name:'Screened Loggia',cat:'Balcony & Railing',w:10,h:8,depth:42,c1:'#a97a56',c2:'#f6f0e2'};
 export function draw(p){const r=recess({...p,c1:p.c2},shade(p.c1,-0.6));
  let s=r.svg+glass(p,r.ix,r.iy,r.iw,r.ih);
  // perforated screen, true holes via even-odd path
@@ -14,7 +14,7 @@ export function draw(p){const r=recess({...p,c1:p.c2},shade(p.c1,-0.6));
      <rect x="${f(sx+sw)}" y="${f(sy)}" width="0.14" height="${f(sh)}" fill="${shade(p.c1,-0.3)}"/>`;
  // open half glass railing
  const ry=p.y+p.h-3.2;
- s+=`<rect x="${f(r.ix+r.iw*0.58)}" y="${f(ry)}" width="${f(r.iw*0.4)}" height="2.9" fill="#bfe0ea" opacity="0.28"/>
+ s+=`<rect x="${f(r.ix+r.iw*0.58)}" y="${f(ry)}" width="${f(r.iw*0.4)}" height="2.9" fill="#c9d9dc" opacity="0.28"/>
      <line x1="${f(r.ix+r.iw*0.58)}" y1="${f(ry)}" x2="${f(r.ix+r.iw*0.98)}" y2="${f(ry)}" stroke="#e8f6fa" stroke-width="0.08"/>`;
  s+=slab({...p,y:p.y+p.h-0.5,c1:p.c2},0.5,shade(p.c2,-0.3));
- return s;}
+ s+=hatch(r.ix+r.iw*0.55,r.iy,r.iw*0.45,r.ih*0.5,p.id+'lh',0.22,0.18)+ink(p.x,p.y,p.w,p.h,0.06);return s;}
