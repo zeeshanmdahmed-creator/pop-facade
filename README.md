@@ -1,5 +1,14 @@
-# PopFacade v0.1
-2D elevation studio where flat drawings read as 3D renders. 15 brand-new true-depth elements, one proof preset (30 ft G+2), black + vibrant pink UI, bright canvas.
-- Tap path: Library → category → element to add; drag on sheet; tap to select; Inspector tunes depth (0–72"), width, height, front/accent colours.
-- Export PNG / SVG. Dimensions toggle. Autosave in browser.
-- Pure SVG, no WebGL, no build step. `src/depth/engine.js` shared depth stack; one file per element in `src/elements/`.
+# PopFacade v0.2
+2D elevation studio where flat drawings read as 3D renders. 15 brand-new true-depth elements, proof preset (30 ft G+2), black + vibrant pink UI, bright canvas. Pure SVG, no WebGL, no build step.
+
+## Controls (Facade Studio parity, 2D-applicable)
+- Project: name/client, plot width, facing, floors G–G+4 (+/− floor), floor height, parapet, plinth, wall/accent colours
+- Presets: 3 built-in + save/load/delete custom presets, snapshots restore, blank, reset
+- Library: 15 elements, 5 named categories with tap paths, search, favourites ☆/★ + favourites-only
+- Canvas: drag, Shift-click multi-select, pan, zoom/Fit/Ctrl-wheel, grid, snap, dimensions, labels, measure tool, undo/redo, keyboard shortcuts, command palette (Ctrl+K)
+- Inspector: label, depth 0–72", width/height/X/Y, rotation, opacity, front/accent colours, material finishes, flip, lock, hide, layer order, align to plot, array, copy up a floor, duplicate, delete
+- Layers panel: select, reorder, hide/show
+- Sun & shadow: sun time, shadow strength, depth strength; backgrounds (day/sunset/white/blueprint); render modes Marker/Ink/Clay/Hand
+- Reference image overlay + opacity; autosave with status; share
+- Export: PNG, SVG, PDF, DXF (layered outlines), BOQ CSV + indicative estimate, project JSON save/load
+- Excluded (3D-only): Studio 3D/old 3D orbit, GLB/SKP/OBJ/IFC, walkthrough, HDRI, path-traced render
