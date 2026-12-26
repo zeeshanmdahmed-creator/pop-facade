@@ -1,7 +1,7 @@
-import {f,shade,ink} from '../depth/engine.js';
+import {f,shade,ink,patternFill} from '../depth/engine.js';
 export const meta={id:'shadow-gap-stone-field',name:'Shadow-Gap Stone Field',cat:'Cladding & Screens',w:6,h:10,depth:4,c1:'#d3c3a5',c2:'#8a7a63'};
-export function draw(p){let s=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="#241a10"/>`;
- const tw=2, th=1.65, gap=0.09; let row=0;
+export function draw(p){const brick=/a8|b0|9c|a85f/i.test(p.c1); let s=patternFill(brick?'brick':'stone',p.x,p.y,p.w,p.h,p.c1,p.id)+`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="#241a10" opacity="0.12"/>`;
+ if(brick) return s+ink(p.x,p.y,p.w,p.h,0.065); const tw=2, th=1.65, gap=0.09; let row=0;
  for(let ty=p.y+gap;ty<p.y+p.h-th+gap;ty+=th+gap,row++){
   const off=(row%2)*tw/2;
   for(let tx=p.x+gap-off;tx<p.x+p.w-gap;tx+=tw+gap){
