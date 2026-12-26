@@ -1,5 +1,5 @@
-import {f,shade} from '../depth/engine.js';
-export const meta={id:'pergola-raft',name:'Pergola Raft',cat:'Roof & Planters',w:11,h:1.6,depth:72,c1:'#8a5a33',c2:'#3a3f46'};
+import {f,shade,woodGrain,ink} from '../depth/engine.js';
+export const meta={id:'pergola-raft',name:'Pergola Raft',cat:'Roof & Planters',w:11,h:1.6,depth:72,c1:'#a9744f',c2:'#4a4a4e'};
 export function draw(p){let s='';
  // striped cast shadow below
  for(let fx=p.x+0.2;fx<p.x+p.w;fx+=1.0)
@@ -11,4 +11,8 @@ export function draw(p){let s='';
       <rect x="${f(fx)}" y="${p.y}" width="0.14" height="0.85" fill="${shade(p.c1,0.25)}"/>`;}
  s+=`<rect x="${f(p.x-0.15)}" y="${f(p.y+0.85)}" width="${f(p.w+0.3)}" height="0.22" fill="${p.c2}"/>
      <line x1="${f(p.x-0.15)}" y1="${f(p.y+0.85)}" x2="${f(p.x+p.w+0.15)}" y2="${f(p.y+0.85)}" stroke="#fff" stroke-opacity="0.4" stroke-width="0.04"/>`;
+ // rounded wood soffit raft (reference canopy)
+ s+=`<rect x="${f(p.x-0.25)}" y="${f(p.y-0.85)}" width="${f(p.w+0.5)}" height="1.95" rx="0.55" fill="#a9744f"/>`;
+ s+=woodGrain(p.x-0.1,p.y-0.72,p.w+0.2,1.72,p.c1,p.id+'raft',Math.max(2,Math.round(p.w/4)));
+ s+=ink(p.x-0.25,p.y-0.85,p.w+0.5,1.95,0.065,0.5);
  return s;}
