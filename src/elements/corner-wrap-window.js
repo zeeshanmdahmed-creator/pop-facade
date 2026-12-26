@@ -1,5 +1,5 @@
 import {glass,f,shade,ret,ink,hatch} from '../depth/engine.js';
-export const meta={id:'corner-wrap-window',name:'Corner Wrap Window',cat:'Windows & Doors',w:7,h:6,depth:14,c1:'#3c3c40',c2:'#c3d5da'};
+export const meta={id:'corner-wrap-window',name:'Corner Wrap Window',cat:'Windows',w:7,h:6,depth:14,c1:'#3c3c40',c2:'#c3d5da'};
 export function draw(p){const leg=p.w*0.3, fw=p.w-leg, r=ret(p.depth);
  let s=`<polygon points="${f(p.x+fw)},${p.y} ${f(p.x+p.w)},${f(p.y+r*0.75)} ${f(p.x+p.w)},${f(p.y+p.h-r*0.4)} ${f(p.x+fw)},${p.y+p.h}" fill="${shade(p.c2,-0.14)}"/>
  <polygon points="${f(p.x+fw+leg*0.25)},${f(p.y+r*0.2)} ${f(p.x+p.w-0.15)},${f(p.y+r*0.8)} ${f(p.x+p.w-0.15)},${f(p.y+p.h-r*0.55)} ${f(p.x+fw+leg*0.25)},${f(p.y+p.h-0.15)}" fill="#fff" opacity="0.14"/>`;
