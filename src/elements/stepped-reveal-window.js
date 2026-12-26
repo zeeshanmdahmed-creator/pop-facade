@@ -1,5 +1,5 @@
 import {recess,glass,frame,f,shade,ink,hatch} from '../depth/engine.js';
-export const meta={id:'stepped-reveal-window',name:'Stepped Reveal Window',cat:'Frames & Recesses',w:5,h:5,depth:18,c1:'#f5efe2',c2:'#8a5f3d'};
+export const meta={id:'stepped-reveal-window',name:'Stepped Reveal Window',cat:'Windows',w:5,h:5,depth:18,c1:'#f5efe2',c2:'#8a5f3d'};
 export function draw(p){let s='',cur={...p};
  for(let i=0;i<3;i++){const r=recess({...cur,depth:p.depth/3,id:p.id+'s'+i},shade(p.c1,-0.5-i*0.1));s+=r.svg;
   cur={...cur,x:r.ix,y:r.iy,w:r.iw,h:r.ih};}
