@@ -1,43 +1,84 @@
 import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK } from './depth/engine.js';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js';
 
-const PRESET = [
-  // Proof preset recomposed narrow G+2 in reference language (all 15, not a copy)
-  ['pergola-raft',16.13,2.1,11.61,1.7,72,'#a9744f','#4a4a4e'],
-  ['parapet-cap-light-slot',10.71,4.6,9.03,2.2,6,'#f6f0e2','#e8c48a'],
-  ['ribbon-window-deep-mullions',11.06,7.1,7.40,1.9,12,'#3c3c40','#c3d5da'],
-  ['corner-wrap-window',23.10,5.6,5.50,5.2,14,'#3c3c40','#c3d5da'],
-  ['tray-balcony',10.71,9.6,17.72,6.4,48,'#f6f1e6','#a9744f'],
-  ['planter-lip-cascading-green',10.71,16.05,17.72,1.7,15,'#f2ecdd','#6f9163'],
-  ['portal-recess-bay',11.06,18.0,7.57,5.2,30,'#f7f2e7','#a9744f'],
-  ['stepped-reveal-window',19.05,17.9,3.10,3.6,18,'#f5efe2','#8a5f3d'],
-  ['deep-fin-screen',22.92,18.0,5.33,5.2,10,'#8a7a63','#b9cdd2'],
-  ['glass-fin-railing',11.23,21.9,7.22,1.9,8,'#3c3c40','#c9d9dc'],
-  ['floating-slab-brow',9.34,23.7,21.33,1.15,36,'#4a4a4e','#a9744f'],
-  ['pivot-entry-portal',10.88,25.1,4.47,4.9,24,'#a9744f','#4a4a4e'],
-  ['screened-loggia',15.87,25.1,5.33,4.9,42,'#a97a56','#f6f0e2'],
-  ['folded-plate-cladding',21.63,25.1,3.10,4.9,7,'#e3dccb','#a8b0b2'],
-  ['shadow-gap-stone-field',25.16,25.1,3.27,4.9,4,'#d3c3a5','#8a7a63'],
+
+// v0.4 proof presets echoing the 3 reference sheets (not verbatim copies)
+const PRESET_A = [ // Dimensioned 30 ft sheet (Khalid language)
+  ['pergola-raft',18.5,9.8,11,1.2,36,'#8a6a4a','#3a3a3e'],
+  ['parapet-cap-light-slot',7.6,11.0,9.5,1.6,6,'#e8e2d4','#c9a86a'],
+  ['glass-fin-railing',7.6,12.5,10.2,1.5,8,'#3a3a3e','#c9d9dc'],
+  ['ribbon-window-deep-mullions',20.6,12.6,11.4,1.9,12,'#3a3a3e','#c3d5da'],
+  ['screened-loggia',7.6,14.4,10.5,8.8,18,'#8f8a7c','#f2eee2'],
+  ['deep-fin-screen',18.3,14.4,2.2,8.8,10,'#6e6252','#b9cdd2'],
+  ['portal-recess-bay',20.8,14.8,11,8.4,30,'#3f3f44','#9a6a42'],
+  ['corner-wrap-window',28.6,14.8,4.2,8.4,14,'#3a3a3e','#c3d5da'],
+  ['planter-lip-cascading-green',20.8,22.3,11,1.2,15,'#e6dfcd','#6f8560'],
+  ['floating-slab-brow',6.6,23.3,26.8,1.0,36,'#333338','#8a6a4a'],
+  ['pivot-entry-portal',8,24.5,7.6,4.2,18,'#4c4c50','#333338'],
+  ['stepped-reveal-window',16,24.5,3,4.2,14,'#efe9da','#8a5f3d'],
+  ['folded-plate-cladding',19.4,24.5,4.2,4.2,7,'#e3dccb','#a8b0b2'],
+  ['shadow-gap-stone-field',24,24.5,8.6,4.2,4,'#ddd6c6','#8a7a63'],
+  ['tray-balcony',20.8,19.2,11,3.2,36,'#f2ecdd','#9a6a42'],
 ];
+const PRESET_B = [ // Sepia 30 ft G+2 (wood hatch / C-frame / planter balconies)
+  ['pergola-raft',8,6.3,10.5,1.3,48,'#9a6a42','#3a3a3e'],
+  ['parapet-cap-light-slot',20,6.2,12.5,1.6,6,'#efe8d8','#c9a86a'],
+  ['deep-fin-screen',8,7.8,4.6,7.2,10,'#9a6a42','#c3d5da'],
+  ['folded-plate-cladding',13,7.8,7,7.2,7,'#e8e0cc','#b5aca0'],
+  ['ribbon-window-deep-mullions',21,8.6,11,2.3,12,'#3a3a3e','#c3d5da'],
+  ['glass-fin-railing',21,11.2,11,1.7,8,'#3a3a3e','#c9d9dc'],
+  ['portal-recess-bay',20.5,13.2,12.3,8.6,36,'#3f3f44','#9a6a42'],
+  ['corner-wrap-window',24.2,15.4,8.4,6.4,14,'#3a3a3e','#c3d5da'],
+  ['tray-balcony',8,15.2,11.5,4.6,42,'#e9dfc8','#9a6a42'],
+  ['planter-lip-cascading-green',8,19.7,11.5,1.3,15,'#e2d6ba','#6f8560'],
+  ['tray-balcony',8,21.0,11.5,3.2,36,'#e9dfc8','#9a6a42'],
+  ['floating-slab-brow',7.6,24.0,25.4,0.9,30,'#4a4238','#9a6a42'],
+  ['screened-loggia',8,25.1,6.8,3.6,18,'#7a6a52','#f2eee2'],
+  ['stepped-reveal-window',15.2,25.1,2.8,3.6,14,'#efe9da','#8a5f3d'],
+  ['pivot-entry-portal',18.4,25.1,3.8,3.6,24,'#9a6a42','#3a3a3e'],
+  ['shadow-gap-stone-field',22.6,25.1,10.2,3.6,4,'#d8cbb2','#8a7a63'],
+];
+const PRESET_C = [ // Brick curved sheet (aged cream, brick hatch, timber shutters)
+  ['parapet-cap-light-slot',9.3,6.3,8,1.5,6,'#e8dcc2','#c9a86a'],
+  ['pergola-raft',16.5,6.2,10.5,1.4,48,'#a85f36','#5a4632'],
+  ['shadow-gap-stone-field',9.3,8.0,9,8,4,'#b06a3e','#7a4a2c'],
+  ['tray-balcony',18.6,8.0,9.4,5.6,42,'#f0e6d0','#9a6a42'],
+  ['corner-wrap-window',25.6,8.0,4.4,5.6,14,'#4a3d2c','#c3d5da'],
+  ['glass-fin-railing',18.6,13.4,9.4,1.3,8,'#4a3d2c','#c9d9dc'],
+  ['deep-fin-screen',19,14.9,5.2,5.4,10,'#a97a4e','#e8dcc2'],
+  ['stepped-reveal-window',24.6,15.2,4.2,4.6,16,'#f0e6d0','#8a5f3d'],
+  ['portal-recess-bay',9.5,16.4,9.6,6.6,36,'#e8dcc2','#9a6a42'],
+  ['ribbon-window-deep-mullions',19.4,20.6,8.6,1.8,12,'#4a3d2c','#c3d5da'],
+  ['floating-slab-brow',9,22.9,20.6,0.95,36,'#d8cbb0','#9a6a42'],
+  ['planter-lip-cascading-green',9.5,23.7,9.6,1.1,15,'#e2d6ba','#6f8560'],
+  ['screened-loggia',9.3,25.0,3.4,3.7,14,'#b06a3e','#f2eee2'],
+  ['pivot-entry-portal',13.2,25.0,7.8,3.7,20,'#cbbfa4','#5a4632'],
+  ['folded-plate-cladding',21.4,25.0,6.2,3.7,7,'#e3d4b8','#a89880'],
+];
+const PRESET = PRESET_A;
 const MATERIALS = [
   ['Teak','#8a5a33'],['Walnut','#5a3a24'],['Stone','#c9b393'],['Brick','#a85f36'],
   ['Concrete','#b9bcc0'],['Charcoal ACP','#3a3f46'],['Ivory','#f2ead9'],['Terracotta','#b56545'],
   ['Glass tint','#9fc6d8'],['Sage','#8aa382'],['Pink pop','#ff2e88'],['Black','#17171c'],
 ];
+const GROUND=28.7;
 let uid = 0;
 const mk = a => ({uid:++uid,type:a[0],x:a[1],y:a[2],w:a[3],h:a[4],depth:a[5],c1:a[6],c2:a[7],
   label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false});
-const defaultProject = () => ({name:'Proof Preset — 21 ft G+2 Sketch Residence',client:'',plot:21,facing:'South',
-  floors:2,floorH:10.5,parapet:2.5,plinth:1.5,wall:'#f7f3ea',accent:'#4a4a4e'});
-let S = {items:PRESET.map(mk), project:defaultProject(),
-  view:{zoom:1,panX:0,panY:0,grid:false,snap:true,dims:false,labels:false,bg:'sketch',mode:'sketch',
+const scalePreset=(arr,designTop)=>{const {top}=building();const k=(GROUND-top)/(GROUND-designTop);
+  return arr.map(a=>{const m=mk(a);m.y=top+(m.y-designTop)*k;m.h*=k;return m;});};
+const defaultProject = () => ({name:'Dimensioned 30 ft Residence',client:'CLIENT NAME',plot:30,facing:'South',
+  floors:1,floorH:11,parapet:3,plinth:1.5,wall:'#efe9da',accent:'#3a3a3e',
+  drawing:'A-01',scale:'1:100',sheetTitle:'FRONT ELEVATION',detail:false});
+let S = {items:PRESET_A.map(a=>{const m=mk(a);const k=21.2/18;m.y=7.5+(m.y-10.7)*k;m.h*=k;return m;}), project:defaultProject(),
+  view:{zoom:1,panX:0,panY:0,grid:false,snap:true,dims:true,labels:false,bg:'sheet',mode:'technical',car:true,human:true,leaders:true,
         sun:14.5,shadow:70,depthScale:100,measure:false},
   favs:[], customPresets:[], snapshots:[], refImg:'', refOp:0, boqRate:1800};
 let selected = new Set(), measurePts = [], history = [], future = [], restoring = false;
 
-try { const s = JSON.parse(localStorage.getItem('popfacade-v03') || 'null');
+try { const s = JSON.parse(localStorage.getItem('popfacade-v04') || 'null');
   if (s && Array.isArray(s.items)) { S = {...S,...s, view:{...S.view,...s.view}, project:{...S.project,...s.project}}; }
-  else { const old = JSON.parse(localStorage.getItem('popfacade-v02') || 'null');
+  else { const old = JSON.parse(localStorage.getItem('popfacade-v03') || localStorage.getItem('popfacade-v02') || 'null');
     if (old) { S.favs=old.favs||[]; S.customPresets=old.customPresets||[]; S.snapshots=old.snapshots||[];
       S.boqRate=old.boqRate||1800; } }
 } catch(e) {}
@@ -56,85 +97,226 @@ function undo(){ if(!history.length) return; future.push(JSON.stringify({items:S
 function redo(){ if(!future.length) return; history.push(JSON.stringify({items:S.items,project:S.project})); restore(future.pop()); }
 let saveTimer=null;
 function autosave(){ $('saveState').textContent='Saving…'; clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{ try{ localStorage.setItem('popfacade-v03',JSON.stringify(S));
+  saveTimer=setTimeout(()=>{ try{ localStorage.setItem('popfacade-v04',JSON.stringify(S));
     $('saveState').textContent='Autosaved ✓'; }catch(e){ $('saveState').textContent='Autosave failed — storage full'; } },250); }
 
-function building(){ const p=S.project, bw=Math.min(33,Math.max(14,p.plot*0.933)), bx=20-bw/2;
-  const total=(p.floors+1)*p.floorH+p.parapet+p.plinth, top=Math.max(1.2,30-total*0.85); return {bw,bx,total,top}; }
+function building(){ const p=S.project, bw=Math.min(27,Math.max(13,p.plot*0.86)), bx=20-bw/2;
+  const total=(p.floors+1)*p.floorH+p.parapet+p.plinth;
+  const hUnits=Math.min(23,total*0.80), top=GROUND-hUnits; return {bw,bx,total,top,ground:GROUND}; }
+/* ---------- Technical sheet annotations ---------- */
+const SERIF="Georgia,'Times New Roman',serif", SANS="Inter,system-ui,sans-serif";
+function dimChainH(x1,x2,y,segs,unit='"'){
+  // segments: fractions of total; labels in inches if unit " else ft
+  let s=`<g stroke="${INK}" stroke-width="0.035" font-family="${SANS}" font-size="0.62" fill="${INK}">`;
+  s+=`<line x1="${f(x1)}" y1="${f(y)}" x2="${f(x2)}" y2="${f(y)}"/>`;
+  let cx=x1; const pts=[x1];
+  segs.forEach(fr=>{cx+=(x2-x1)*fr;pts.push(cx);});
+  pts.forEach(px=>{s+=`<line x1="${f(px)}" y1="${f(y-0.55)}" x2="${f(px)}" y2="${f(y+0.28)}"/>
+    <path d="M${f(px-0.14)},${f(y+0.14)} L${f(px+0.14)},${f(y-0.14)}" stroke-width="0.05"/>`;});
+  for(let i=0;i<segs.length;i++){const mx=(pts[i]+pts[i+1])/2;
+    const val=unit==='"'?Math.round(segs[i]*S.project.plot*12)+'"':(segs[i]*S.project.plot).toFixed(0)+' ft';
+    s+=`<text x="${f(mx)}" y="${f(y-0.22)}" text-anchor="middle" stroke="none">${val}</text>`;}
+  return s+'</g>';
+}
+function dimChainV(x,y1,y2,segs){
+  let s=`<g stroke="${INK}" stroke-width="0.035" font-family="${SANS}" font-size="0.6" fill="${INK}">`;
+  s+=`<line x1="${f(x)}" y1="${f(y1)}" x2="${f(x)}" y2="${f(y2)}"/>`;
+  let cy=y1; const pts=[y1]; segs.forEach(fr=>{cy+=(y2-y1)*fr;pts.push(cy);});
+  pts.forEach(py=>{s+=`<line x1="${f(x-0.28)}" y1="${f(py)}" x2="${f(x+0.55)}" y2="${f(py)}"/>
+    <path d="M${f(x-0.14)},${f(py+0.14)} L${f(x+0.14)},${f(py-0.14)}" stroke-width="0.05"/>`;});
+  const totalIn=Math.round(building().total*12);
+  for(let i=0;i<segs.length;i++){const my=(pts[i]+pts[i+1])/2;
+    s+=`<text x="${f(x-0.35)}" y="${f(my)}" text-anchor="middle" stroke="none" transform="rotate(-90 ${f(x-0.35)} ${f(my)})">${Math.round(segs[i]*totalIn)}"</text>`;}
+  return s+'</g>';
+}
+const LEADER_NAMES={'screened-loggia':'PERFORATED SCREEN','parapet-cap-light-slot':'PARAPET',
+ 'glass-fin-railing':'GLASS BALUSTRADE','pivot-entry-portal':'SLATTED GATE','deep-fin-screen':'WOOD CLADDING',
+ 'folded-plate-cladding':'CONCRETE PANEL','corner-wrap-window':'GLASS HATCH','shadow-gap-stone-field':'STONE / BRICK FIELD',
+ 'tray-balcony':'PLANTER BALCONY','pergola-raft':'PERGOLA AT TERRACE','portal-recess-bay':'RECESSED BAY',
+ 'ribbon-window-deep-mullions':'RIBBON WINDOW','planter-lip-cascading-green':'PLANTER LIP',
+ 'floating-slab-brow':'SLAB BAND','stepped-reveal-window':'STEPPED REVEAL WINDOW'};
+function leaders(){
+  if(!S.view.leaders) return '';
+  const {bx,bw}=building();
+  const picks=[]; const seen=new Set();
+  // prefer signature elements, max 3 left + 3 right
+  const order=['screened-loggia','deep-fin-screen','folded-plate-cladding','pivot-entry-portal',
+    'parapet-cap-light-slot','glass-fin-railing','corner-wrap-window','shadow-gap-stone-field','pergola-raft','tray-balcony'];
+  for(const t of order){ const it=S.items.find(i=>i.type===t&&!i.hidden);
+    if(it&&!seen.has(t)){seen.add(t);picks.push(it);} if(picks.length>=6)break; }
+  let s=`<g font-family="${SANS}" font-size="0.52" fill="${INK}" stroke="${INK}" stroke-width="0.032">`;
+  picks.sort((a,b)=>a.y-b.y);
+  let lastTy={left:4.6,right:4.6};
+  picks.forEach((it,i)=>{
+    const left=(it.x+it.w/2)<20;
+    const tx=left?1.1:38.9, anchor=left?'start':'end';
+    const px=left?it.x+it.w*0.25:it.x+it.w*0.75, py=it.y+it.h*0.35;
+    const side=left?'left':'right'; let ty=Math.max(5.2,Math.min(26.5,py)); ty=Math.max(ty,lastTy[side]+1.55); lastTy[side]=ty;
+    const elbowX=left?bx-1.15:bx+bw+1.15;
+    s+=`<path d="M${f(px)},${f(py)} L${f(elbowX)},${f(ty+0.25)} L${f(left?tx+3.4:tx-3.4)},${f(ty+0.25)}" fill="none"/>
+        <circle cx="${f(px)}" cy="${f(py)}" r="0.09" fill="${INK}"/>
+        <text x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor}" stroke="none" font-weight="600">${LEADER_NAMES[it.type]||it.type}</text>`;
+  });
+  return s+'</g>';
+}
+function levelMarkers(){
+  const p=S.project,{bx,bw,top}=building(); let s=`<g font-family="${SANS}" font-size="0.6" fill="${INK}" stroke="${INK}" stroke-width="0.035">`;
+  for(let i=0;i<=p.floors+1;i++){
+    const y=GROUND-(GROUND-top)*i/(p.floors+1);
+    const m=(i*p.floorH*0.3048).toFixed(2);
+    const label=i===p.floors+1?`+${(p.totalHeightM||((p.floors+1)*p.floorH*0.3048)).toFixed(2)}m (Roof)`:`+${m}m`;
+    s+=`<line x1="${f(bx+bw+0.3)}" y1="${f(y)}" x2="38.9" y2="${f(y)}" stroke-dasharray="0.5 0.3" opacity="0.65"/>
+        <path d="M38.55,${f(y)} l0.32,-0.42 h-0.64 Z" fill="${INK}"/>
+        <text x="38.9" y="${f(y-0.55)}" text-anchor="end" stroke="none">${label}</text>`;
+  }
+  s+=`<text x="38.9" y="${f(GROUND+0.85)}" text-anchor="end" stroke="none">G.L. ±0'-0"</text>`;
+  return s+'</g>';
+}
+function gridBubbles(){
+  const {bx,bw,top}=building(); let s=`<g font-family="${SANS}" font-size="0.66" fill="${INK}" stroke="${INK}" stroke-width="0.04">`;
+  [bx,bx+bw/2,bx+bw].forEach((x,i)=>{
+    s+=`<line x1="${f(x)}" y1="2.15" x2="${f(x)}" y2="${f(GROUND)}" stroke-dasharray="0.7 0.35" opacity="0.4"/>
+        <circle cx="${f(x)}" cy="1.72" r="0.42" fill="#f8f2e2"/><text x="${f(x)}" y="1.95" text-anchor="middle" stroke="none">${i+1}</text>`;});
+  ['D','C','B','A'].forEach((L,i)=>{
+    const y=top+(GROUND-top)*i/3;
+    s+=`<line x1="1.9" y1="${f(y)}" x2="38.4" y2="${f(y)}" stroke-dasharray="0.7 0.35" opacity="0.32"/>
+        <circle cx="1.45" cy="${f(y)}" r="0.42" fill="#f8f2e2"/><text x="1.45" y="${f(y+0.23)}" text-anchor="middle" stroke="none">${L}</text>`;});
+  return s+'</g>';
+}
+function titleBlock(){
+  const p=S.project;
+  return `<g font-family="${SANS}" fill="${INK}">
+   <rect x="0.7" y="30.15" width="38.6" height="3.15" fill="#fbf7ea" stroke="${INK}" stroke-width="0.07"/>
+   <line x1="0.7" y1="31.0" x2="39.3" y2="31.0" stroke="${INK}" stroke-width="0.04"/>
+   <line x1="13.5" y1="30.15" x2="13.5" y2="33.3" stroke="${INK}" stroke-width="0.04"/>
+   <line x1="26.5" y1="30.15" x2="26.5" y2="33.3" stroke="${INK}" stroke-width="0.04"/>
+   <line x1="33.8" y1="30.15" x2="33.8" y2="33.3" stroke="${INK}" stroke-width="0.04"/>
+   <text x="1.15" y="30.78" font-family="${SERIF}" font-size="0.95" font-style="italic">PopFacade</text>
+   <text x="1.15" y="32.05" font-size="0.58" letter-spacing="0.14">DESIGN STUDIO</text>
+   <text x="1.15" y="32.85" font-size="0.55">2D ELEVATION · ${esc(p.facing.toUpperCase())} FACING</text>
+   <text x="20" y="32.25" text-anchor="middle" font-size="1.05" font-weight="700" letter-spacing="0.16">${esc((p.sheetTitle||'FRONT ELEVATION').toUpperCase())}</text>
+   <text x="20" y="30.78" text-anchor="middle" font-size="0.58">${esc(p.name.toUpperCase())}</text>
+   <text x="26.95" y="30.72" font-size="0.5">CLIENT:</text>
+   <text x="26.95" y="31.75" font-size="${(p.client||'').length>12?0.58:0.82}" font-weight="700">${esc((p.client||'—').toUpperCase())}</text>
+   <text x="26.95" y="32.95" font-size="0.48">SCALE ${esc(p.scale||'1:100')} · DIMENSIONS IN INCHES</text>
+   <text x="34.2" y="30.72" font-size="0.5">DRAWING NO:</text>
+   <text x="36.55" y="32.15" text-anchor="middle" font-size="1.35" font-weight="800">${esc(p.drawing||'A-01')}</text>
+  </g>`;
+}
+function detailCallouts(){
+  if(!S.project.detail) return '';
+  let s=`<g font-family="${SANS}" font-size="0.56" fill="${INK}" stroke="${INK}" stroke-width="0.04">`;
+  // Detail A: circular facade section (arc + wall layers)
+  s+=`<rect x="33.2" y="6.2" width="5.9" height="7.6" fill="#fbf7ea"/>
+      <path d="M34.2,12.8 L34.2,8.2 Q34.2,7.0 35.6,7.0 L38.2,7.0" fill="none" stroke-width="0.09"/>
+      <path d="M34.75,12.8 L34.75,8.6 Q34.75,7.6 35.9,7.6 L38.2,7.6" fill="none"/>
+      <path d="M35.3,12.8 L35.3,9.0 Q35.3,8.2 36.2,8.2 L38.2,8.2" fill="none" stroke-dasharray="0.35 0.22"/>
+      ${hatch(34.2,10.5,1.1,2.3,'detA',0.4,0.14)}
+      <text x="36.15" y="13.35" text-anchor="middle" stroke="none" font-weight="700">DETAIL 'A':</text>
+      <text x="36.15" y="13.95" text-anchor="middle" stroke="none">CIRCULAR FACADE</text>
+      <text x="36.15" y="14.5" text-anchor="middle" stroke="none">SECTION</text>`;
+  // Detail B: curved RCC corner
+  s+=`<rect x="33.2" y="15.4" width="5.9" height="7.4" fill="#fbf7ea"/>
+      <path d="M34.4,21.6 L34.4,18.2 Q34.4,16.4 36.2,16.4 L38.4,16.4" fill="none" stroke-width="0.11"/>
+      <path d="M35.15,21.6 L35.15,18.7 Q35.15,17.2 36.6,17.2 L38.4,17.2" fill="none"/>
+      <circle cx="35.5" cy="18.6" r="0.11" fill="${INK}"/><circle cx="36.6" cy="17.55" r="0.11" fill="${INK}"/>
+      <text x="36.15" y="22.25" text-anchor="middle" stroke="none" font-weight="700">DETAIL 'B': CURVED</text>
+      <text x="36.15" y="22.8" text-anchor="middle" stroke="none">R.C.C. CORNER SECTION</text>`;
+  return s+'</g>';
+}
+function carOutline(x,y,w){
+  const h=w*0.34;
+  return `<g fill="#f4f1e8" stroke="${INK}" stroke-width="0.055">
+   <path d="M${f(x)},${f(y)} L${f(x+w*0.06)},${f(y-h*0.42)} Q${f(x+w*0.10)},${f(y-h*0.55)} ${f(x+w*0.24)},${f(y-h*0.58)}
+     L${f(x+w*0.38)},${f(y-h*0.92)} Q${f(x+w*0.44)},${f(y-h)} ${f(x+w*0.58)},${f(y-h)}
+     L${f(x+w*0.74)},${f(y-h*0.98)} Q${f(x+w*0.82)},${f(y-h*0.96)} ${f(x+w*0.88)},${f(y-h*0.62)}
+     L${f(x+w*0.98)},${f(y-h*0.5)} Q${f(x+w*1.02)},${f(y-h*0.34)} ${f(x+w)},${f(y)} Z"/>
+   <path d="M${f(x+w*0.42)},${f(y-h*0.6)} L${f(x+w*0.5)},${f(y-h*0.9)} L${f(x+w*0.62)},${f(y-h*0.9)} L${f(x+w*0.62)},${f(y-h*0.6)} Z" fill="#cfd8da"/>
+   <path d="M${f(x+w*0.66)},${f(y-h*0.6)} L${f(x+w*0.66)},${f(y-h*0.9)} L${f(x+w*0.76)},${f(y-h*0.88)} L${f(x+w*0.84)},${f(y-h*0.6)} Z" fill="#cfd8da"/>
+   <circle cx="${f(x+w*0.24)}" cy="${f(y)}" r="${f(h*0.30)}" fill="#2c2c30"/><circle cx="${f(x+w*0.24)}" cy="${f(y)}" r="${f(h*0.15)}" fill="#d8d8d8"/>
+   <circle cx="${f(x+w*0.80)}" cy="${f(y)}" r="${f(h*0.30)}" fill="#2c2c30"/><circle cx="${f(x+w*0.80)}" cy="${f(y)}" r="${f(h*0.15)}" fill="#d8d8d8"/>
+   <line x1="${f(x+w*0.06)}" y1="${f(y-h*0.34)}" x2="${f(x+w*0.96)}" y2="${f(y-h*0.34)}" stroke-width="0.035"/></g>`;
+}
+function humanFigure(x,yBase,h=3.4){
+  return `<g stroke="${INK}" fill="${INK}" opacity="0.82">
+   <circle cx="${f(x)}" cy="${f(yBase-h)}" r="${f(h*0.058)}"/>
+   <path d="M${f(x)},${f(yBase-h*0.9)} L${f(x)},${f(yBase-h*0.45)} M${f(x)},${f(yBase-h*0.78)} L${f(x-h*0.16)},${f(yBase-h*0.52)}
+     M${f(x)},${f(yBase-h*0.78)} L${f(x+h*0.16)},${f(yBase-h*0.55)}
+     M${f(x)},${f(yBase-h*0.45)} L${f(x-h*0.13)},${f(yBase)} M${f(x)},${f(yBase-h*0.45)} L${f(x+h*0.14)},${f(yBase)}"
+     stroke-width="${f(h*0.055)}" fill="none" stroke-linecap="round"/></g>`;
+}
 function host(){
   const p=S.project, v=S.view, {bw,bx,total,top}=building();
-  const sketch = v.mode==='sketch' || v.bg==='sketch';
+  const technical = v.mode==='technical';
   const bgs={day:['#bfe3f5','#eaf6fb','#fff6e8'],sunset:['#ffd9a8','#ffb9d6','#fff1d6'],
              white:['#ffffff','#ffffff','#f7f7f7'],blueprint:['#123a6d','#16457f','#0d2c54'],
-             sketch:['#fdfcf7','#fdfcf7','#f8f4ea']};
-  const bg=bgs[v.bg]||bgs.sketch, sunX=4+(v.sun-8)/10*32, sunY=3.4+Math.abs(v.sun-13)*0.28;
+             sketch:['#fdfcf7','#fdfcf7','#f8f4ea'],sheet:['#f8f2e1','#f6efe0','#f1e7d0']};
+  const bg=bgs[v.bg]||bgs.sheet, sunX=4+(v.sun-8)/10*32, sunY=3.4+Math.abs(v.sun-13)*0.28;
   let s=`<defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset=".55" stop-color="${bg[1]}"/><stop offset="1" stop-color="${bg[2]}"/></linearGradient>
-    <linearGradient id="wallg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(p.wall,0.06)}"/><stop offset=".78" stop-color="${p.wall}"/><stop offset="1" stop-color="${shade(p.wall,-0.16)}"/></linearGradient>
+    <linearGradient id="wallg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(p.wall,0.05)}"/><stop offset=".78" stop-color="${p.wall}"/><stop offset="1" stop-color="${shade(p.wall,-0.20)}"/></linearGradient>
     <linearGradient id="sunshade" x1="${v.sun<13?1:0}" y1="0" x2="${v.sun<13?0:1}" y2="0">
-      <stop offset="0" stop-color="#55555e" stop-opacity="${v.shadow/100*0.16}"/><stop offset=".55" stop-color="#55555e" stop-opacity="0"/></linearGradient>
+      <stop offset="0" stop-color="#3c3a36" stop-opacity="${v.shadow/100*0.20}"/><stop offset=".55" stop-color="#3c3a36" stop-opacity="0"/></linearGradient>
     <filter id="wc" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="0.07"/></filter>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="0.05"/></filter>
   </defs>
   <rect x="0" y="0" width="40" height="34" fill="url(#sky)"/>`;
-  if(sketch){
-    // pale sky wash blob + warm beige wash behind trees (reference)
-    s+=`<path d="M3,3.2 Q6,0.7 13,1.1 Q22,0.2 29,1.4 Q37,1.8 37.6,6 Q38.4,11 35.5,13.4 Q30,15.4 22,14.6 Q12,15.8 6.5,13.6 Q1.8,11.5 2.2,7 Q2.4,4.6 3,3.2 Z" fill="#b9d4da" opacity="0.78"/>
-    <path d="M0.4,15 Q4,12.4 8,14.4 Q10,18 7.5,22 Q4,25 0.6,23.4 Z" fill="#e9d9c2" opacity="0.55"/>
-    <path d="M39.6,14.6 Q36,12.2 32.4,14.2 Q30.4,18 32.8,22.2 Q36.4,25.2 39.5,23.2 Z" fill="#e9d9c2" opacity="0.55"/>`;
-  } else if(v.bg!=='white'&&v.bg!=='blueprint'){
+  if(technical){
+    // aged paper speckle + sheet border (double rule)
+    for(let i=0;i<130;i++){const px=(Math.sin(i*37.7)*43758.5)%1, py=(Math.sin(i*91.3)*24634.6)%1;
+      s+=`<circle cx="${f(Math.abs(px)*39.4+0.3)}" cy="${f(Math.abs(py)*33.4+0.3)}" r="0.035" fill="#b8a888" opacity="0.35"/>`;}
+    s+=`<rect x="0.35" y="0.35" width="39.3" height="33.3" fill="none" stroke="${INK}" stroke-width="0.09"/>
+        <rect x="0.62" y="0.62" width="38.76" height="32.76" fill="none" stroke="${INK}" stroke-width="0.035"/>`;
+  } else if(v.mode==='sketch'){
+    s+=`<path d="M3,3.2 Q6,0.7 13,1.1 Q22,0.2 29,1.4 Q37,1.8 37.6,6 Q38.4,11 35.5,13.4 Q30,15.4 22,14.6 Q12,15.8 6.5,13.6 Q1.8,11.5 2.2,7 Q2.4,4.6 3,3.2 Z" fill="#b9d4da" opacity="0.7"/>`;
+  } else if(v.bg!=='white'&&v.bg!=='blueprint'&&v.bg!=='sheet'){
     s+=`<circle cx="${f(sunX)}" cy="${f(sunY)}" r="1.5" fill="#fff3c4" opacity=".92"/>`;
   }
-  // flanking watercolour trees
-  s+=tree(3.6,26.5,13.5,5,5.6)+tree(36.6,26.8,12.5,9,5.2)+tree(6.4,27.5,9,13,3.8)+tree(33.8,27.6,8.4,19,3.6);
-  // host building: cream wash, ink outline, hatched right return
-  s+=`<rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(30-top)}" fill="url(#wallg)"/>`;
-  s+=wash(bx,top,bw,30-top,p.wall,'hostwall',0.5);
-  s+=`<rect x="${f(bx+bw-0.7)}" y="${f(top)}" width=".7" height="${f(30-top)}" fill="${shade(p.wall,-0.22)}" opacity="0.8"/>`;
-  s+=hatch(bx+bw-0.7,top,0.7,30-top,'hostret',0.35,0.16);
-  for(let i=1;i<=p.floors;i++){ const y=30-i*(30-top)/(p.floors+1);
-    s+=`<rect x="${f(bx)}" y="${f(y)}" width="${f(bw)}" height=".34" fill="${shade(p.wall,-0.08)}"/>
-        <line x1="${f(bx-0.1)}" y1="${f(y)}" x2="${f(bx+bw+0.1)}" y2="${f(y)}" stroke="${INK}" stroke-width="0.05"/>
-        <rect x="${f(bx)}" y="${f(y+.34)}" width="${f(bw)}" height="${f(.45*v.shadow/70)}" fill="#55555e" opacity="${0.10*v.shadow/70}"/>`; }
-  s+=`<rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(30-top)}" fill="url(#sunshade)"/>`;
-  s+=ink(bx,top,bw,30-top,0.06);
-  s+=dapple(bx+bw*0.55,top+2,bw*0.45,30-top-3,23);
-  // compound: cream pillars, slatted gate, garage panel with dapple (reference ground floor)
-  s+=`<rect x="${f(bx-1.7)}" y="25.6" width="1.1" height="4.4" fill="#f4efe3"/>${ink(bx-1.7,25.6,1.1,4.4,0.05)}
-      <rect x="${f(bx+bw+0.6)}" y="25.6" width="1.1" height="4.4" fill="#f4efe3"/>${ink(bx+bw+0.6,25.6,1.1,4.4,0.05)}`;
-  s+=woodSlats(bx-0.5,26.1,3.2,3.9,'#5c5c60','gate',0.3);
-  s+=wash(bx+bw-5.6,25.9,5.2,4.1,'#ddd8cc','garage',0.9);
-  s+=dapple(bx+bw-5.6,25.9,5.2,4.1,31)+ink(bx+bw-5.6,25.9,5.2,4.1,0.05);
-  s+=`<line x1="${f(bx+bw-3)}" y1="25.9" x2="${f(bx+bw-3)}" y2="30" stroke="${INK}" stroke-width="0.04" opacity="0.6"/>`;
-  // paper ground, paving lines, hedges
-  s+=`<rect x="0" y="30" width="40" height="4" fill="#fbf9f2"/>
-      <line x1="0" y1="30" x2="40" y2="30" stroke="${INK}" stroke-width="0.05"/>
-      <polygon points="6,30 34,30 37.5,34 2.5,34" fill="#f3efe4"/>`;
-  for(let i=0;i<9;i++){const gx=8+i*3;
-    s+=`<line x1="${f(gx)}" y1="30.15" x2="${f(gx+(gx-20)*0.12)}" y2="33.8" stroke="#c9c2b2" stroke-width="0.04"/>`;}
-  s+=hedge(0.5,26.9,5.4,2.6,41)+hedge(34.2,26.9,5.3,2.6,43);
-  s+=foliage(4.2,28.9,3.4,1.1,'#6f9163',31)+foliage(33.4,28.9,3.2,1.1,'#6f9163',51);
-  if(sketch){
-    // thin construction grid across sheet (reference)
-    s+='<g stroke="#8f979c" stroke-width="0.028" opacity="0.42">';
-    [bx,bx+bw/3,bx+2*bw/3,bx+bw].forEach(x=>{s+=`<line x1="${f(x)}" y1="0.4" x2="${f(x)}" y2="33.4"/>`;});
-    for(let i=0;i<=p.floors+1;i++){const y=top+i*(30-top)/(p.floors+1);
-      s+=`<line x1="0.6" y1="${f(y)}" x2="39.4" y2="${f(y)}"/>`;}
-    s+=`<line x1="${f(bx)}" y1="${f(top)}" x2="${f(bx+4.5)}" y2="${f(top-1.6)}"/>
-        <line x1="${f(bx+bw)}" y1="${f(top)}" x2="${f(bx+bw-4.5)}" y2="${f(top-1.6)}"/></g>`;
+  // flanking ink trees (behind building)
+  s+=tree(2.9,GROUND,11,5,4.4)+tree(37.3,GROUND,10,9,4.2);
+  // host building: sepia/grey value wall, concrete speckle, hatched right return
+  s+=`<rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(GROUND-top)}" fill="url(#wallg)"/>`;
+  s+=patternFill('concrete',bx,top,bw,GROUND-top,p.wall,'hostwall',0.55);
+  s+=`<rect x="${f(bx+bw-0.85)}" y="${f(top)}" width=".85" height="${f(GROUND-top)}" fill="${shade(p.wall,-0.30)}" opacity="0.85"/>`;
+  s+=hatch(bx+bw-0.85,top,0.85,GROUND-top,'hostret',0.42,0.15);
+  for(let i=1;i<=p.floors;i++){ const y=GROUND-i*(GROUND-top)/(p.floors+1);
+    s+=`<rect x="${f(bx-0.25)}" y="${f(y)}" width="${f(bw+0.5)}" height=".42" fill="${shade(p.accent,-0.05)}"/>
+        <line x1="${f(bx-0.3)}" y1="${f(y)}" x2="${f(bx+bw+0.3)}" y2="${f(y)}" stroke="${INK}" stroke-width="0.07"/>
+        <rect x="${f(bx)}" y="${f(y+.42)}" width="${f(bw)}" height="${f(.55*v.shadow/70)}" fill="#3c3a36" opacity="${0.14*v.shadow/70}"/>`; }
+  // parapet band
+  s+=`<rect x="${f(bx-0.2)}" y="${f(top)}" width="${f(bw+0.4)}" height=".5" fill="${shade(p.accent,0.05)}"/>
+      <line x1="${f(bx-0.25)}" y1="${f(top)}" x2="${f(bx+bw+0.25)}" y2="${f(top)}" stroke="${INK}" stroke-width="0.09"/>`;
+  s+=`<rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(GROUND-top)}" fill="url(#sunshade)"/>`;
+  s+=ink(bx,top,bw,GROUND-top,0.075);
+  s+=dapple(bx+bw*0.55,top+2,bw*0.45,GROUND-top-3,23);
+  // ground, paving, hedges
+  s+=`<line x1="0.7" y1="${GROUND}" x2="39.3" y2="${GROUND}" stroke="${INK}" stroke-width="0.09"/>
+      <polygon points="6,${GROUND} 34,${GROUND} 37.5,30.1 2.5,30.1" fill="#efe8d6"/>`;
+  for(let i=0;i<10;i++){const gx=7+i*2.9;
+    s+=`<line x1="${f(gx)}" y1="${f(GROUND+0.12)}" x2="${f(gx+(gx-20)*0.10)}" y2="30.0" stroke="#b8ac92" stroke-width="0.04"/>`;}
+  s+=`<line x1="4.5" y1="29.55" x2="35.5" y2="29.55" stroke="#b8ac92" stroke-width="0.04"/>`;
+  s+=hedge(0.9,GROUND-2.4,4.6,2.4,41)+hedge(34.6,GROUND-2.4,4.5,2.4,43);
+  if(technical){
+    s+=gridBubbles();
+    if(v.dims){
+      const segs=p.plot>=28?[0.233,0.333,0.233,0.201]:[0.3,0.4,0.3];
+      s+=dimChainH(bx,bx+bw,3.15,segs);
+      s+=dimChainH(bx,bx+bw,2.35,[1]);
+      s+=dimChainV(bx-1.55,top,GROUND,Array.from({length:p.floors+1},()=>1/(p.floors+1)));
+      s+=dimChainH(bx,bx+bw,29.95,[1],'ft');
+    }
+    s+=levelMarkers()+leaders()+detailCallouts()+titleBlock();
   }
   if(S.refImg && S.refOp>0) s+=`<image href="${S.refImg}" x="2" y="1" width="36" height="32" opacity="${S.refOp/100}" preserveAspectRatio="xMidYMid meet"/>`;
   if(v.grid){ s+='<g stroke="#ff2e88" stroke-width=".025" opacity=".35">';
     for(let x=0;x<=40;x+=2) s+=`<line x1="${x}" y1="0" x2="${x}" y2="34"/>`;
     for(let y=0;y<=34;y+=2) s+=`<line x1="0" y1="${y}" x2="40" y2="${y}"/>`; s+='</g>'; }
-  if(v.dims){ const ftIn=n=>`${Math.floor(n)}'-${Math.round((n%1)*12)}"`;
-    s+=`<g stroke="#ff2e88" stroke-width=".045" fill="#c4005f" font-size=".72" font-family="Inter,sans-serif" font-weight="700">
-    <line x1="${f(bx)}" y1="32.6" x2="${f(bx+bw)}" y2="32.6"/><line x1="${f(bx)}" y1="32.2" x2="${f(bx)}" y2="33"/><line x1="${f(bx+bw)}" y1="32.2" x2="${f(bx+bw)}" y2="33"/>
+  if(!technical && v.dims){ const ftIn=n=>`${Math.floor(n)}'-${Math.round((n%1)*12)}"`;
+    s+=`<g stroke="#c4005f" stroke-width=".045" fill="#c4005f" font-size=".72" font-family="${SANS}" font-weight="700">
+    <line x1="${f(bx)}" y1="32.6" x2="${f(bx+bw)}" y2="32.6"/>
     <text x="${f(20-1.4)}" y="32.2" stroke="none">${p.plot}'-0" PLOT · ${esc(p.facing.toUpperCase())} FACING</text>
-    <line x1="${f(bx-1.4)}" y1="${f(top)}" x2="${f(bx-1.4)}" y2="30"/>
-    <text x="${f(bx-2.2)}" y="17.6" stroke="none" transform="rotate(-90 ${f(bx-1.9)} 17.6)">G${p.floors?'+'+p.floors:''} · ${ftIn(total)}</text>
-    <text x="${f(bx)}" y="1.7" stroke="none" font-size=".85">FRONT ELEVATION — ${esc(p.name.toUpperCase())}</text></g>`; }
+    <text x="${f(bx)}" y="1.7" stroke="none" font-size=".85">FRONT ELEVATION — ${esc(p.name.toUpperCase())} · ${ftIn(total)}</text></g>`; }
   if(measurePts.length){ s+='<g stroke="#c4005f" fill="#c4005f" stroke-width=".07" font-size=".75" font-weight="800" font-family="Inter,sans-serif">';
     measurePts.forEach(pt=>s+=`<circle cx="${pt.x}" cy="${pt.y}" r=".22"/>`);
     if(measurePts.length===2){ const [a,b]=measurePts, d=Math.hypot(b.x-a.x,b.y-a.y)*(S.project.plot/building().bw);
@@ -142,7 +324,7 @@ function host(){
     s+='</g>'; }
   return s;
 }
-const MODE_FILTER={sketch:'saturate(.94) contrast(1.02)',marker:'saturate(1.15) contrast(1.03)',ink:'grayscale(1) contrast(1.25) brightness(1.06)',
+const MODE_FILTER={technical:'sepia(.22) saturate(.82) contrast(1.05)',sketch:'saturate(.94) contrast(1.02)',marker:'saturate(1.15) contrast(1.03)',ink:'grayscale(1) contrast(1.25) brightness(1.06)',
   clay:'grayscale(.85) sepia(.18) brightness(1.08)',hand:'sepia(.35) saturate(.75) contrast(.96)'};
 
 /* ---------- On-canvas resize / rotate handles ---------- */
@@ -202,11 +384,11 @@ function render(){
       </g>`; }).join('');
   const vw=40/v.zoom, vh=34/v.zoom, vx=20-vw/2+v.panX, vy=17-vh/2+v.panY;
   $('stage').innerHTML=`<svg id="sheet" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PopFacade elevation">
-    <g style="filter:${MODE_FILTER[v.mode]||MODE_FILTER.sketch}" ${v.mode==='sketch'?'filter="url(#wc)"':''}>${host()}${els}</g>${selectionOverlay()}</svg>`;
+    <g style="filter:${MODE_FILTER[v.mode]||MODE_FILTER.sketch}" ${(v.mode==='sketch'||v.mode==='technical')?'filter="url(#wc)"':''}>${host()}${els}${v.car?carOutline(building().bx+building().bw-6.9,GROUND-0.12,6.4):''}${v.human?humanFigure(building().bx+building().bw*0.40,GROUND,2.9):''}</g>${selectionOverlay()}</svg>`;
   $('zoomVal').textContent=Math.round(v.zoom*100)+'%';
   $('stageTitle').textContent=S.project.name;
   document.querySelectorAll('[data-view]').forEach(b=>{ const k=b.dataset.view;
-    if(['grid','snap','dims','labels','measure'].includes(k)) b.classList.toggle('on',!!v[k]); });
+    if(['grid','snap','dims','labels','measure','car','human','leaders'].includes(k)) b.classList.toggle('on',!!v[k]); });
   bindDrag(); renderInspector(); renderLayers(); renderBoq(); autosave(); syncUndo();
 }
 function svgPt(svg,ev){ const live=$('sheet')||svg; const r=live.getBoundingClientRect(), v=S.view, vw=40/v.zoom, vh=34/v.zoom;
@@ -354,7 +536,7 @@ function renderInspector(){
   b.querySelectorAll('[data-align]').forEach(btn=>btn.onclick=()=>{ pushHistory(); const {bw,bx,top}=building(), a=btn.dataset.align;
     [...selected].forEach(j=>{ const t=S.items[j];
       if(a==='left')t.x=bx; if(a==='center')t.x=20-t.w/2; if(a==='right')t.x=bx+bw-t.w;
-      if(a==='top')t.y=top; if(a==='middle')t.y=17-t.h/2; if(a==='bottom')t.y=30-t.h; }); render(); });
+      if(a==='top')t.y=top; if(a==='middle')t.y=17-t.h/2; if(a==='bottom')t.y=GROUND-t.h; }); render(); });
   act('arrayBtn',()=>{ const n=Math.min(12,Math.max(1,+$('arrN').value||1)), gap=+$('arrGap').value||0;
     for(let k=1;k<n;k++) S.items.push({...it,uid:++uid,x:it.x+k*(it.w+gap)}); });
   act('copyUpBtn',()=>{ const fh=(30-building().top)/(S.project.floors+1);
@@ -400,11 +582,13 @@ function renderLayers(){
   q('[data-lhide]').forEach(n=>n.onclick=()=>{pushHistory();const i=+n.dataset.lhide;S.items[i].hidden=!S.items[i].hidden;render();});
 }
 const BUILTIN_PRESETS=[
-  {name:'Proof — 21 ft G+2 Sketch (all 15)',apply(){S.items=PRESET.map(mk);S.project=defaultProject();}},
+  {name:'Dimensioned 30 ft Sheet (all 15)',apply(){S.project={...defaultProject()};S.items=scalePreset(PRESET_A,10.7); S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
+  {name:'Sepia 30 ft G+2 Sheet',apply(){S.project={...defaultProject(),name:'Modern 30 Ft Front Elevation',client:'RESIDENTIAL',plot:30,floors:2,floorH:10.5,parapet:2.5,wall:'#f0e8d6',drawing:'A-02',detail:false};S.items=scalePreset(PRESET_B,6.2);
+    S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
+  {name:'Brick Curved Sheet + Details',apply(){S.project={...defaultProject(),name:'No. 123 Residence',client:'NO. 123 RESIDENCE',plot:26,floors:2,floorH:10.5,parapet:2.5,wall:'#f2e8d2',drawing:'CIV-01',detail:true};S.items=scalePreset(PRESET_C,6.2);
+    S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
   {name:'Compact — 23 ft G+1',apply(){ S.project={...defaultProject(),name:'Compact — 23 ft G+1',plot:23,floors:1};
-    S.items=PRESET.filter((_,i)=>![1,3,6,9,14].includes(i)).map(a=>{const m=mk(a);m.x=20+(m.x-20)*0.78;m.w*=0.85;return m;}); }},
-  {name:'Wide — 40 ft G+2',apply(){ S.project={...defaultProject(),name:'Wide — 40 ft G+2',plot:40};
-    S.items=PRESET.map(a=>{const m=mk(a);m.x=20+(m.x-20)*1.18;return m;}); }},
+    S.items=PRESET_A.filter((_,i)=>![1,3,6,9,14].includes(i)).map(a=>{const m=mk(a);m.x=20+(m.x-20)*0.78;m.w*=0.85;return m;}); }},
 ];
 function renderPresets(){
   $('presetList').innerHTML=BUILTIN_PRESETS.map((p,i)=>
@@ -468,7 +652,7 @@ function exportDxf(){ let d='0\nSECTION\n2\nENTITIES\n';
 function syncProjectInputs(){ const p=S.project;
   $('pName').value=p.name;$('pClient').value=p.client;$('pPlot').value=p.plot;$('pFacing').value=p.facing;
   $('pFloors').value=p.floors;$('pFloorH').value=p.floorH;$('pParapet').value=p.parapet;$('pPlinth').value=p.plinth;
-  $('pWall').value=p.wall;$('pAccent').value=p.accent;
+  $('pWall').value=p.wall;$('pAccent').value=p.accent; if($('pDrawing'))$('pDrawing').value=p.drawing||'A-01'; if($('pScale'))$('pScale').value=p.scale||'1:100'; if($('pSheetTitle'))$('pSheetTitle').value=p.sheetTitle||'FRONT ELEVATION';
   $('bgSel').value=S.view.bg;$('modeSel').value=S.view.mode;$('boqRate').value=S.boqRate;
   $('sunTime').value=S.view.sun;$('shadowAmt').value=S.view.shadow;$('depthScale').value=S.view.depthScale;
   syncSunLabels(); }
@@ -478,7 +662,7 @@ function syncSunLabels(){ const t=S.view.sun,h=Math.floor(t),m=Math.round((t-h)*
 const proj=(id,key,num)=>{ $(id).addEventListener('input',e=>{ S.project[key]=num?+e.target.value:e.target.value; render(); }); };
 proj('pName','name');proj('pClient','client');proj('pPlot','plot',1);proj('pFacing','facing');
 proj('pFloors','floors',1);proj('pFloorH','floorH',1);proj('pParapet','parapet',1);proj('pPlinth','plinth',1);
-proj('pWall','wall');proj('pAccent','accent');
+proj('pWall','wall');proj('pAccent','accent'); if($('pDrawing'))proj('pDrawing','drawing'); if($('pScale'))proj('pScale','scale'); if($('pSheetTitle'))proj('pSheetTitle','sheetTitle');
 $('addFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.min(4,S.project.floors+1);syncProjectInputs();render();};
 $('removeFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.max(0,S.project.floors-1);syncProjectInputs();render();};
 $('libSearch').addEventListener('input',renderLibrary); $('favOnly').addEventListener('change',renderLibrary);
@@ -556,3 +740,5 @@ addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName;
 });
 let rzT=null; addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,180);});
 syncProjectInputs(); renderLibrary(); renderPresets(); render();
+const _qp=new URLSearchParams(location.search).get('preset');
+if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply(); selected.clear(); syncProjectInputs(); render(); }
