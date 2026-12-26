@@ -1,19 +1,24 @@
-# PopFacade v0.4 — Technical Sheet restyle
-2D elevation studio. Default render: **Technical Sheet** — aged paper sheet with double border,
-dimension chains (inches top/sides, ft bottom), leader labels, level markers (+m), grid bubbles
-1/2/3 + A/B/C/D, title block (project/client/drawing no/scale editable in Project panel),
-material hatches (wood vertical, brick, concrete speckle, glass diagonal, perforated dots, slats),
-ink outlines + grey/sepia value shading + selective warm wood/brick, ink trees/hedges,
-car + human scale silhouettes (toolbar toggles), gate/compound.
-- 3 proof presets: Dimensioned 30 ft Sheet (all 15) · Sepia 30 ft G+2 Sheet · Brick Curved Sheet + Details
-  (detail callout sections A/B on brick preset). Plus Compact 23 ft G+1.
-- All 15 depth elements refined to sheet language; perforated screen full panel, brick field true brick hatch.
-- All controls kept: project/presets/library search+favourites, drag-move, 8 resize handles + rotate
-  (Shift ratio, Alt centre, live ft-in), multi-select, pan/zoom/grid/snap/dimensions/labels/leaders/car/human,
-  measure, undo/redo, command palette, inspector (depth/size/rotation/opacity/colours/materials/flip/lock/hide/
-  align/array/copy-up), layers, sun/shadow, backgrounds, render modes Technical/Sketch/Marker/Ink/Clay/Hand,
-  reference overlay, autosave (v04 key, favourites/presets carried over), export PNG/SVG/PDF/DXF/BOQ CSV/JSON.
-- Pure SVG, no WebGL, no build step. Black + vibrant pink UI.
-Honest limits: SVG approximation — hatch/wash procedural, foliage stylised ink blobs, car/human are
-simple outlines, dimension segments are proportional (not per-element measured), DXF layered outlines,
-BOQ indicative. Device verdict pending Zeeshan.
+# PopFacade v0.5 — Signature Elements + Dynamic Blocks
+2D elevation studio, Technical Sheet look (aged paper, dimension chains, leader labels,
+level markers, grid bubbles, title block, material hatches, ink + sepia value shading).
+**30 elements**: original 15 + **15 Signature Elements** (Library → Signature Elements):
+Origami Fold Facade, Wave Ribbon Balcony, Mashrabiya Geometric Screen, Cantilevered Cube Room,
+Spiral Stair Tower, Tree-Trunk Column Porch, Moon Gate Portal, Kinetic Fin Wall,
+Terraced Step Balcony, Floating Ring Window, Zigzag Brick Weave, Glass Waterfall Corner,
+Sun-Path Louvre Fan, Courtyard Void Frame, Sculpted Wave Parapet.
+**AutoCAD-style dynamic blocks** on Signature Elements (front view): blue grips on selection —
+◆ stretch grip drags a named parameter (fin count, wave amplitude, screen density, fold density,
+step count, trunk count, ring thickness/size, tiers, courses, flow lines, louvres, tree size,
+cube projection, angle sweep), ▶ visibility grip cycles states (Open/Closed, Screen/Open,
+Glass/Solid, Lit/Unlit, Planted/Bare, Flowing/Dry, Morning/Noon, Tree/Empty…),
+⇋ flip grip, ▦ array grip drags repeat count ×1–6. Inspector "Dynamic Properties (block)"
+sliders + visibility select mirror the grips. Existing 15 get flip + array grips + array slider.
+New preset first: **Signature 15 — Dynamic Blocks** (40 ft sheet, all 15 signature).
+Kept: Dimensioned/Sepia/Brick/Compact presets, all v0.4 controls (project, library search/favourites,
+drag, 8 resize handles + rotate, multi-select, pan/zoom/grid/snap/dims/labels/leaders/car/human,
+measure, undo/redo, command palette, inspector, layers, sun/shadow, backgrounds, render modes,
+reference overlay, autosave v05 key with favourites/presets carried over, PNG/SVG/PDF/DXF/BOQ/JSON).
+Pure SVG, no WebGL, black + vibrant pink UI.
+Honest limits: SVG approximation; dynamic grips are single-parameter stretch (not full AutoCAD
+parameter/action authoring), array copies render offset right and are not separate layer items,
+DXF layered outlines, BOQ indicative. Device verdict pending Zeeshan.
