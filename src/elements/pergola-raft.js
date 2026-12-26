@@ -12,7 +12,7 @@ export function draw(p){let s='';
  s+=`<rect x="${f(p.x-0.15)}" y="${f(p.y+0.85)}" width="${f(p.w+0.3)}" height="0.22" fill="${p.c2}"/>
      <line x1="${f(p.x-0.15)}" y1="${f(p.y+0.85)}" x2="${f(p.x+p.w+0.15)}" y2="${f(p.y+0.85)}" stroke="#fff" stroke-opacity="0.4" stroke-width="0.04"/>`;
  // rounded wood soffit raft (reference canopy)
- s+=`<rect x="${f(p.x-0.25)}" y="${f(p.y-0.85)}" width="${f(p.w+0.5)}" height="1.95" rx="0.55" fill="#a9744f"/>`;
- s+=woodGrain(p.x-0.1,p.y-0.72,p.w+0.2,1.72,p.c1,p.id+'raft',Math.max(2,Math.round(p.w/4)));
- s+=ink(p.x-0.25,p.y-0.85,p.w+0.5,1.95,0.065,0.5);
+ s+=`<rect x="${f(p.x-0.25)}" y="${f(p.y-0.55)}" width="${f(p.w+0.5)}" height="${f(Math.max(0.9,p.h))}" rx="0.4" fill="#a9744f"/>`;
+ s+=woodGrain(p.x-0.1,p.y-0.45,p.w+0.2,Math.max(0.75,p.h-0.15),p.c1,p.id+'raft',Math.max(2,Math.round(p.w/4)));
+ s+=ink(p.x-0.25,p.y-0.55,p.w+0.5,Math.max(0.9,p.h),0.065,0.4);
  return s;}
