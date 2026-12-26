@@ -1,22 +1,23 @@
 import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js';
-import { shade, foliage, woodSlats, f } from './depth/engine.js';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK } from './depth/engine.js';
 
 const PRESET = [
-  ['parapet-cap-light-slot',6,2.6,16.8,2.3,6,'#f0e7d6','#ffb45e'],
-  ['pergola-raft',6.6,5.4,11.5,1.6,72,'#8a5a33','#3a3f46'],
-  ['tray-balcony',6.6,6.6,11.5,6.6,48,'#f4eee1','#8a5a33'],
-  ['screened-loggia',19.4,5.2,13.6,8,42,'#a85f36','#f0e7d6'],
-  ['planter-lip-cascading-green',6.6,12.6,11.5,2.4,15,'#ece4d2','#3e7d3a'],
-  ['portal-recess-bay',6.6,14.6,9.5,6.9,30,'#f2ead9','#b5763a'],
-  ['stepped-reveal-window',17.2,15.2,4.8,4.8,18,'#efe6d4','#7a4a28'],
-  ['shadow-gap-stone-field',23.2,13.9,4.6,7.6,4,'#c9b393','#6e5a44'],
-  ['folded-plate-cladding',28.6,14.6,4.4,6.9,7,'#d8cfc0','#8d99a6'],
-  ['glass-fin-railing',16.6,18.2,6,3.3,8,'#39424c','#bfe0ea'],
-  ['floating-slab-brow',6.2,22.2,8.6,1.1,36,'#3a3f46','#b5763a'],
-  ['pivot-entry-portal',7.2,23.2,5.6,6.8,24,'#8a5a33','#3a3f46'],
-  ['deep-fin-screen',15.2,22.9,6.4,7.1,10,'#b5763a','#8fb4c4'],
-  ['corner-wrap-window',22.6,22.9,6.2,6.4,14,'#2e3742','#9fc6d8'],
-  ['ribbon-window-deep-mullions',23.4,2.75,10.6,2.0,12,'#2e3742','#9fc6d8'],
+  // Proof preset recomposed narrow G+2 in reference language (all 15, not a copy)
+  ['pergola-raft',16.13,2.1,11.61,1.7,72,'#a9744f','#4a4a4e'],
+  ['parapet-cap-light-slot',10.71,4.6,9.03,2.2,6,'#f6f0e2','#e8c48a'],
+  ['ribbon-window-deep-mullions',11.06,7.1,7.40,1.9,12,'#3c3c40','#c3d5da'],
+  ['corner-wrap-window',23.10,5.6,5.50,5.2,14,'#3c3c40','#c3d5da'],
+  ['tray-balcony',10.71,9.6,17.72,6.4,48,'#f6f1e6','#a9744f'],
+  ['planter-lip-cascading-green',10.71,16.05,17.72,1.7,15,'#f2ecdd','#6f9163'],
+  ['portal-recess-bay',11.06,18.0,7.57,5.2,30,'#f7f2e7','#a9744f'],
+  ['stepped-reveal-window',19.05,17.9,3.10,3.6,18,'#f5efe2','#8a5f3d'],
+  ['deep-fin-screen',22.92,18.0,5.33,5.2,10,'#8a7a63','#b9cdd2'],
+  ['glass-fin-railing',11.23,21.9,7.22,1.9,8,'#3c3c40','#c9d9dc'],
+  ['floating-slab-brow',9.34,23.7,21.33,1.15,36,'#4a4a4e','#a9744f'],
+  ['pivot-entry-portal',10.88,25.1,4.47,4.9,24,'#a9744f','#4a4a4e'],
+  ['screened-loggia',15.87,25.1,5.33,4.9,42,'#a97a56','#f6f0e2'],
+  ['folded-plate-cladding',21.63,25.1,3.10,4.9,7,'#e3dccb','#a8b0b2'],
+  ['shadow-gap-stone-field',25.16,25.1,3.27,4.9,4,'#d3c3a5','#8a7a63'],
 ];
 const MATERIALS = [
   ['Teak','#8a5a33'],['Walnut','#5a3a24'],['Stone','#c9b393'],['Brick','#a85f36'],
@@ -26,18 +27,19 @@ const MATERIALS = [
 let uid = 0;
 const mk = a => ({uid:++uid,type:a[0],x:a[1],y:a[2],w:a[3],h:a[4],depth:a[5],c1:a[6],c2:a[7],
   label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false});
-const defaultProject = () => ({name:'Proof Preset — 30 ft G+2 Residence',client:'',plot:30,facing:'South',
-  floors:2,floorH:10.5,parapet:2.5,plinth:1.5,wall:'#f2ead9',accent:'#3a3f46'});
+const defaultProject = () => ({name:'Proof Preset — 21 ft G+2 Sketch Residence',client:'',plot:21,facing:'South',
+  floors:2,floorH:10.5,parapet:2.5,plinth:1.5,wall:'#f7f3ea',accent:'#4a4a4e'});
 let S = {items:PRESET.map(mk), project:defaultProject(),
-  view:{zoom:1,panX:0,panY:0,grid:false,snap:true,dims:false,labels:false,bg:'day',mode:'marker',
+  view:{zoom:1,panX:0,panY:0,grid:false,snap:true,dims:false,labels:false,bg:'sketch',mode:'sketch',
         sun:14.5,shadow:70,depthScale:100,measure:false},
   favs:[], customPresets:[], snapshots:[], refImg:'', refOp:0, boqRate:1800};
 let selected = new Set(), measurePts = [], history = [], future = [], restoring = false;
 
-try { const s = JSON.parse(localStorage.getItem('popfacade-v02') || 'null');
+try { const s = JSON.parse(localStorage.getItem('popfacade-v03') || 'null');
   if (s && Array.isArray(s.items)) { S = {...S,...s, view:{...S.view,...s.view}, project:{...S.project,...s.project}}; }
-  else { const old = JSON.parse(localStorage.getItem('popfacade-v01') || 'null');
-    if (Array.isArray(old) && old.length) S.items = old.map(i=>({...mk([i.type,i.x,i.y,i.w,i.h,i.depth,i.c1,i.c2]),uid:i.uid})); }
+  else { const old = JSON.parse(localStorage.getItem('popfacade-v02') || 'null');
+    if (old) { S.favs=old.favs||[]; S.customPresets=old.customPresets||[]; S.snapshots=old.snapshots||[];
+      S.boqRate=old.boqRate||1800; } }
 } catch(e) {}
 uid = Math.max(0, ...S.items.map(i=>i.uid||0));
 const $ = id => document.getElementById(id);
@@ -54,38 +56,74 @@ function undo(){ if(!history.length) return; future.push(JSON.stringify({items:S
 function redo(){ if(!future.length) return; history.push(JSON.stringify({items:S.items,project:S.project})); restore(future.pop()); }
 let saveTimer=null;
 function autosave(){ $('saveState').textContent='Saving…'; clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{ try{ localStorage.setItem('popfacade-v02',JSON.stringify(S));
+  saveTimer=setTimeout(()=>{ try{ localStorage.setItem('popfacade-v03',JSON.stringify(S));
     $('saveState').textContent='Autosaved ✓'; }catch(e){ $('saveState').textContent='Autosave failed — storage full'; } },250); }
 
 function building(){ const p=S.project, bw=Math.min(33,Math.max(14,p.plot*0.933)), bx=20-bw/2;
   const total=(p.floors+1)*p.floorH+p.parapet+p.plinth, top=Math.max(1.2,30-total*0.85); return {bw,bx,total,top}; }
 function host(){
   const p=S.project, v=S.view, {bw,bx,total,top}=building();
+  const sketch = v.mode==='sketch' || v.bg==='sketch';
   const bgs={day:['#bfe3f5','#eaf6fb','#fff6e8'],sunset:['#ffd9a8','#ffb9d6','#fff1d6'],
-             white:['#ffffff','#ffffff','#f7f7f7'],blueprint:['#123a6d','#16457f','#0d2c54']};
-  const bg=bgs[v.bg]||bgs.day, sunX=4+(v.sun-8)/10*32, sunY=3.4+Math.abs(v.sun-13)*0.28;
+             white:['#ffffff','#ffffff','#f7f7f7'],blueprint:['#123a6d','#16457f','#0d2c54'],
+             sketch:['#fdfcf7','#fdfcf7','#f8f4ea']};
+  const bg=bgs[v.bg]||bgs.sketch, sunX=4+(v.sun-8)/10*32, sunY=3.4+Math.abs(v.sun-13)*0.28;
   let s=`<defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset=".55" stop-color="${bg[1]}"/><stop offset="1" stop-color="${bg[2]}"/></linearGradient>
-    <linearGradient id="wallg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(p.wall,0.08)}"/><stop offset=".8" stop-color="${p.wall}"/><stop offset="1" stop-color="${shade(p.wall,-0.18)}"/></linearGradient>
+    <linearGradient id="wallg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(p.wall,0.06)}"/><stop offset=".78" stop-color="${p.wall}"/><stop offset="1" stop-color="${shade(p.wall,-0.16)}"/></linearGradient>
     <linearGradient id="sunshade" x1="${v.sun<13?1:0}" y1="0" x2="${v.sun<13?0:1}" y2="0">
-      <stop offset="0" stop-color="#2a1608" stop-opacity="${v.shadow/100*0.20}"/><stop offset=".55" stop-color="#2a1608" stop-opacity="0"/></linearGradient>
+      <stop offset="0" stop-color="#55555e" stop-opacity="${v.shadow/100*0.16}"/><stop offset=".55" stop-color="#55555e" stop-opacity="0"/></linearGradient>
+    <filter id="wc" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="0.07"/></filter>
   </defs>
-  <rect x="0" y="0" width="40" height="34" fill="url(#sky)"/>
-  ${v.bg!=='white'&&v.bg!=='blueprint'?`<circle cx="${f(sunX)}" cy="${f(sunY)}" r="1.5" fill="#fff3c4" opacity=".92"/>`:''}
-  ${foliage(0.2,12,4.6,9,'#5d9a52',5)}${foliage(35.4,11,4.4,10,'#4c8a42',9)}
-  <rect x="1.9" y="20" width=".35" height="10" fill="#6b4a2f"/><rect x="37.4" y="19" width=".35" height="11" fill="#6b4a2f"/>
-  <rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(30-top)}" fill="url(#wallg)"/>
-  <rect x="${f(bx+bw-0.6)}" y="${f(top)}" width=".6" height="${f(30-top)}" fill="${shade(p.wall,-0.25)}"/>`;
+  <rect x="0" y="0" width="40" height="34" fill="url(#sky)"/>`;
+  if(sketch){
+    // pale sky wash blob + warm beige wash behind trees (reference)
+    s+=`<path d="M3,3.2 Q6,0.7 13,1.1 Q22,0.2 29,1.4 Q37,1.8 37.6,6 Q38.4,11 35.5,13.4 Q30,15.4 22,14.6 Q12,15.8 6.5,13.6 Q1.8,11.5 2.2,7 Q2.4,4.6 3,3.2 Z" fill="#b9d4da" opacity="0.78"/>
+    <path d="M0.4,15 Q4,12.4 8,14.4 Q10,18 7.5,22 Q4,25 0.6,23.4 Z" fill="#e9d9c2" opacity="0.55"/>
+    <path d="M39.6,14.6 Q36,12.2 32.4,14.2 Q30.4,18 32.8,22.2 Q36.4,25.2 39.5,23.2 Z" fill="#e9d9c2" opacity="0.55"/>`;
+  } else if(v.bg!=='white'&&v.bg!=='blueprint'){
+    s+=`<circle cx="${f(sunX)}" cy="${f(sunY)}" r="1.5" fill="#fff3c4" opacity=".92"/>`;
+  }
+  // flanking watercolour trees
+  s+=tree(3.6,26.5,13.5,5,5.6)+tree(36.6,26.8,12.5,9,5.2)+tree(6.4,27.5,9,13,3.8)+tree(33.8,27.6,8.4,19,3.6);
+  // host building: cream wash, ink outline, hatched right return
+  s+=`<rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(30-top)}" fill="url(#wallg)"/>`;
+  s+=wash(bx,top,bw,30-top,p.wall,'hostwall',0.5);
+  s+=`<rect x="${f(bx+bw-0.7)}" y="${f(top)}" width=".7" height="${f(30-top)}" fill="${shade(p.wall,-0.22)}" opacity="0.8"/>`;
+  s+=hatch(bx+bw-0.7,top,0.7,30-top,'hostret',0.35,0.16);
   for(let i=1;i<=p.floors;i++){ const y=30-i*(30-top)/(p.floors+1);
-    s+=`<rect x="${f(bx)}" y="${f(y)}" width="${f(bw)}" height=".55" fill="${p.accent}"/>
-        <rect x="${f(bx)}" y="${f(y+.55)}" width="${f(bw)}" height="${f(.5*v.shadow/70)}" fill="#000" opacity="${0.14*v.shadow/70}"/>`; }
-  s+=`<rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(30-top)}" fill="url(#sunshade)"/>
-  <rect x="3.4" y="26.4" width="3.4" height="3.6" fill="${p.wall}"/><rect x="33.2" y="26.4" width="3.4" height="3.6" fill="${p.wall}"/>
-  ${woodSlats(29.6,26.9,3.4,3.1,'#5a4632','gate',0.34)}
-  <rect x="0" y="30" width="40" height="4" fill="#d8cfc0"/>
-  <polygon points="6,30 34,30 37,34 3,34" fill="#e6ddcb"/>
-  ${[31,32,33].map(y=>`<line x1="${f(6-(y-30)*.75)}" y1="${y}" x2="${f(34+(y-30)*.75)}" y2="${y}" stroke="#c2b49a" stroke-width=".05"/>`).join('')}
-  ${foliage(4.2,28.9,3.4,1.1,'#3e7d3a',31)}${foliage(13.4,29.1,4.4,1,'#4c8a42',41)}${foliage(33.4,28.9,3.2,1.1,'#3e7d3a',51)}`;
+    s+=`<rect x="${f(bx)}" y="${f(y)}" width="${f(bw)}" height=".34" fill="${shade(p.wall,-0.08)}"/>
+        <line x1="${f(bx-0.1)}" y1="${f(y)}" x2="${f(bx+bw+0.1)}" y2="${f(y)}" stroke="${INK}" stroke-width="0.05"/>
+        <rect x="${f(bx)}" y="${f(y+.34)}" width="${f(bw)}" height="${f(.45*v.shadow/70)}" fill="#55555e" opacity="${0.10*v.shadow/70}"/>`; }
+  s+=`<rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(30-top)}" fill="url(#sunshade)"/>`;
+  s+=ink(bx,top,bw,30-top,0.06);
+  s+=dapple(bx+bw*0.55,top+2,bw*0.45,30-top-3,23);
+  // compound: cream pillars, slatted gate, garage panel with dapple (reference ground floor)
+  s+=`<rect x="${f(bx-1.7)}" y="25.6" width="1.1" height="4.4" fill="#f4efe3"/>${ink(bx-1.7,25.6,1.1,4.4,0.05)}
+      <rect x="${f(bx+bw+0.6)}" y="25.6" width="1.1" height="4.4" fill="#f4efe3"/>${ink(bx+bw+0.6,25.6,1.1,4.4,0.05)}`;
+  s+=woodSlats(bx-0.5,26.1,3.2,3.9,'#5c5c60','gate',0.3);
+  s+=wash(bx+bw-5.6,25.9,5.2,4.1,'#ddd8cc','garage',0.9);
+  s+=dapple(bx+bw-5.6,25.9,5.2,4.1,31)+ink(bx+bw-5.6,25.9,5.2,4.1,0.05);
+  s+=`<line x1="${f(bx+bw-3)}" y1="25.9" x2="${f(bx+bw-3)}" y2="30" stroke="${INK}" stroke-width="0.04" opacity="0.6"/>`;
+  // paper ground, paving lines, hedges
+  s+=`<rect x="0" y="30" width="40" height="4" fill="#fbf9f2"/>
+      <line x1="0" y1="30" x2="40" y2="30" stroke="${INK}" stroke-width="0.05"/>
+      <polygon points="6,30 34,30 37.5,34 2.5,34" fill="#f3efe4"/>`;
+  for(let i=0;i<9;i++){const gx=8+i*3;
+    s+=`<line x1="${f(gx)}" y1="30.15" x2="${f(gx+(gx-20)*0.12)}" y2="33.8" stroke="#c9c2b2" stroke-width="0.04"/>`;}
+  s+=hedge(0.5,26.9,5.4,2.6,41)+hedge(34.2,26.9,5.3,2.6,43);
+  s+=foliage(4.2,28.9,3.4,1.1,'#6f9163',31)+foliage(33.4,28.9,3.2,1.1,'#6f9163',51);
+  if(sketch){
+    // thin construction grid across sheet (reference)
+    s+='<g stroke="#8f979c" stroke-width="0.028" opacity="0.42">';
+    [bx,bx+bw/3,bx+2*bw/3,bx+bw].forEach(x=>{s+=`<line x1="${f(x)}" y1="0.4" x2="${f(x)}" y2="33.4"/>`;});
+    for(let i=0;i<=p.floors+1;i++){const y=top+i*(30-top)/(p.floors+1);
+      s+=`<line x1="0.6" y1="${f(y)}" x2="39.4" y2="${f(y)}"/>`;}
+    s+=`<line x1="${f(bx)}" y1="${f(top)}" x2="${f(bx+4.5)}" y2="${f(top-1.6)}"/>
+        <line x1="${f(bx+bw)}" y1="${f(top)}" x2="${f(bx+bw-4.5)}" y2="${f(top-1.6)}"/></g>`;
+  }
   if(S.refImg && S.refOp>0) s+=`<image href="${S.refImg}" x="2" y="1" width="36" height="32" opacity="${S.refOp/100}" preserveAspectRatio="xMidYMid meet"/>`;
   if(v.grid){ s+='<g stroke="#ff2e88" stroke-width=".025" opacity=".35">';
     for(let x=0;x<=40;x+=2) s+=`<line x1="${x}" y1="0" x2="${x}" y2="34"/>`;
@@ -104,7 +142,7 @@ function host(){
     s+='</g>'; }
   return s;
 }
-const MODE_FILTER={marker:'saturate(1.15) contrast(1.03)',ink:'grayscale(1) contrast(1.25) brightness(1.06)',
+const MODE_FILTER={sketch:'saturate(.94) contrast(1.02)',marker:'saturate(1.15) contrast(1.03)',ink:'grayscale(1) contrast(1.25) brightness(1.06)',
   clay:'grayscale(.85) sepia(.18) brightness(1.08)',hand:'sepia(.35) saturate(.75) contrast(.96)'};
 function render(){
   const v=S.view;
@@ -118,7 +156,7 @@ function render(){
       </g>`; }).join('');
   const vw=40/v.zoom, vh=34/v.zoom, vx=20-vw/2+v.panX, vy=17-vh/2+v.panY;
   $('stage').innerHTML=`<svg id="sheet" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PopFacade elevation">
-    <g style="filter:${MODE_FILTER[v.mode]}">${host()}${els}</g></svg>`;
+    <g style="filter:${MODE_FILTER[v.mode]||MODE_FILTER.sketch}" ${v.mode==='sketch'?'filter="url(#wc)"':''}>${host()}${els}</g></svg>`;
   $('zoomVal').textContent=Math.round(v.zoom*100)+'%';
   $('stageTitle').textContent=S.project.name;
   document.querySelectorAll('[data-view]').forEach(b=>{ const k=b.dataset.view;
@@ -247,7 +285,7 @@ function renderLayers(){
   q('[data-lhide]').forEach(n=>n.onclick=()=>{pushHistory();const i=+n.dataset.lhide;S.items[i].hidden=!S.items[i].hidden;render();});
 }
 const BUILTIN_PRESETS=[
-  {name:'Proof — 30 ft G+2 (all 15)',apply(){S.items=PRESET.map(mk);S.project=defaultProject();}},
+  {name:'Proof — 21 ft G+2 Sketch (all 15)',apply(){S.items=PRESET.map(mk);S.project=defaultProject();}},
   {name:'Compact — 23 ft G+1',apply(){ S.project={...defaultProject(),name:'Compact — 23 ft G+1',plot:23,floors:1};
     S.items=PRESET.filter((_,i)=>![1,3,6,9,14].includes(i)).map(a=>{const m=mk(a);m.x=20+(m.x-20)*0.78;m.w*=0.85;return m;}); }},
   {name:'Wide — 40 ft G+2',apply(){ S.project={...defaultProject(),name:'Wide — 40 ft G+2',plot:40};
