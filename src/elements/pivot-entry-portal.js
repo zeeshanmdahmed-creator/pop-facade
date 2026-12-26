@@ -1,5 +1,5 @@
-import {recess,woodSlats,f,shade} from '../depth/engine.js';
-export const meta={id:'pivot-entry-portal',name:'Pivot Entry Portal',cat:'Windows & Doors',w:6,h:9.5,depth:24,c1:'#8a5a33',c2:'#3a3f46'};
+import {recess,woodSlats,f,shade,ink,hatch} from '../depth/engine.js';
+export const meta={id:'pivot-entry-portal',name:'Pivot Entry Portal',cat:'Windows & Doors',w:6,h:9.5,depth:24,c1:'#a9744f',c2:'#4a4a4e'};
 export function draw(p){const r=recess({...p,c1:p.c2},shade(p.c1,-0.55));
  let s=r.svg;
  s+=woodSlats(r.ix,r.iy,r.iw*0.72,r.ih,p.c1,p.id,0.5);
@@ -11,4 +11,4 @@ export function draw(p){const r=recess({...p,c1:p.c2},shade(p.c1,-0.55));
    <polygon points="${f(r.ix+r.iw*(0.2+i*0.3)-0.35)},${f(r.iy+r.ih*0.55)} ${f(r.ix+r.iw*(0.2+i*0.3)+0.35)},${f(r.iy+r.ih*0.55)} ${f(r.ix+r.iw*(0.2+i*0.3))},${f(r.iy+0.2)}" fill="#ffca7a" opacity="0.13"/>`;
  s+=`<polygon points="${f(p.x-0.4)},${p.y+p.h+0.35} ${f(p.x+p.w+0.4)},${p.y+p.h+0.35} ${f(p.x+p.w)},${p.y+p.h} ${p.x},${p.y+p.h}" fill="#d9cdb4"/>
      <rect x="${f(p.x-0.4)}" y="${f(p.y+p.h+0.35)}" width="${f(p.w+0.8)}" height="0.22" fill="#8f7f63"/>`;
- return s;}
+ s+=hatch(r.ix+r.iw*0.72,r.iy,r.iw*0.28,r.ih,p.id+'pv',0.3,0.16)+ink(p.x,p.y,p.w,p.h,0.06);return s;}
