@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch,ret} from '../depth/engine.js';
-export const meta={id:'origami-fold-facade',name:'Origami Fold Facade',cat:'Signature Elements',w:9,h:9,depth:18,c1:'#e8dcc2',c2:'#a85f36',dyn:[{key:'folds',label:'Fold density',min:3,max:9,step:1,def:5}],states:['Folded','Flat']};
+export const meta={id:'origami-fold-facade',name:'Origami Fold Facade',cat:'Signature',w:9,h:9,depth:18,c1:'#e8dcc2',c2:'#a85f36',dyn:[{key:'folds',label:'Fold density',min:3,max:9,step:1,def:5}],states:['Folded','Flat']};
 export function draw(p){const r=ret(p.depth);let s=`<polygon points="${f(p.x+p.w)},${p.y} ${f(p.x+p.w+r)},${f(p.y+r*.7)} ${f(p.x+p.w+r)},${f(p.y+p.h+r*.4)} ${f(p.x+p.w)},${p.y+p.h}" fill="${shade(p.c1,-.45)}"/>`;
  const cols=Math.round(p.dyn?.folds??5),rows=Math.max(3,Math.round(cols*p.h/Math.max(1,p.w))),cw=p.w/cols,ch=p.h/rows;
  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=p.x+i*cw,y=p.y+j*ch,flip=(i+j)%2===0;
