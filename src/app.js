@@ -2,156 +2,403 @@ import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js';
 import { shade, foliage, woodSlats, f } from './depth/engine.js';
 
 const PRESET = [
-  // id, x, y, w, h, depth, c1, c2
-  ['parapet-cap-light-slot', 6, 2.6, 16.8, 2.3, 6, '#f0e7d6', '#ffb45e'],
-  ['pergola-raft', 6.6, 5.4, 11.5, 1.6, 72, '#8a5a33', '#3a3f46'],
-  ['tray-balcony', 6.6, 6.6, 11.5, 6.6, 48, '#f4eee1', '#8a5a33'],
-  ['screened-loggia', 19.4, 5.2, 13.6, 8, 42, '#a85f36', '#f0e7d6'],
-  ['planter-lip-cascading-green', 6.6, 12.6, 11.5, 2.4, 15, '#ece4d2', '#3e7d3a'],
-  ['portal-recess-bay', 6.6, 14.6, 9.5, 6.9, 30, '#f2ead9', '#b5763a'],
-  ['stepped-reveal-window', 17.2, 15.2, 4.8, 4.8, 18, '#efe6d4', '#7a4a28'],
-  ['shadow-gap-stone-field', 23.2, 13.9, 4.6, 7.6, 4, '#c9b393', '#6e5a44'],
-  ['folded-plate-cladding', 28.6, 14.6, 4.4, 6.9, 7, '#d8cfc0', '#8d99a6'],
-  ['glass-fin-railing', 16.6, 18.2, 6, 3.3, 8, '#39424c', '#bfe0ea'],
-  ['floating-slab-brow', 6.2, 22.2, 8.6, 1.1, 36, '#3a3f46', '#b5763a'],
-  ['pivot-entry-portal', 7.2, 23.2, 5.6, 6.8, 24, '#8a5a33', '#3a3f46'],
-  ['deep-fin-screen', 15.2, 22.9, 6.4, 7.1, 10, '#b5763a', '#8fb4c4'],
-  ['corner-wrap-window', 22.6, 22.9, 6.2, 6.4, 14, '#2e3742', '#9fc6d8'],
-  ['ribbon-window-deep-mullions', 23.4, 2.75, 10.6, 2.0, 12, '#2e3742', '#9fc6d8'],
+  ['parapet-cap-light-slot',6,2.6,16.8,2.3,6,'#f0e7d6','#ffb45e'],
+  ['pergola-raft',6.6,5.4,11.5,1.6,72,'#8a5a33','#3a3f46'],
+  ['tray-balcony',6.6,6.6,11.5,6.6,48,'#f4eee1','#8a5a33'],
+  ['screened-loggia',19.4,5.2,13.6,8,42,'#a85f36','#f0e7d6'],
+  ['planter-lip-cascading-green',6.6,12.6,11.5,2.4,15,'#ece4d2','#3e7d3a'],
+  ['portal-recess-bay',6.6,14.6,9.5,6.9,30,'#f2ead9','#b5763a'],
+  ['stepped-reveal-window',17.2,15.2,4.8,4.8,18,'#efe6d4','#7a4a28'],
+  ['shadow-gap-stone-field',23.2,13.9,4.6,7.6,4,'#c9b393','#6e5a44'],
+  ['folded-plate-cladding',28.6,14.6,4.4,6.9,7,'#d8cfc0','#8d99a6'],
+  ['glass-fin-railing',16.6,18.2,6,3.3,8,'#39424c','#bfe0ea'],
+  ['floating-slab-brow',6.2,22.2,8.6,1.1,36,'#3a3f46','#b5763a'],
+  ['pivot-entry-portal',7.2,23.2,5.6,6.8,24,'#8a5a33','#3a3f46'],
+  ['deep-fin-screen',15.2,22.9,6.4,7.1,10,'#b5763a','#8fb4c4'],
+  ['corner-wrap-window',22.6,22.9,6.2,6.4,14,'#2e3742','#9fc6d8'],
+  ['ribbon-window-deep-mullions',23.4,2.75,10.6,2.0,12,'#2e3742','#9fc6d8'],
+];
+const MATERIALS = [
+  ['Teak','#8a5a33'],['Walnut','#5a3a24'],['Stone','#c9b393'],['Brick','#a85f36'],
+  ['Concrete','#b9bcc0'],['Charcoal ACP','#3a3f46'],['Ivory','#f2ead9'],['Terracotta','#b56545'],
+  ['Glass tint','#9fc6d8'],['Sage','#8aa382'],['Pink pop','#ff2e88'],['Black','#17171c'],
 ];
 let uid = 0;
-const mk = (a) => ({ uid: ++uid, type: a[0], x: a[1], y: a[2], w: a[3], h: a[4], depth: a[5], c1: a[6], c2: a[7] });
-let items = PRESET.map(mk);
-let selected = null, showDims = false;
-try { const s = JSON.parse(localStorage.getItem('popfacade-v01') || 'null');
-  if (Array.isArray(s) && s.length) { items = s; uid = Math.max(...s.map(i => i.uid)); } } catch (e) {}
+const mk = a => ({uid:++uid,type:a[0],x:a[1],y:a[2],w:a[3],h:a[4],depth:a[5],c1:a[6],c2:a[7],
+  label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false});
+const defaultProject = () => ({name:'Proof Preset — 30 ft G+2 Residence',client:'',plot:30,facing:'South',
+  floors:2,floorH:10.5,parapet:2.5,plinth:1.5,wall:'#f2ead9',accent:'#3a3f46'});
+let S = {items:PRESET.map(mk), project:defaultProject(),
+  view:{zoom:1,panX:0,panY:0,grid:false,snap:true,dims:false,labels:false,bg:'day',mode:'marker',
+        sun:14.5,shadow:70,depthScale:100,measure:false},
+  favs:[], customPresets:[], snapshots:[], refImg:'', refOp:0, boqRate:1800};
+let selected = new Set(), measurePts = [], history = [], future = [], restoring = false;
 
-function host() {
-  let s = `<defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#bfe3f5"/><stop offset="0.55" stop-color="#eaf6fb"/><stop offset="1" stop-color="#fff6e8"/></linearGradient>
-    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#f7f1e3"/><stop offset="0.8" stop-color="#efe5d2"/><stop offset="1" stop-color="#d9cbb0"/></linearGradient>
+try { const s = JSON.parse(localStorage.getItem('popfacade-v02') || 'null');
+  if (s && Array.isArray(s.items)) { S = {...S,...s, view:{...S.view,...s.view}, project:{...S.project,...s.project}}; }
+  else { const old = JSON.parse(localStorage.getItem('popfacade-v01') || 'null');
+    if (Array.isArray(old) && old.length) S.items = old.map(i=>({...mk([i.type,i.x,i.y,i.w,i.h,i.depth,i.c1,i.c2]),uid:i.uid})); }
+} catch(e) {}
+uid = Math.max(0, ...S.items.map(i=>i.uid||0));
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const snapV = v => S.view.snap ? Math.round(v*4)/4 : Math.round(v*100)/100;
+const selItem = () => S.items[[...selected][0]];
+function status(msg){ $('statusLine').textContent = msg; }
+function pushHistory(){ if(restoring) return;
+  history.push(JSON.stringify({items:S.items,project:S.project})); if(history.length>80) history.shift(); future=[]; syncUndo(); }
+function syncUndo(){ $('undoBtn').disabled=!history.length; $('redoBtn').disabled=!future.length; }
+function restore(json){ restoring=true; const d=JSON.parse(json); S.items=d.items; S.project=d.project;
+  selected.clear(); uid=Math.max(uid,...S.items.map(i=>i.uid||0)); syncProjectInputs(); render(); restoring=false; syncUndo(); }
+function undo(){ if(!history.length) return; future.push(JSON.stringify({items:S.items,project:S.project})); restore(history.pop()); }
+function redo(){ if(!future.length) return; history.push(JSON.stringify({items:S.items,project:S.project})); restore(future.pop()); }
+let saveTimer=null;
+function autosave(){ $('saveState').textContent='Saving…'; clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{ try{ localStorage.setItem('popfacade-v02',JSON.stringify(S));
+    $('saveState').textContent='Autosaved ✓'; }catch(e){ $('saveState').textContent='Autosave failed — storage full'; } },250); }
+
+function building(){ const p=S.project, bw=Math.min(33,Math.max(14,p.plot*0.933)), bx=20-bw/2;
+  const total=(p.floors+1)*p.floorH+p.parapet+p.plinth, top=Math.max(1.2,30-total*0.85); return {bw,bx,total,top}; }
+function host(){
+  const p=S.project, v=S.view, {bw,bx,total,top}=building();
+  const bgs={day:['#bfe3f5','#eaf6fb','#fff6e8'],sunset:['#ffd9a8','#ffb9d6','#fff1d6'],
+             white:['#ffffff','#ffffff','#f7f7f7'],blueprint:['#123a6d','#16457f','#0d2c54']};
+  const bg=bgs[v.bg]||bgs.day, sunX=4+(v.sun-8)/10*32, sunY=3.4+Math.abs(v.sun-13)*0.28;
+  let s=`<defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset=".55" stop-color="${bg[1]}"/><stop offset="1" stop-color="${bg[2]}"/></linearGradient>
+    <linearGradient id="wallg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(p.wall,0.08)}"/><stop offset=".8" stop-color="${p.wall}"/><stop offset="1" stop-color="${shade(p.wall,-0.18)}"/></linearGradient>
+    <linearGradient id="sunshade" x1="${v.sun<13?1:0}" y1="0" x2="${v.sun<13?0:1}" y2="0">
+      <stop offset="0" stop-color="#2a1608" stop-opacity="${v.shadow/100*0.20}"/><stop offset=".55" stop-color="#2a1608" stop-opacity="0"/></linearGradient>
   </defs>
   <rect x="0" y="0" width="40" height="34" fill="url(#sky)"/>
-  <circle cx="35.5" cy="3.4" r="1.5" fill="#fff3c4" opacity="0.9"/>
-  ${foliage(0.2, 12, 4.6, 9, '#5d9a52', 5)}${foliage(35.4, 11, 4.4, 10, '#4c8a42', 9)}
-  <rect x="1.9" y="20" width="0.35" height="10" fill="#6b4a2f"/><rect x="37.4" y="19" width="0.35" height="11" fill="#6b4a2f"/>
-  <!-- host building -->
-  <rect x="6" y="4.6" width="28" height="25.4" fill="url(#wall)"/>
-  <rect x="33.4" y="4.6" width="0.6" height="25.4" fill="#c4b294"/>
-  <rect x="6" y="13.2" width="28" height="0.55" fill="#3a3f46"/>
-  <rect x="6" y="13.75" width="28" height="0.5" fill="#000" opacity="0.14"/>
-  <rect x="6" y="21.5" width="28" height="0.55" fill="#3a3f46"/>
-  <rect x="6" y="22.05" width="28" height="0.5" fill="#000" opacity="0.14"/>
-  <!-- compound + gate -->
-  <rect x="3.4" y="26.4" width="3.4" height="3.6" fill="#efe5d2"/><rect x="33.2" y="26.4" width="3.4" height="3.6" fill="#efe5d2"/>
-  ${woodSlats(29.6, 26.9, 3.4, 3.1, '#5a4632', 'gate', 0.34)}
-  <!-- ground -->
+  ${v.bg!=='white'&&v.bg!=='blueprint'?`<circle cx="${f(sunX)}" cy="${f(sunY)}" r="1.5" fill="#fff3c4" opacity=".92"/>`:''}
+  ${foliage(0.2,12,4.6,9,'#5d9a52',5)}${foliage(35.4,11,4.4,10,'#4c8a42',9)}
+  <rect x="1.9" y="20" width=".35" height="10" fill="#6b4a2f"/><rect x="37.4" y="19" width=".35" height="11" fill="#6b4a2f"/>
+  <rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(30-top)}" fill="url(#wallg)"/>
+  <rect x="${f(bx+bw-0.6)}" y="${f(top)}" width=".6" height="${f(30-top)}" fill="${shade(p.wall,-0.25)}"/>`;
+  for(let i=1;i<=p.floors;i++){ const y=30-i*(30-top)/(p.floors+1);
+    s+=`<rect x="${f(bx)}" y="${f(y)}" width="${f(bw)}" height=".55" fill="${p.accent}"/>
+        <rect x="${f(bx)}" y="${f(y+.55)}" width="${f(bw)}" height="${f(.5*v.shadow/70)}" fill="#000" opacity="${0.14*v.shadow/70}"/>`; }
+  s+=`<rect x="${f(bx)}" y="${f(top)}" width="${f(bw)}" height="${f(30-top)}" fill="url(#sunshade)"/>
+  <rect x="3.4" y="26.4" width="3.4" height="3.6" fill="${p.wall}"/><rect x="33.2" y="26.4" width="3.4" height="3.6" fill="${p.wall}"/>
+  ${woodSlats(29.6,26.9,3.4,3.1,'#5a4632','gate',0.34)}
   <rect x="0" y="30" width="40" height="4" fill="#d8cfc0"/>
   <polygon points="6,30 34,30 37,34 3,34" fill="#e6ddcb"/>
-  ${[31,32,33].map(y=>`<line x1="${f(6-(y-30)*0.75)}" y1="${y}" x2="${f(34+(y-30)*0.75)}" y2="${y}" stroke="#c2b49a" stroke-width="0.05"/>`).join('')}
-  ${foliage(4.2, 28.9, 3.4, 1.1, '#3e7d3a', 31)}${foliage(13.4, 29.1, 4.4, 1, '#4c8a42', 41)}${foliage(33.4, 28.9, 3.2, 1.1, '#3e7d3a', 51)}
-  `;
-  if (showDims) s += `<g stroke="#ff2e88" stroke-width="0.045" fill="#c4005f" font-size="0.72" font-family="Inter,sans-serif" font-weight="700">
-    <line x1="6" y1="32.6" x2="34" y2="32.6"/><line x1="6" y1="32.2" x2="6" y2="33"/><line x1="34" y1="32.2" x2="34" y2="33"/>
-    <text x="18.4" y="32.2" stroke="none">30'-0"</text>
-    <line x1="4.6" y1="4.6" x2="4.6" y2="30"/><text x="2.6" y="17.6" stroke="none" transform="rotate(-90 3.2 17.6)">G+2 · 25'-5"</text>
-    <text x="6" y="1.7" stroke="none" font-size="0.85">FRONT ELEVATION</text></g>`;
+  ${[31,32,33].map(y=>`<line x1="${f(6-(y-30)*.75)}" y1="${y}" x2="${f(34+(y-30)*.75)}" y2="${y}" stroke="#c2b49a" stroke-width=".05"/>`).join('')}
+  ${foliage(4.2,28.9,3.4,1.1,'#3e7d3a',31)}${foliage(13.4,29.1,4.4,1,'#4c8a42',41)}${foliage(33.4,28.9,3.2,1.1,'#3e7d3a',51)}`;
+  if(S.refImg && S.refOp>0) s+=`<image href="${S.refImg}" x="2" y="1" width="36" height="32" opacity="${S.refOp/100}" preserveAspectRatio="xMidYMid meet"/>`;
+  if(v.grid){ s+='<g stroke="#ff2e88" stroke-width=".025" opacity=".35">';
+    for(let x=0;x<=40;x+=2) s+=`<line x1="${x}" y1="0" x2="${x}" y2="34"/>`;
+    for(let y=0;y<=34;y+=2) s+=`<line x1="0" y1="${y}" x2="40" y2="${y}"/>`; s+='</g>'; }
+  if(v.dims){ const ftIn=n=>`${Math.floor(n)}'-${Math.round((n%1)*12)}"`;
+    s+=`<g stroke="#ff2e88" stroke-width=".045" fill="#c4005f" font-size=".72" font-family="Inter,sans-serif" font-weight="700">
+    <line x1="${f(bx)}" y1="32.6" x2="${f(bx+bw)}" y2="32.6"/><line x1="${f(bx)}" y1="32.2" x2="${f(bx)}" y2="33"/><line x1="${f(bx+bw)}" y1="32.2" x2="${f(bx+bw)}" y2="33"/>
+    <text x="${f(20-1.4)}" y="32.2" stroke="none">${p.plot}'-0" PLOT · ${esc(p.facing.toUpperCase())} FACING</text>
+    <line x1="${f(bx-1.4)}" y1="${f(top)}" x2="${f(bx-1.4)}" y2="30"/>
+    <text x="${f(bx-2.2)}" y="17.6" stroke="none" transform="rotate(-90 ${f(bx-1.9)} 17.6)">G${p.floors?'+'+p.floors:''} · ${ftIn(total)}</text>
+    <text x="${f(bx)}" y="1.7" stroke="none" font-size=".85">FRONT ELEVATION — ${esc(p.name.toUpperCase())}</text></g>`; }
+  if(measurePts.length){ s+='<g stroke="#c4005f" fill="#c4005f" stroke-width=".07" font-size=".75" font-weight="800" font-family="Inter,sans-serif">';
+    measurePts.forEach(pt=>s+=`<circle cx="${pt.x}" cy="${pt.y}" r=".22"/>`);
+    if(measurePts.length===2){ const [a,b]=measurePts, d=Math.hypot(b.x-a.x,b.y-a.y)*(S.project.plot/building().bw);
+      s+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><text x="${f((a.x+b.x)/2)}" y="${f((a.y+b.y)/2-.4)}" stroke="none">${d.toFixed(1)} ft</text>`; }
+    s+='</g>'; }
   return s;
 }
-
-function render() {
-  const els = items.map((it, i) => {
-    const e = byId[it.type]; if (!e) return '';
-    const p = { ...it, id: 'el' + it.uid };
-    return `<g class="el ${selected === i ? 'sel' : ''}" data-i="${i}">${e.draw(p)}
-      <rect class="selbox" x="${it.x - 0.18}" y="${it.y - 0.18}" width="${it.w + 0.36}" height="${it.h + 0.36}" fill="transparent"/></g>`;
-  }).join('');
-  document.getElementById('stage').innerHTML =
-    `<svg id="sheet" viewBox="0 0 40 34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PopFacade proof elevation">${host()}${els}</svg>`;
-  bindDrag(); renderInspector();
-  try { localStorage.setItem('popfacade-v01', JSON.stringify(items)); } catch (e) {}
+const MODE_FILTER={marker:'saturate(1.15) contrast(1.03)',ink:'grayscale(1) contrast(1.25) brightness(1.06)',
+  clay:'grayscale(.85) sepia(.18) brightness(1.08)',hand:'sepia(.35) saturate(.75) contrast(.96)'};
+function render(){
+  const v=S.view;
+  const els=S.items.map((it,i)=>{ if(it.hidden) return ''; const e=byId[it.type]; if(!e) return '';
+    const p={...it,id:'el'+it.uid,depth:Math.round(it.depth*v.depthScale/100)};
+    const cx=it.x+it.w/2, cy=it.y+it.h/2;
+    return `<g class="el ${selected.has(i)?'sel':''}" data-i="${i}" opacity="${it.opacity??1}"
+      transform="translate(${f(cx)} ${f(cy)}) rotate(${it.rot||0}) scale(${it.flipX||1} ${it.flipY||1}) translate(${f(-cx)} ${f(-cy)})">${e.draw(p)}
+      <rect class="selbox" x="${it.x-.18}" y="${it.y-.18}" width="${it.w+.36}" height="${it.h+.36}" fill="transparent"/>
+      ${v.labels?`<text x="${it.x}" y="${f(it.y-.3)}" font-size=".55" font-weight="700" fill="#c4005f" font-family="Inter,sans-serif">${esc(it.label||e.name)}</text>`:''}
+      </g>`; }).join('');
+  const vw=40/v.zoom, vh=34/v.zoom, vx=20-vw/2+v.panX, vy=17-vh/2+v.panY;
+  $('stage').innerHTML=`<svg id="sheet" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PopFacade elevation">
+    <g style="filter:${MODE_FILTER[v.mode]}">${host()}${els}</g></svg>`;
+  $('zoomVal').textContent=Math.round(v.zoom*100)+'%';
+  $('stageTitle').textContent=S.project.name;
+  document.querySelectorAll('[data-view]').forEach(b=>{ const k=b.dataset.view;
+    if(['grid','snap','dims','labels','measure'].includes(k)) b.classList.toggle('on',!!v[k]); });
+  bindDrag(); renderInspector(); renderLayers(); renderBoq(); autosave(); syncUndo();
 }
-
-function bindDrag() {
-  const svg = document.getElementById('sheet');
-  svg.querySelectorAll('g.el').forEach(g => {
-    g.addEventListener('pointerdown', (ev) => {
-      const i = +g.dataset.i; selected = i;
-      const pt = svgPt(svg, ev), it = items[i], dx = pt.x - it.x, dy = pt.y - it.y;
-      const move = (e2) => { const q = svgPt(svg, e2);
-        it.x = Math.round((q.x - dx) * 4) / 4; it.y = Math.round((q.y - dy) * 4) / 4; render(); };
-      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
-      addEventListener('pointermove', move); addEventListener('pointerup', up);
-      render(); ev.preventDefault();
-    });
+function svgPt(svg,ev){ const r=svg.getBoundingClientRect(), v=S.view, vw=40/v.zoom, vh=34/v.zoom;
+  return {x:20-vw/2+v.panX+(ev.clientX-r.left)/r.width*vw, y:17-vh/2+v.panY+(ev.clientY-r.top)/r.height*vh}; }
+function bindDrag(){
+  const svg=$('sheet'); if(!svg) return;
+  svg.addEventListener('pointerdown',ev=>{
+    const pt=svgPt(svg,ev);
+    if(S.view.measure){ measurePts.push({x:f(pt.x),y:f(pt.y)}); if(measurePts.length>2) measurePts=[measurePts[2]];
+      if(measurePts.length===2) status('Measured — tap again to start a new measurement.'); render(); return; }
+    const g=ev.target.closest('g.el');
+    if(!g){ if(!ev.shiftKey) selected.clear();
+      const start={...pt}, pan={x:S.view.panX,y:S.view.panY};
+      const move=e2=>{ const q=svgPt(svg,e2); S.view.panX=pan.x-(q.x-start.x); S.view.panY=pan.y-(q.y-start.y); render(); };
+      const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);};
+      addEventListener('pointermove',move); addEventListener('pointerup',up); render(); return; }
+    const i=+g.dataset.i;
+    if(ev.shiftKey){ selected.has(i)?selected.delete(i):selected.add(i); render(); return; }
+    if(!selected.has(i)) selected=new Set([i]);
+    const starts=[...selected].map(j=>({j,x:S.items[j].x,y:S.items[j].y}));
+    if(starts.some(s=>S.items[s.j].locked)){ render(); status('That element is locked — unlock it in the Inspector.'); return; }
+    let moved=false;
+    const move=e2=>{ const q=svgPt(svg,e2); if(!moved){pushHistory();moved=true;}
+      starts.forEach(s=>{ S.items[s.j].x=snapV(s.x+q.x-pt.x); S.items[s.j].y=snapV(s.y+q.y-pt.y); }); render(); };
+    const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);};
+    addEventListener('pointermove',move); addEventListener('pointerup',up); render(); ev.preventDefault();
   });
+  svg.addEventListener('wheel',ev=>{ if(ev.ctrlKey){ ev.preventDefault();
+    S.view.zoom=Math.min(4,Math.max(.5,S.view.zoom*(ev.deltaY<0?1.12:0.89))); render(); } },{passive:false});
 }
-function svgPt(svg, ev) {
-  const r = svg.getBoundingClientRect();
-  return { x: (ev.clientX - r.left) / r.width * 40, y: (ev.clientY - r.top) / r.height * 34 };
-}
-
-function renderInspector() {
-  const b = document.getElementById('inspBody');
-  if (selected === null || !items[selected]) {
-    b.innerHTML = '<p class="hint">Select an element on the sheet to tune its depth, size and colours.</p>'; return;
-  }
-  const it = items[selected], e = byId[it.type];
-  b.innerHTML = `<div class="insp-name">${e.name}</div><div class="insp-cat">${e.cat} · Library → ${e.cat} → ${e.name}</div>
-    <label>Depth <span class="val">${it.depth}"</span></label>
-    <input type="range" id="inDepth" min="0" max="72" step="1" value="${it.depth}">
-    <label>Width <span class="val">${it.w.toFixed(1)} ft</span></label>
-    <input type="range" id="inW" min="1.5" max="30" step="0.25" value="${it.w}">
-    <label>Height <span class="val">${it.h.toFixed(1)} ft</span></label>
-    <input type="range" id="inH" min="0.6" max="14" step="0.25" value="${it.h}">
-    <label>Front colour</label><input type="color" id="inC1" value="${it.c1}">
-    <label>Accent colour</label><input type="color" id="inC2" value="${it.c2}">
+/* ---------- Inspector ---------- */
+function renderInspector(){
+  const b=$('inspBody'), it=selItem();
+  if(!it){ b.innerHTML='<p class="hint">Select an element on the sheet. Shift-click for multi-select. Library → category → element adds new ones.</p>'; return; }
+  const e=byId[it.type], multi=selected.size>1;
+  b.innerHTML=`<div class="insp-name">${esc(e.name)}${multi?` +${selected.size-1} more`:''}</div>
+    <div class="insp-cat">${e.cat} · Library → ${e.cat} → ${e.name}</div>
+    <label>Label<input type="text" id="inLabel" value="${esc(it.label||'')}" placeholder="e.g. Bedroom window"></label>
+    <label>Depth <span class="val">${it.depth}"</span><input type="range" id="inDepth" min="0" max="72" value="${it.depth}"></label>
+    <div class="grid2">
+      <label>Width ft<input type="number" id="inW" min="0.5" max="34" step="0.25" value="${it.w}"></label>
+      <label>Height ft<input type="number" id="inH" min="0.4" max="20" step="0.25" value="${it.h}"></label>
+      <label>X ft<input type="number" id="inX" step="0.25" value="${it.x}"></label>
+      <label>Y ft<input type="number" id="inY" step="0.25" value="${it.y}"></label>
+      <label>Rotation°<input type="number" id="inRot" step="5" value="${it.rot||0}"></label>
+      <label>Opacity<input type="range" id="inOp" min="15" max="100" value="${Math.round((it.opacity??1)*100)}"></label>
+    </div>
+    <label>Front colour<input type="color" id="inC1" value="${it.c1}"></label>
+    <label>Accent colour<input type="color" id="inC2" value="${it.c2}"></label>
+    <label>Material finish (front)</label><div class="swatches">${MATERIALS.map(m=>
+      `<button class="swatch" data-mat="${m[1]}" title="${m[0]}" style="background:${m[1]}" aria-label="${m[0]}"></button>`).join('')}</div>
+    <div class="row"><button id="flipXBtn">Flip ↔</button><button id="flipYBtn">Flip ↕</button>
+      <button id="lockBtn">${it.locked?'Unlock':'Lock'}</button><button id="hideBtn">${it.hidden?'Show':'Hide'}</button></div>
+    <div class="row"><button id="frontBtn">Bring forward</button><button id="backBtn">Send backward</button></div>
+    <label>Align to plot</label><div class="row">
+      <button data-align="left">Left</button><button data-align="center">Centre</button><button data-align="right">Right</button></div>
+    <div class="row"><button data-align="top">Top</button><button data-align="middle">Middle</button><button data-align="bottom">Bottom</button></div>
+    <div class="grid2"><label>Array copies<input type="number" id="arrN" min="1" max="12" value="3"></label>
+      <label>Array gap ft<input type="number" id="arrGap" min="0" step="0.25" value="0.5"></label></div>
+    <div class="row"><button id="arrayBtn">Array →</button><button id="copyUpBtn">Copy up a floor</button></div>
     <div class="row"><button id="dupBtn">Duplicate</button><button id="delBtn" class="pink">Delete</button></div>`;
-  const on = (id, fn) => document.getElementById(id).addEventListener('input', (ev) => { fn(ev.target.value); render(); });
-  on('inDepth', v => it.depth = +v); on('inW', v => it.w = +v); on('inH', v => it.h = +v);
-  on('inC1', v => it.c1 = v); on('inC2', v => it.c2 = v);
-  document.getElementById('dupBtn').onclick = () => {
-    items.push({ ...it, uid: ++uid, x: it.x + 0.75, y: it.y + 0.75 }); selected = items.length - 1; render(); };
-  document.getElementById('delBtn').onclick = () => { items.splice(selected, 1); selected = null; render(); };
+  const on=(id,fn,ev='input')=>{ const n=$(id); if(n) n.addEventListener(ev,e2=>{fn(e2.target.value);render();}); };
+  const histOn=(id,fn)=>{ const n=$(id); if(n){ n.addEventListener('focus',pushHistory,{once:true});
+    n.addEventListener('input',e2=>{fn(e2.target.value);render();}); } };
+  histOn('inLabel',v=>it.label=v); histOn('inDepth',v=>it.depth=+v);
+  histOn('inW',v=>it.w=Math.max(.5,+v||.5)); histOn('inH',v=>it.h=Math.max(.4,+v||.4));
+  histOn('inX',v=>it.x=+v||0); histOn('inY',v=>it.y=+v||0);
+  histOn('inRot',v=>it.rot=+v||0); histOn('inOp',v=>it.opacity=+v/100);
+  histOn('inC1',v=>it.c1=v); histOn('inC2',v=>it.c2=v);
+  b.querySelectorAll('[data-mat]').forEach(s=>s.onclick=()=>{pushHistory();it.c1=s.dataset.mat;render();});
+  const act=(id,fn)=>{ const n=$(id); if(n) n.onclick=()=>{pushHistory();fn();render();}; };
+  act('flipXBtn',()=>it.flipX=-(it.flipX||1)); act('flipYBtn',()=>it.flipY=-(it.flipY||1));
+  act('lockBtn',()=>it.locked=!it.locked); act('hideBtn',()=>it.hidden=!it.hidden);
+  act('frontBtn',()=>{ const i=[...selected][0]; if(i<S.items.length-1){[S.items[i],S.items[i+1]]=[S.items[i+1],S.items[i]];selected=new Set([i+1]);} });
+  act('backBtn',()=>{ const i=[...selected][0]; if(i>0){[S.items[i],S.items[i-1]]=[S.items[i-1],S.items[i]];selected=new Set([i-1]);} });
+  b.querySelectorAll('[data-align]').forEach(btn=>btn.onclick=()=>{ pushHistory(); const {bw,bx,top}=building(), a=btn.dataset.align;
+    [...selected].forEach(j=>{ const t=S.items[j];
+      if(a==='left')t.x=bx; if(a==='center')t.x=20-t.w/2; if(a==='right')t.x=bx+bw-t.w;
+      if(a==='top')t.y=top; if(a==='middle')t.y=17-t.h/2; if(a==='bottom')t.y=30-t.h; }); render(); });
+  act('arrayBtn',()=>{ const n=Math.min(12,Math.max(1,+$('arrN').value||1)), gap=+$('arrGap').value||0;
+    for(let k=1;k<n;k++) S.items.push({...it,uid:++uid,x:it.x+k*(it.w+gap)}); });
+  act('copyUpBtn',()=>{ const fh=(30-building().top)/(S.project.floors+1);
+    S.items.push({...it,uid:++uid,y:it.y-fh}); selected=new Set([S.items.length-1]); });
+  act('dupBtn',()=>{ [...selected].forEach(j=>S.items.push({...S.items[j],uid:++uid,x:S.items[j].x+.75,y:S.items[j].y+.75}));
+    selected=new Set([S.items.length-1]); });
+  act('delBtn',()=>{ S.items=S.items.filter((_,j)=>!selected.has(j)); selected.clear(); });
 }
-
-// Library
-const lib = document.getElementById('libList');
-lib.innerHTML = CATEGORIES.map(cat => `<div class="cat">${cat}</div>` +
-  ELEMENTS.filter(e => e.cat === cat).map(e =>
-    `<button class="lib-item" data-add="${e.id}">${e.name}<small>Library → ${cat} → ${e.name} · depth ${e.depth}"</small></button>`).join('')
-).join('');
-lib.querySelectorAll('[data-add]').forEach(btn => btn.onclick = () => {
-  const e = byId[btn.dataset.add];
-  items.push({ uid: ++uid, type: e.id, x: 20 - e.w / 2, y: 15 - e.h / 2, w: e.w, h: e.h, depth: e.depth, c1: e.c1, c2: e.c2 });
-  selected = items.length - 1; render();
-  document.getElementById('stageWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+/* ---------- Library / layers / presets ---------- */
+function renderLibrary(){
+  const q=($('libSearch').value||'').toLowerCase(), favOnly=$('favOnly').checked;
+  $('libList').innerHTML=CATEGORIES.map(cat=>{
+    const list=ELEMENTS.filter(e=>e.cat===cat&&(!favOnly||S.favs.includes(e.id))&&
+      (!q||e.name.toLowerCase().includes(q)||cat.toLowerCase().includes(q)));
+    if(!list.length) return '';
+    return `<div class="cat">${cat}</div>`+list.map(e=>`<div class="lib-wrap">
+      <button class="lib-item" data-add="${e.id}">${e.name}<small>Library → ${cat} → ${e.name} · depth ${e.depth}"</small></button>
+      <button class="fav-btn" data-fav="${e.id}" title="Favourite">${S.favs.includes(e.id)?'★':'☆'}</button></div>`).join('');
+  }).join('')||'<p class="hint">No elements match.</p>';
+  $('libList').querySelectorAll('[data-add]').forEach(btn=>btn.onclick=()=>{ pushHistory();
+    const e=byId[btn.dataset.add];
+    S.items.push({uid:++uid,type:e.id,x:20-e.w/2,y:15-e.h/2,w:e.w,h:e.h,depth:e.depth,c1:e.c1,c2:e.c2,
+      label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false});
+    selected=new Set([S.items.length-1]); render(); status(e.name+' added — drag it into place.'); });
+  $('libList').querySelectorAll('[data-fav]').forEach(btn=>btn.onclick=()=>{
+    const id=btn.dataset.fav; S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];
+    renderLibrary(); autosave(); });
+}
+function renderLayers(){
+  $('layerList').innerHTML=[...S.items].map((it,i)=>({it,i})).reverse().map(({it,i})=>{
+    const e=byId[it.type]; return `<div class="layer-item ${selected.has(i)?'sel':''}">
+      <span data-layer="${i}" style="cursor:pointer">${it.hidden?'◌':'●'} ${esc(it.label||e.name)}</span>
+      <button class="mini" data-lup="${i}" title="Bring forward">↑</button>
+      <button class="mini" data-ldown="${i}" title="Send backward">↓</button>
+      <button class="mini" data-lhide="${i}">${it.hidden?'Show':'Hide'}</button></div>`; }).join('')
+    ||'<p class="hint">No elements yet.</p>';
+  const q=s=>$('layerList').querySelectorAll(s);
+  q('[data-layer]').forEach(n=>n.onclick=()=>{selected=new Set([+n.dataset.layer]);render();});
+  q('[data-lup]').forEach(n=>n.onclick=()=>{pushHistory();const i=+n.dataset.lup;
+    if(i<S.items.length-1)[S.items[i],S.items[i+1]]=[S.items[i+1],S.items[i]];render();});
+  q('[data-ldown]').forEach(n=>n.onclick=()=>{pushHistory();const i=+n.dataset.ldown;
+    if(i>0)[S.items[i],S.items[i-1]]=[S.items[i-1],S.items[i]];render();});
+  q('[data-lhide]').forEach(n=>n.onclick=()=>{pushHistory();const i=+n.dataset.lhide;S.items[i].hidden=!S.items[i].hidden;render();});
+}
+const BUILTIN_PRESETS=[
+  {name:'Proof — 30 ft G+2 (all 15)',apply(){S.items=PRESET.map(mk);S.project=defaultProject();}},
+  {name:'Compact — 23 ft G+1',apply(){ S.project={...defaultProject(),name:'Compact — 23 ft G+1',plot:23,floors:1};
+    S.items=PRESET.filter((_,i)=>![1,3,6,9,14].includes(i)).map(a=>{const m=mk(a);m.x=20+(m.x-20)*0.78;m.w*=0.85;return m;}); }},
+  {name:'Wide — 40 ft G+2',apply(){ S.project={...defaultProject(),name:'Wide — 40 ft G+2',plot:40};
+    S.items=PRESET.map(a=>{const m=mk(a);m.x=20+(m.x-20)*1.18;return m;}); }},
+];
+function renderPresets(){
+  $('presetList').innerHTML=BUILTIN_PRESETS.map((p,i)=>
+    `<button class="preset-item" data-preset="${i}"><span>${p.name}</span></button>`).join('')
+    +S.customPresets.map((p,i)=>`<div class="preset-item"><span data-cpreset="${i}" style="cursor:pointer">★ ${esc(p.name)}</span>
+      <button class="mini" data-delpreset="${i}">✕</button></div>`).join('');
+  $('presetList').querySelectorAll('[data-preset]').forEach(n=>n.onclick=()=>{pushHistory();
+    BUILTIN_PRESETS[+n.dataset.preset].apply();selected.clear();syncProjectInputs();render();});
+  $('presetList').querySelectorAll('[data-cpreset]').forEach(n=>n.onclick=()=>{pushHistory();
+    const p=S.customPresets[+n.dataset.cpreset];S.items=JSON.parse(JSON.stringify(p.items));
+    S.project={...p.project};uid=Math.max(uid,...S.items.map(i=>i.uid||0));selected.clear();syncProjectInputs();render();});
+  $('presetList').querySelectorAll('[data-delpreset]').forEach(n=>n.onclick=()=>{
+    S.customPresets.splice(+n.dataset.delpreset,1);renderPresets();autosave();});
+  $('snapshotList').innerHTML=S.snapshots.map((s,i)=>`<div class="snap-item"><span style="flex:1">${esc(s.name)}</span>
+    <button class="mini" data-snap="${i}">Restore</button><button class="mini" data-delsnap="${i}">✕</button></div>`).join('');
+  $('snapshotList').querySelectorAll('[data-snap]').forEach(n=>n.onclick=()=>{pushHistory();
+    const s=S.snapshots[+n.dataset.snap];S.items=JSON.parse(JSON.stringify(s.items));S.project={...s.project};
+    selected.clear();syncProjectInputs();render();});
+  $('snapshotList').querySelectorAll('[data-delsnap]').forEach(n=>n.onclick=()=>{
+    S.snapshots.splice(+n.dataset.delsnap,1);renderPresets();autosave();});
+}
+/* ---------- BOQ / exports ---------- */
+function boqRows(){ const map={};
+  S.items.filter(i=>!i.hidden).forEach(it=>{ const e=byId[it.type];
+    map[it.type]=map[it.type]||{name:e.name,qty:0,area:0}; map[it.type].qty++; map[it.type].area+=it.w*it.h; });
+  return Object.values(map); }
+function renderBoq(){ const rows=boqRows(), area=rows.reduce((a,r)=>a+r.area,0), rate=S.boqRate||0;
+  $('boqSummary').innerHTML=`${S.items.length} elements · facade element area ${area.toFixed(1)} sq ft<br>
+    Indicative estimate @ ₹${rate.toLocaleString('en-IN')}/sq ft: <strong style="color:#ff7ab8">₹${Math.round(area*rate).toLocaleString('en-IN')}</strong> (estimate only)`; }
+function download(blob,name){ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+function sheetSvgString(){ const keep={...S.view}; S.view={...S.view,zoom:1,panX:0,panY:0,grid:false,measure:false};
+  const sel=selected; selected=new Set(); render();
+  const svg=$('sheet').cloneNode(true); svg.setAttribute('width','1600');svg.setAttribute('height','1360');
+  const str=new XMLSerializer().serializeToString(svg);
+  S.view=keep; selected=sel; render(); return str; }
+function exportPng(cb){ const img=new Image();
+  img.onload=()=>{ const c=document.createElement('canvas');c.width=2000;c.height=1700;
+    c.getContext('2d').drawImage(img,0,0,2000,1700); cb(c); };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sheetSvgString()); }
+function exportPdf(){ exportPng(c=>{ const jpg=c.toDataURL('image/jpeg',0.92), bin=atob(jpg.split(',')[1]);
+  const W=1191,H=1012; let pdf=`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n`;
+  pdf+=`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im 4 0 R>>>>/Contents 5 0 R>>endobj\n`;
+  pdf+=`4 0 obj<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${bin.length}>>stream\n`;
+  const head=new TextEncoder().encode(pdf), tail=new TextEncoder().encode(
+    `\nendstream endobj\n5 0 obj<</Length 44>>stream\nq ${W} 0 0 ${H} 0 0 cm /Im Do Q\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF`);
+  const bytes=new Uint8Array(head.length+bin.length+tail.length);
+  bytes.set(head); for(let i=0;i<bin.length;i++) bytes[head.length+i]=bin.charCodeAt(i); bytes.set(tail,head.length+bin.length);
+  download(new Blob([bytes],{type:'application/pdf'}),'popfacade-elevation.pdf'); }); }
+function exportDxf(){ let d='0\nSECTION\n2\nENTITIES\n';
+  const line=(layer,x1,y1,x2,y2)=>{d+=`0\nLINE\n8\n${layer}\n10\n${x1.toFixed(2)}\n20\n${(34-y1).toFixed(2)}\n11\n${x2.toFixed(2)}\n21\n${(34-y2).toFixed(2)}\n`;};
+  const {bw,bx,top}=building();
+  [[bx,top,bx+bw,top],[bx+bw,top,bx+bw,30],[bx+bw,30,bx,30],[bx,30,bx,top]].forEach(l=>line('A-WALL',...l));
+  S.items.filter(i=>!i.hidden).forEach(it=>{ const layer='A-'+it.type.toUpperCase().replace(/[^A-Z0-9]/g,'-');
+    [[it.x,it.y,it.x+it.w,it.y],[it.x+it.w,it.y,it.x+it.w,it.y+it.h],
+     [it.x+it.w,it.y+it.h,it.x,it.y+it.h],[it.x,it.y+it.h,it.x,it.y]].forEach(l=>line(layer,...l));
+    d+=`0\nTEXT\n8\nA-TEXT\n10\n${it.x.toFixed(2)}\n20\n${(34-it.y+0.4).toFixed(2)}\n40\n0.5\n1\n${(it.label||byId[it.type].name).replace(/[^\x20-\x7E]/g,'')}\n`; });
+  line('A-DIM',bx,32.6,bx+bw,32.6);
+  d+='0\nENDSEC\n0\nEOF\n'; download(new Blob([d],{type:'application/dxf'}),'popfacade-elevation.dxf'); }
+/* ---------- Wiring ---------- */
+function syncProjectInputs(){ const p=S.project;
+  $('pName').value=p.name;$('pClient').value=p.client;$('pPlot').value=p.plot;$('pFacing').value=p.facing;
+  $('pFloors').value=p.floors;$('pFloorH').value=p.floorH;$('pParapet').value=p.parapet;$('pPlinth').value=p.plinth;
+  $('pWall').value=p.wall;$('pAccent').value=p.accent;
+  $('bgSel').value=S.view.bg;$('modeSel').value=S.view.mode;$('boqRate').value=S.boqRate;
+  $('sunTime').value=S.view.sun;$('shadowAmt').value=S.view.shadow;$('depthScale').value=S.view.depthScale;
+  syncSunLabels(); }
+function syncSunLabels(){ const t=S.view.sun,h=Math.floor(t),m=Math.round((t-h)*60);
+  $('sunVal').textContent=`${h>12?h-12:h}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
+  $('shadowVal').textContent=S.view.shadow+'%'; $('depthVal').textContent=S.view.depthScale+'%'; }
+const proj=(id,key,num)=>{ $(id).addEventListener('input',e=>{ S.project[key]=num?+e.target.value:e.target.value; render(); }); };
+proj('pName','name');proj('pClient','client');proj('pPlot','plot',1);proj('pFacing','facing');
+proj('pFloors','floors',1);proj('pFloorH','floorH',1);proj('pParapet','parapet',1);proj('pPlinth','plinth',1);
+proj('pWall','wall');proj('pAccent','accent');
+$('addFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.min(4,S.project.floors+1);syncProjectInputs();render();};
+$('removeFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.max(0,S.project.floors-1);syncProjectInputs();render();};
+$('libSearch').addEventListener('input',renderLibrary); $('favOnly').addEventListener('change',renderLibrary);
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ const k=b.dataset.view,v=S.view;
+  if(k==='zoomIn')v.zoom=Math.min(4,v.zoom*1.2); else if(k==='zoomOut')v.zoom=Math.max(.5,v.zoom/1.2);
+  else if(k==='fit'){v.zoom=1;v.panX=0;v.panY=0;} else v[k]=!v[k];
+  if(k==='measure'&&!v.measure)measurePts=[]; render(); });
+$('bgSel').onchange=e=>{S.view.bg=e.target.value;render();};
+$('modeSel').onchange=e=>{S.view.mode=e.target.value;render();};
+$('sunTime').addEventListener('input',e=>{S.view.sun=+e.target.value;syncSunLabels();render();});
+$('shadowAmt').addEventListener('input',e=>{S.view.shadow=+e.target.value;syncSunLabels();render();});
+$('depthScale').addEventListener('input',e=>{S.view.depthScale=+e.target.value;syncSunLabels();render();});
+$('boqRate').addEventListener('input',e=>{S.boqRate=+e.target.value||0;renderBoq();autosave();});
+$('refFile').addEventListener('change',e=>{ const file=e.target.files[0]; if(!file)return;
+  const r=new FileReader(); r.onload=()=>{S.refImg=r.result;S.refOp=35;$('refOp').value=35;render();}; r.readAsDataURL(file); });
+$('refOp').addEventListener('input',e=>{S.refOp=+e.target.value;render();});
+$('refClear').onclick=()=>{S.refImg='';S.refOp=0;$('refOp').value=0;render();};
+$('savePresetBtn').onclick=()=>{ const name=$('presetName').value.trim()||'My preset '+(S.customPresets.length+1);
+  S.customPresets.push({name,items:JSON.parse(JSON.stringify(S.items)),project:{...S.project}});
+  $('presetName').value='';renderPresets();autosave();status('Preset saved: '+name); };
+$('snapshotBtn').onclick=()=>{ S.snapshots.push({name:new Date().toLocaleString('en-IN'),
+  items:JSON.parse(JSON.stringify(S.items)),project:{...S.project}}); renderPresets();autosave();status('Snapshot saved.'); };
+$('blankBtn').onclick=()=>{pushHistory();S.items=[];selected.clear();render();};
+$('resetBtn').onclick=()=>{pushHistory();BUILTIN_PRESETS[0].apply();selected.clear();syncProjectInputs();render();};
+$('clearBtn').onclick=()=>{pushHistory();S.items=[];selected.clear();render();};
+$('undoBtn').onclick=undo; $('redoBtn').onclick=redo;
+const doPng=()=>exportPng(c=>c.toBlob(b=>download(b,'popfacade-elevation.png'),'image/png'));
+$('pngBtn').onclick=doPng; $('expPng').onclick=doPng;
+$('expSvg').onclick=()=>download(new Blob([sheetSvgString()],{type:'image/svg+xml'}),'popfacade-elevation.svg');
+$('expPdf').onclick=exportPdf; $('expDxf').onclick=exportDxf;
+$('expBoq').onclick=()=>{ const rows=boqRows(),rate=S.boqRate||0;
+  let csv='Element,Qty,Area sq ft,Rate INR/sq ft,Amount INR\n'+rows.map(r=>
+    `"${r.name}",${r.qty},${r.area.toFixed(1)},${rate},${Math.round(r.area*rate)}`).join('\n');
+  csv+=`\nTOTAL,,${rows.reduce((a,r)=>a+r.area,0).toFixed(1)},,${Math.round(rows.reduce((a,r)=>a+r.area,0)*rate)}\n`;
+  download(new Blob([csv],{type:'text/csv'}),'popfacade-boq.csv'); };
+$('expJson').onclick=()=>download(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),'popfacade-project.json');
+$('loadJson').addEventListener('change',e=>{ const file=e.target.files[0]; if(!file)return;
+  file.text().then(t=>{ try{ pushHistory(); const d=JSON.parse(t);
+    S={...S,...d,view:{...S.view,...d.view},project:{...S.project,...d.project}};
+    uid=Math.max(uid,...S.items.map(i=>i.uid||0));selected.clear();syncProjectInputs();renderLibrary();renderPresets();render();
+    status('Project loaded.'); }catch(err){ status('Could not load that JSON file.'); } }); });
+$('shareBtn').onclick=async()=>{ const text=`PopFacade — ${S.project.name} (${S.project.plot} ft, G${S.project.floors?'+'+S.project.floors:''})`;
+  try{ if(navigator.share) await navigator.share({title:'PopFacade',text,url:location.href});
+    else { await navigator.clipboard.writeText(text+' '+location.href); status('Share text copied to clipboard.'); } }
+  catch(e){} };
+/* Command palette */
+const COMMANDS=[
+  ['Export PNG',doPng],['Export SVG',()=>$('expSvg').click()],['Export PDF',exportPdf],['Export DXF',exportDxf],
+  ['Export BOQ CSV',()=>$('expBoq').click()],['Toggle grid',()=>{S.view.grid=!S.view.grid;render();}],
+  ['Toggle dimensions',()=>{S.view.dims=!S.view.dims;render();}],['Toggle labels',()=>{S.view.labels=!S.view.labels;render();}],
+  ['Measure tool',()=>{S.view.measure=!S.view.measure;render();}],['Fit view',()=>{S.view.zoom=1;S.view.panX=0;S.view.panY=0;render();}],
+  ['Proof preset',()=>{pushHistory();BUILTIN_PRESETS[0].apply();syncProjectInputs();render();}],
+  ['Save snapshot',()=>$('snapshotBtn').click()],['Undo',undo],['Redo',redo],
+];
+function renderCmds(q=''){ $('cmdList').innerHTML=COMMANDS.filter(c=>c[0].toLowerCase().includes(q.toLowerCase()))
+  .map(c=>`<button class="cmd-item" data-cmd="${c[0]}">${c[0]}</button>`).join('');
+  $('cmdList').querySelectorAll('[data-cmd]').forEach(n=>n.onclick=()=>{
+    $('cmdModal').hidden=true; COMMANDS.find(c=>c[0]===n.dataset.cmd)[1](); }); }
+$('cmdBtn').onclick=()=>{$('cmdModal').hidden=false;renderCmds();$('cmdInput').focus();};
+$('cmdClose').onclick=()=>$('cmdModal').hidden=true;
+$('cmdInput').addEventListener('input',e=>renderCmds(e.target.value));
+addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('cmdBtn').click();return;}
+  if(e.key==='Escape'){$('cmdModal').hidden=true;selected.clear();render();return;}
+  if(['INPUT','TEXTAREA','SELECT'].includes(tag))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
+  else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y')){e.preventDefault();redo();}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();const b=$('dupBtn');if(b)b.click();}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('expJson').click();}
+  else if(e.key==='Delete'||e.key==='Backspace'){const b=$('delBtn');if(b)b.click();}
+  else if(e.key.startsWith('Arrow')&&selected.size){e.preventDefault();pushHistory();
+    const d=e.shiftKey?1:0.25;[...selected].forEach(j=>{const t=S.items[j];
+      if(e.key==='ArrowLeft')t.x-=d;if(e.key==='ArrowRight')t.x+=d;
+      if(e.key==='ArrowUp')t.y-=d;if(e.key==='ArrowDown')t.y+=d;});render();}
 });
-
-document.getElementById('resetBtn').onclick = () => { items = PRESET.map(mk); selected = null; render(); };
-document.getElementById('dimsBtn').onclick = (ev) => { showDims = !showDims; ev.target.classList.toggle('on', showDims); render(); };
-
-function sheetSvgString() {
-  const svg = document.getElementById('sheet').cloneNode(true);
-  svg.setAttribute('width', '1600'); svg.setAttribute('height', '1360');
-  svg.querySelectorAll('.selbox').forEach(n => n.remove());
-  return new XMLSerializer().serializeToString(svg);
-}
-function download(blob, name) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-document.getElementById('svgBtn').onclick = () =>
-  download(new Blob([sheetSvgString()], { type: 'image/svg+xml' }), 'popfacade-elevation.svg');
-document.getElementById('pngBtn').onclick = () => {
-  const img = new Image();
-  img.onload = () => {
-    const c = document.createElement('canvas'); c.width = 2000; c.height = 1700;
-    c.getContext('2d').drawImage(img, 0, 0, 2000, 1700);
-    c.toBlob(b => download(b, 'popfacade-elevation.png'), 'image/png');
-  };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sheetSvgString());
-};
-render();
+syncProjectInputs(); renderLibrary(); renderPresets(); render();
