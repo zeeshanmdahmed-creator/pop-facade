@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch,foliage} from '../depth/engine.js';
-export const meta={id:'terraced-step-balcony',name:'Terraced Step Balcony',cat:'Signature Elements',w:11,h:7,depth:54,c1:'#f2ecdd',c2:'#6f9163',dyn:[{key:'tiers',label:'Terrace tiers',min:2,max:5,step:1,def:3}],states:['Planted','Bare']};
+export const meta={id:'terraced-step-balcony',name:'Terraced Step Balcony',cat:'Signature',w:11,h:7,depth:54,c1:'#f2ecdd',c2:'#6f9163',dyn:[{key:'tiers',label:'Terrace tiers',min:2,max:5,step:1,def:3}],states:['Planted','Bare']};
 export function draw(p){let s='';const tiers=Math.round(p.dyn?.tiers??3);
  for(let i=0;i<tiers;i++){const x=p.x+i*p.w*.17,y=p.y+i*p.h/tiers,w=p.w-i*p.w*.17,h=p.h/tiers;
   s+=`<rect x="${f(x+.18)}" y="${f(y+h)}" width="${f(w-.1)}" height=".42" fill="#3c3a36" opacity=".24"/>`;
