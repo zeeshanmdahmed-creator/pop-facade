@@ -1,5 +1,5 @@
 import {f,shade,ink} from '../depth/engine.js';
-export const meta={id:'floating-ring-window',name:'Floating Ring Window',cat:'Signature Elements',w:6,h:6,depth:20,c1:'#3a3a3e',c2:'#c3d5da',dyn:[{key:'ringScale',label:'Ring size',min:0.55,max:1,step:0.01,def:0.88}],states:['Single ring','Double ring']};
+export const meta={id:'floating-ring-window',name:'Floating Ring Window',cat:'Signature',w:6,h:6,depth:20,c1:'#3a3a3e',c2:'#c3d5da',dyn:[{key:'ringScale',label:'Ring size',min:0.55,max:1,step:0.01,def:0.88}],states:['Single ring','Double ring']};
 export function draw(p){const cx=p.x+p.w/2,cy=p.y+p.h/2,r=Math.min(p.w,p.h)*.5*(p.dyn?.ringScale??.88);
  let s=`<circle cx="${f(cx+.32)}" cy="${f(cy+.38)}" r="${f(r)}" fill="none" stroke="#3c3a36" stroke-width=".3" opacity=".28"/>`;
  s+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${p.c2}"/>`;
