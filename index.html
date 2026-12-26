@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PopFacade — 2D Elevation Studio</title>
-<meta name="description" content="PopFacade: 2D elevation studio, flat drawings that read as 3D renders. 15 true-depth elements, full studio controls.">
+<meta name="description" content="PopFacade: 2D elevation studio, flat drawings that read as 3D renders. 30 true-depth elements incl. 15 Signature dynamic blocks, full studio controls.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111116'/%3E%3Crect x='18' y='30' width='64' height='52' fill='%23ff2e88'/%3E%3Crect x='30' y='42' width='40' height='40' fill='%23ffd1e6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=0.4">
+<link rel="stylesheet" href="styles.css?v=0.5">
 </head><body>
 <header>
-  <div class="logo"><span class="mark"></span><div><h1>Pop<span>Facade</span></h1><p>2D ELEVATION STUDIO · v0.4</p></div></div>
+  <div class="logo"><span class="mark"></span><div><h1>Pop<span>Facade</span></h1><p>2D ELEVATION STUDIO · v0.5</p></div></div>
   <div class="head-actions">
     <span id="saveState" class="save">Autosaved</span>
     <button id="undoBtn" class="ghost" title="Undo (Ctrl+Z)">↶ Undo</button>
@@ -43,8 +43,8 @@
       <div class="row"><button id="snapshotBtn">Save snapshot</button><button id="blankBtn">New blank</button></div>
       <div id="snapshotList"></div>
     </section>
-    <section><h2>15 Depth Elements</h2>
-      <p class="hint">Tap to add, drag on sheet, drag pink handles to resize. ☆ = favourite.</p>
+    <section><h2>30 Depth Elements</h2>
+      <p class="hint">Tap to add, drag on sheet, pink handles resize. Signature Elements are dynamic blocks: ◆ stretch grip, ▶ visibility, ⇋ flip, ▦ array. ☆ = favourite.</p>
       <input id="libSearch" type="search" placeholder="Search elements…">
       <label class="check"><input id="favOnly" type="checkbox"> Favourites only</label>
       <div id="libList"></div>
@@ -53,7 +53,7 @@
   </aside>
 
   <section id="stageWrap">
-    <div class="stage-head"><strong id="stageTitle">Dimensioned 30 ft Residence</strong><span>tap element → drag pink handles to resize · ↻ rotate · drag body to move · Shift-click multi-select</span></div>
+    <div class="stage-head"><strong id="stageTitle">Signature 15 — Dynamic Blocks</strong><span>tap element → drag pink handles to resize · ↻ rotate · drag body to move · Shift-click multi-select</span></div>
     <div class="toolbar" role="toolbar" aria-label="View controls">
       <button data-view="zoomOut">− Zoom</button><span id="zoomVal" class="val">100%</span><button data-view="zoomIn">+ Zoom</button>
       <button data-view="fit">Fit</button>
@@ -97,5 +97,5 @@
   <input id="cmdInput" type="search" placeholder="Type a command… (export, grid, preset, measure)">
   <div id="cmdList"></div><button id="cmdClose">Close (Esc)</button>
 </div></div>
-<script type="module" src="src/app.js?v=0.4"></script>
+<script type="module" src="src/app.js?v=0.5"></script>
 </body></html>
