@@ -1,5 +1,5 @@
 import {f,shade,ink,glass} from '../depth/engine.js';
-export const meta={id:'kinetic-fin-wall',name:'Kinetic Fin Wall',cat:'Signature Elements',w:10,h:9,depth:16,c1:'#a9744f',c2:'#c3d5da',dyn:[{key:'fins',label:'Fin count',min:5,max:20,step:1,def:12},{key:'sweep',label:'Angle sweep',min:0,max:1.4,step:0.05,def:0.72}],states:['Open','Closed']};
+export const meta={id:'kinetic-fin-wall',name:'Kinetic Fin Wall',cat:'Signature',w:10,h:9,depth:16,c1:'#a9744f',c2:'#c3d5da',dyn:[{key:'fins',label:'Fin count',min:5,max:20,step:1,def:12},{key:'sweep',label:'Angle sweep',min:0,max:1.4,step:0.05,def:0.72}],states:['Open','Closed']};
 export function draw(p){let s=glass(p,p.x,p.y,p.w,p.h,p.c2);
  const n=Math.round(p.dyn?.fins??12),pitch=p.w/n;
  for(let i=0;i<n;i++){const t=i/(n-1),ang=p.state==='Closed'?1.25:Math.sin(t*Math.PI*1.35)*(p.dyn?.sweep??.72),cx=p.x+pitch*(i+.5);
