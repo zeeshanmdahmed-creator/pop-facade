@@ -1,16 +1,19 @@
-# PopFacade v0.3.1 — drag-resize handles
-- v0.3.1: on-canvas 8 resize handles + rotate handle (30px touch targets, Shift keep ratio, Alt from centre, live ft-in label, multi-select resize/rotate, undo as one step)
-- v0.3: watercolour sketch restyle
-2D elevation studio where flat drawings read as 3D renders. 15 brand-new true-depth elements, proof preset (21 ft G+2 sketch residence), black + vibrant pink UI, bright canvas. Pure SVG, no WebGL, no build step.
-
-## Controls (Facade Studio parity, 2D-applicable)
-- Project: name/client, plot width, facing, floors G–G+4 (+/− floor), floor height, parapet, plinth, wall/accent colours
-- Presets: 3 built-in + save/load/delete custom presets, snapshots restore, blank, reset
-- Library: 15 elements, 5 named categories with tap paths, search, favourites ☆/★ + favourites-only
-- Canvas: drag-move, drag-resize handles + rotate, Shift-click multi-select, pan, zoom/Fit/Ctrl-wheel, grid, snap, dimensions, labels, measure tool, undo/redo, keyboard shortcuts, command palette (Ctrl+K)
-- Inspector: label, depth 0–72", width/height/X/Y, rotation, opacity, front/accent colours, material finishes, flip, lock, hide, layer order, align to plot, array, copy up a floor, duplicate, delete
-- Layers panel: select, reorder, hide/show
-- Sun & shadow: sun time, shadow strength, depth strength; backgrounds (day/sunset/white/blueprint); render modes Sketch/Watercolour (default)/Marker/Ink/Clay/Hand; sketch sheet background (sky wash, trees, construction grid)
-- Reference image overlay + opacity; autosave with status; share
-- Export: PNG, SVG, PDF, DXF (layered outlines), BOQ CSV + indicative estimate, project JSON save/load
-- Excluded (3D-only): Studio 3D/old 3D orbit, GLB/SKP/OBJ/IFC, walkthrough, HDRI, path-traced render
+# PopFacade v0.4 — Technical Sheet restyle
+2D elevation studio. Default render: **Technical Sheet** — aged paper sheet with double border,
+dimension chains (inches top/sides, ft bottom), leader labels, level markers (+m), grid bubbles
+1/2/3 + A/B/C/D, title block (project/client/drawing no/scale editable in Project panel),
+material hatches (wood vertical, brick, concrete speckle, glass diagonal, perforated dots, slats),
+ink outlines + grey/sepia value shading + selective warm wood/brick, ink trees/hedges,
+car + human scale silhouettes (toolbar toggles), gate/compound.
+- 3 proof presets: Dimensioned 30 ft Sheet (all 15) · Sepia 30 ft G+2 Sheet · Brick Curved Sheet + Details
+  (detail callout sections A/B on brick preset). Plus Compact 23 ft G+1.
+- All 15 depth elements refined to sheet language; perforated screen full panel, brick field true brick hatch.
+- All controls kept: project/presets/library search+favourites, drag-move, 8 resize handles + rotate
+  (Shift ratio, Alt centre, live ft-in), multi-select, pan/zoom/grid/snap/dimensions/labels/leaders/car/human,
+  measure, undo/redo, command palette, inspector (depth/size/rotation/opacity/colours/materials/flip/lock/hide/
+  align/array/copy-up), layers, sun/shadow, backgrounds, render modes Technical/Sketch/Marker/Ink/Clay/Hand,
+  reference overlay, autosave (v04 key, favourites/presets carried over), export PNG/SVG/PDF/DXF/BOQ CSV/JSON.
+- Pure SVG, no WebGL, no build step. Black + vibrant pink UI.
+Honest limits: SVG approximation — hatch/wash procedural, foliage stylised ink blobs, car/human are
+simple outlines, dimension segments are proportional (not per-element measured), DXF layered outlines,
+BOQ indicative. Device verdict pending Zeeshan.
