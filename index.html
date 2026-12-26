@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PopFacade — 2D Elevation Studio</title>
+<meta name="description" content="PopFacade: a 2D elevation studio where flat drawings read as 3D renders. 15 true-depth elements.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111116'/%3E%3Crect x='18' y='30' width='64' height='52' fill='%23ff2e88'/%3E%3Crect x='30' y='42' width='40' height='40' fill='%23ffd1e6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<header>
+  <div class="logo"><span class="mark"></span><div><h1>Pop<span>Facade</span></h1><p>2D ELEVATION STUDIO · v0.1</p></div></div>
+  <div class="head-actions">
+    <span class="sun">☀ Sun 2:30 PM</span>
+    <button id="dimsBtn" class="ghost">Dimensions</button>
+    <button id="resetBtn" class="ghost">Reset preset</button>
+    <button id="svgBtn">Export SVG</button>
+    <button id="pngBtn" class="pink">Export PNG</button>
+  </div>
+</header>
+<main>
+  <aside id="library" aria-label="Element library">
+    <h2>15 Depth Elements</h2>
+    <p class="hint">Tap an element to add it, then drag it on the sheet.</p>
+    <div id="libList"></div>
+  </aside>
+  <section id="stageWrap">
+    <div class="stage-head"><strong>Proof Preset — 30 ft G+2 Residence</strong><span>built from only the 15 elements · drag to move · tap to select</span></div>
+    <div id="stage"></div>
+    <p class="foot">True-depth stack on every element: back plane → returns → soffit → contact shadow → front plane → cast shadow. Holes &amp; glass are see-through.</p>
+  </section>
+  <aside id="inspector" aria-label="Inspector">
+    <h2>Inspector</h2>
+    <div id="inspBody"><p class="hint">Select an element on the sheet to tune its depth, size and colours.</p></div>
+  </aside>
+</main>
+<script type="module" src="src/app.js"></script>
+</body></html>
