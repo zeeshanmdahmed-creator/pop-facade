@@ -1,5 +1,5 @@
 import {recess,glass,slab,f,shade,foliage,inkPath,wash,hatch,patternFill} from '../depth/engine.js';
-export const meta={id:'tray-balcony',name:'Tray Balcony',cat:'Balcony & Railing',w:9,h:7.5,depth:48,c1:'#f6f1e6',c2:'#a9744f'};
+export const meta={id:'tray-balcony',name:'Tray Balcony',cat:'Balconies',w:9,h:7.5,depth:48,c1:'#f6f1e6',c2:'#a9744f'};
 export function draw(p){const r=recess(p,shade(p.c2,-0.5));
  let s=r.svg+glass(p,r.ix,r.iy,r.iw,r.ih*0.82);
  // floor plane sliver
