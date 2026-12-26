@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch,glass,foliage} from '../depth/engine.js';
-export const meta={id:'moon-gate-portal',name:'Moon Gate Portal',cat:'Signature Elements',w:8,h:9,depth:30,c1:'#b06a3e',c2:'#f2ecdd',dyn:[{key:'ring',label:'Ring thickness',min:0.12,max:0.7,step:0.02,def:0.34}],states:['Open','Closed']};
+export const meta={id:'moon-gate-portal',name:'Moon Gate Portal',cat:'Signature',w:8,h:9,depth:30,c1:'#b06a3e',c2:'#f2ecdd',dyn:[{key:'ring',label:'Ring thickness',min:0.12,max:0.7,step:0.02,def:0.34}],states:['Open','Closed']};
 export function draw(p){const cx=p.x+p.w/2,cy=p.y+p.h*.46,r=Math.min(p.w,p.h)*.42;
  let s=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${p.c2}"/>`;
  s+=hatch(p.x,p.y,p.w*.3,p.h,p.id+'mg',.18,.17);
