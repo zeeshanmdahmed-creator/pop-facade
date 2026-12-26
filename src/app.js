@@ -144,6 +144,52 @@ function host(){
 }
 const MODE_FILTER={sketch:'saturate(.94) contrast(1.02)',marker:'saturate(1.15) contrast(1.03)',ink:'grayscale(1) contrast(1.25) brightness(1.06)',
   clay:'grayscale(.85) sepia(.18) brightness(1.08)',hand:'sepia(.35) saturate(.75) contrast(.96)'};
+
+/* ---------- On-canvas resize / rotate handles ---------- */
+const ftIn = n => { const ft=Math.floor(n), inch=Math.round((n-ft)*12);
+  return inch===12 ? `${ft+1}'-0"` : `${ft}'-${inch}"`; };
+const HANDLE_DIRS={nw:[-1,-1],n:[0,-1],ne:[1,-1],e:[1,0],se:[1,1],s:[0,1],sw:[-1,1],w:[-1,0]};
+function selBBox(){
+  const idx=[...selected].filter(j=>S.items[j]&&!S.items[j].hidden);
+  if(!idx.length) return null;
+  if(idx.length===1){ const it=S.items[idx[0]];
+    return {x:it.x,y:it.y,w:it.w,h:it.h,cx:it.x+it.w/2,cy:it.y+it.h/2,rot:it.rot||0,
+            flipX:it.flipX||1,flipY:it.flipY||1,single:idx[0]}; }
+  const x=Math.min(...idx.map(j=>S.items[j].x)), y=Math.min(...idx.map(j=>S.items[j].y));
+  const x2=Math.max(...idx.map(j=>S.items[j].x+S.items[j].w)), y2=Math.max(...idx.map(j=>S.items[j].y+S.items[j].h));
+  return {x,y,w:x2-x,h:y2-y,cx:(x+x2)/2,cy:(y+y2)/2,rot:0,flipX:1,flipY:1,single:-1};
+}
+function selectionOverlay(){
+  const b=selBBox(); if(!b) return '';
+  const stageW=($('stage')?.clientWidth)||900, vw=40/S.view.zoom;
+  const pxPerUnit=Math.max(4,stageW/vw);
+  const hit=Math.max(0.55,30/pxPerUnit);          // >=30px touch hit area
+  const vis=Math.max(0.30,15/pxPerUnit);          // visible handle ~15px
+  const rotOff=Math.max(0.9,42/pxPerUnit);
+  const fs=Math.max(0.62,15/pxPerUnit);
+  const pts={nw:[b.x,b.y],n:[b.cx,b.y],ne:[b.x+b.w,b.y],e:[b.x+b.w,b.cy],
+             se:[b.x+b.w,b.y+b.h],s:[b.cx,b.y+b.h],sw:[b.x,b.y+b.h],w:[b.x,b.cy]};
+  const label=`${ftIn(b.w)} × ${ftIn(b.h)}`;
+  const lw=label.length*fs*0.62+fs*0.7;
+  let h=`<g class="sel-overlay" transform="translate(${f(b.cx)} ${f(b.cy)}) rotate(${b.rot}) scale(${b.flipX} ${b.flipY}) translate(${f(-b.cx)} ${f(-b.cy)})">`;
+  h+=`<rect class="sel-frame" x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}"/>`;
+  // rotate handle
+  h+=`<line class="sel-rotline" x1="${f(b.cx)}" y1="${f(b.y)}" x2="${f(b.cx)}" y2="${f(b.y-rotOff)}"/>`;
+  h+=`<g class="handle rot-handle" data-handle="rot"><circle class="handle-hit" cx="${f(b.cx)}" cy="${f(b.y-rotOff)}" r="${f(hit/2)}"/>
+      <circle class="handle-dot rot-dot" cx="${f(b.cx)}" cy="${f(b.y-rotOff)}" r="${f(vis/2)}"/>
+      <text class="rot-glyph" x="${f(b.cx)}" y="${f(b.y-rotOff)}" font-size="${f(vis*0.95)}">↻</text></g>`;
+  for(const [name,[hx,hy]] of Object.entries(pts)){
+    h+=`<g class="handle" data-handle="${name}">
+      <rect class="handle-hit" x="${f(hx-hit/2)}" y="${f(hy-hit/2)}" width="${f(hit)}" height="${f(hit)}"/>
+      <rect class="handle-dot" x="${f(hx-vis/2)}" y="${f(hy-vis/2)}" width="${f(vis)}" height="${f(vis)}" rx="${f(vis*0.28)}"/></g>`;
+  }
+  // live size label (counter-flip so text reads correctly)
+  h+=`<g transform="translate(${f(b.cx)} ${f(b.y-rotOff-fs*0.95)}) scale(${b.flipX} ${b.flipY})">
+      <rect class="size-pill" x="${f(-lw/2)}" y="${f(-fs*0.78)}" width="${f(lw)}" height="${f(fs*1.3)}" rx="${f(fs*0.5)}"/>
+      <text class="size-label" x="0" y="${f(fs*0.24)}" font-size="${f(fs)}">${label}</text></g>`;
+  return h+'</g>';
+}
+
 function render(){
   const v=S.view;
   const els=S.items.map((it,i)=>{ if(it.hidden) return ''; const e=byId[it.type]; if(!e) return '';
@@ -156,21 +202,90 @@ function render(){
       </g>`; }).join('');
   const vw=40/v.zoom, vh=34/v.zoom, vx=20-vw/2+v.panX, vy=17-vh/2+v.panY;
   $('stage').innerHTML=`<svg id="sheet" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PopFacade elevation">
-    <g style="filter:${MODE_FILTER[v.mode]||MODE_FILTER.sketch}" ${v.mode==='sketch'?'filter="url(#wc)"':''}>${host()}${els}</g></svg>`;
+    <g style="filter:${MODE_FILTER[v.mode]||MODE_FILTER.sketch}" ${v.mode==='sketch'?'filter="url(#wc)"':''}>${host()}${els}</g>${selectionOverlay()}</svg>`;
   $('zoomVal').textContent=Math.round(v.zoom*100)+'%';
   $('stageTitle').textContent=S.project.name;
   document.querySelectorAll('[data-view]').forEach(b=>{ const k=b.dataset.view;
     if(['grid','snap','dims','labels','measure'].includes(k)) b.classList.toggle('on',!!v[k]); });
   bindDrag(); renderInspector(); renderLayers(); renderBoq(); autosave(); syncUndo();
 }
-function svgPt(svg,ev){ const r=svg.getBoundingClientRect(), v=S.view, vw=40/v.zoom, vh=34/v.zoom;
+function svgPt(svg,ev){ const live=$('sheet')||svg; const r=live.getBoundingClientRect(), v=S.view, vw=40/v.zoom, vh=34/v.zoom;
   return {x:20-vw/2+v.panX+(ev.clientX-r.left)/r.width*vw, y:17-vh/2+v.panY+(ev.clientY-r.top)/r.height*vh}; }
+
+function startHandleDrag(svg,ev,name,pt){
+  const b=selBBox(); if(!b) return;
+  const idx=[...selected].filter(j=>S.items[j]&&!S.items[j].hidden);
+  if(idx.some(j=>S.items[j].locked)){ status('That element is locked — unlock it in the Inspector.'); return; }
+  const starts=idx.map(j=>({j,...S.items[j]}));
+  const startPt={...pt}, aspect=b.w/Math.max(0.01,b.h);
+  const startAngle=Math.atan2(pt.y-b.cy,pt.x-b.cx)*180/Math.PI;
+  let changed=false;
+  const begin=()=>{ if(!changed){ pushHistory(); changed=true; } };
+  const move=e2=>{
+    const q=svgPt(svg,e2);
+    if(name==='rot'){
+      let d=Math.atan2(q.y-b.cy,q.x-b.cx)*180/Math.PI-startAngle;
+      if(e2.shiftKey) d=Math.round(d/15)*15; else if(S.view.snap) d=Math.round(d/5)*5;
+      if(!d && !changed) return; begin();
+      starts.forEach(st=>{ const it=S.items[st.j];
+        if(b.single>=0){ it.rot=Math.round(((st.rot||0)+d)%360); }
+        else { const rad=d*Math.PI/180, dx=(st.x+st.w/2)-b.cx, dy=(st.y+st.h/2)-b.cy;
+          it.x=snapV(b.cx+dx*Math.cos(rad)-dy*Math.sin(rad)-st.w/2);
+          it.y=snapV(b.cy+dx*Math.sin(rad)+dy*Math.cos(rad)-st.h/2);
+          it.rot=Math.round(((st.rot||0)+d)%360); } });
+      status(`Rotation ${S.items[idx[0]].rot||0}° — Shift snaps 15°`);
+      render(); return;
+    }
+    // delta in element-local axes (undo rotation + flip for single)
+    let dx=q.x-startPt.x, dy=q.y-startPt.y;
+    if(b.single>=0 && b.rot){ const rad=-b.rot*Math.PI/180;
+      [dx,dy]=[dx*Math.cos(rad)-dy*Math.sin(rad), dx*Math.sin(rad)+dy*Math.cos(rad)]; }
+    dx*=b.flipX; dy*=b.flipY;
+    const [dirX,dirY]=HANDLE_DIRS[name];
+    let nx=b.x, ny=b.y, nw=b.w, nh=b.h;
+    if(dirX>0) nw=b.w+dx; if(dirX<0){ nw=b.w-dx; nx=b.x+dx; }
+    if(dirY>0) nh=b.h+dy; if(dirY<0){ nh=b.h-dy; ny=b.y+dy; }
+    if(e2.altKey){ // resize from centre
+      if(dirX){ nw=b.w+2*(dirX>0?dx:-dx); nx=b.cx-nw/2; }
+      if(dirY){ nh=b.h+2*(dirY>0?dy:-dy); ny=b.cy-nh/2; }
+    }
+    if(e2.shiftKey){ // keep aspect ratio
+      if(dirX&&dirY){ if(Math.abs(nw/b.w-1)>Math.abs(nh/b.h-1)) nh=nw/aspect; else nw=nh*aspect; }
+      else if(dirX) nh=nw/aspect; else if(dirY) nw=nh*aspect;
+      if(e2.altKey){ nx=b.cx-nw/2; ny=b.cy-nh/2; }
+      else { if(dirX<0) nx=b.x+b.w-nw; if(dirY<0) ny=b.y+b.h-nh;
+             if(!dirX) nx=b.cx-nw/2; if(!dirY) ny=b.cy-nh/2; }
+    }
+    nw=Math.max(0.5,nw); nh=Math.max(0.4,nh);
+    if(dirX<0 && !e2.altKey) nx=b.x+b.w-nw;
+    if(dirY<0 && !e2.altKey) ny=b.y+b.h-nh;
+    nw=snapV(nw); nh=snapV(nh); nx=snapV(nx); ny=snapV(ny);
+    if(nw===b.w&&nh===b.h&&nx===b.x&&ny===b.y&&!changed) return;
+    begin();
+    const sx=nw/b.w, sy=nh/b.h;
+    starts.forEach(st=>{ const it=S.items[st.j];
+      it.x=snapV(nx+(st.x-b.x)*sx); it.y=snapV(ny+(st.y-b.y)*sy);
+      it.w=Math.max(0.5,snapV(st.w*sx)); it.h=Math.max(0.4,snapV(st.h*sy)); });
+    status(`Resizing — ${ftIn(nw)} × ${ftIn(nh)} · Shift keep ratio · Alt from centre`);
+    render();
+  };
+  const up=()=>{ removeEventListener('pointermove',move); removeEventListener('pointerup',up);
+    removeEventListener('pointercancel',up);
+    if(changed){ const nb=selBBox();
+      status(`Resized to ${ftIn(nb.w)} × ${ftIn(nb.h)} — Ctrl+Z to undo.`); render(); } };
+  addEventListener('pointermove',move); addEventListener('pointerup',up);
+  addEventListener('pointercancel',up);
+  ev.preventDefault(); ev.stopPropagation();
+}
+
 function bindDrag(){
   const svg=$('sheet'); if(!svg) return;
   svg.addEventListener('pointerdown',ev=>{
     const pt=svgPt(svg,ev);
     if(S.view.measure){ measurePts.push({x:f(pt.x),y:f(pt.y)}); if(measurePts.length>2) measurePts=[measurePts[2]];
       if(measurePts.length===2) status('Measured — tap again to start a new measurement.'); render(); return; }
+    const handleEl=ev.target.closest('[data-handle]');
+    if(handleEl){ startHandleDrag(svg,ev,handleEl.dataset.handle,pt); return; }
     const g=ev.target.closest('g.el');
     if(!g){ if(!ev.shiftKey) selected.clear();
       const start={...pt}, pan={x:S.view.panX,y:S.view.panY};
@@ -194,7 +309,7 @@ function bindDrag(){
 /* ---------- Inspector ---------- */
 function renderInspector(){
   const b=$('inspBody'), it=selItem();
-  if(!it){ b.innerHTML='<p class="hint">Select an element on the sheet. Shift-click for multi-select. Library → category → element adds new ones.</p>'; return; }
+  if(!it){ b.innerHTML='<p class="hint">Tap an element, then drag the pink corner/edge handles to resize, ↻ to rotate, body to move. Shift-click for multi-select. Library → category → element adds new ones.</p>'; return; }
   const e=byId[it.type], multi=selected.size>1;
   b.innerHTML=`<div class="insp-name">${esc(e.name)}${multi?` +${selected.size-1} more`:''}</div>
     <div class="insp-cat">${e.cat} · Library → ${e.cat} → ${e.name}</div>
@@ -439,4 +554,5 @@ addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName;
       if(e.key==='ArrowLeft')t.x-=d;if(e.key==='ArrowRight')t.x+=d;
       if(e.key==='ArrowUp')t.y-=d;if(e.key==='ArrowDown')t.y+=d;});render();}
 });
+let rzT=null; addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,180);});
 syncProjectInputs(); renderLibrary(); renderPresets(); render();
