@@ -1,5 +1,5 @@
 import {glass,f,shade,ret,ink} from '../depth/engine.js';
-export const meta={id:'deep-fin-screen',name:'Deep Fin Screen',cat:'Cladding & Screens',w:6,h:9,depth:10,c1:'#a9744f',c2:'#b9cdd2'};
+export const meta={id:'deep-fin-screen',name:'Deep Fin Screen',cat:'Cladding & Panels',w:6,h:9,depth:10,c1:'#a9744f',c2:'#b9cdd2'};
 export function draw(p){let s=glass(p,p.x,p.y,p.w,p.h,p.c2);
  const pitch=0.38, fw=0.13, side=ret(p.depth)*0.8;
  for(let fx=p.x+0.1;fx<p.x+p.w-0.2;fx+=pitch){
