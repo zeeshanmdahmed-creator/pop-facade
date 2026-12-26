@@ -1,5 +1,5 @@
 import {f,shade,ink,hatch} from '../depth/engine.js';
-export const meta={id:'zigzag-brick-weave',name:'Zigzag Brick Weave',cat:'Signature Elements',w:8,h:9,depth:6,c1:'#b06a3e',c2:'#7a4a2c',dyn:[{key:'courses',label:'Zigzag courses',min:5,max:18,step:1,def:11}],states:['Weave','Shadow weave']};
+export const meta={id:'zigzag-brick-weave',name:'Zigzag Brick Weave',cat:'Signature',w:8,h:9,depth:6,c1:'#b06a3e',c2:'#7a4a2c',dyn:[{key:'courses',label:'Zigzag courses',min:5,max:18,step:1,def:11}],states:['Weave','Shadow weave']};
 export function draw(p){let s=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${shade(p.c1,-.42)}"/>`;
  const bh=p.h/Math.round(p.dyn?.courses??11),seg=p.w/4;
  for(let j=0;j<Math.ceil(p.h/bh);j++){const y=p.y+j*bh;
