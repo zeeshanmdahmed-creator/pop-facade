@@ -1,5 +1,5 @@
 import {f,shade,ink,glass} from '../depth/engine.js';
-export const meta={id:'sun-path-louvre-fan',name:'Sun-Path Louvre Fan',cat:'Signature Elements',w:9,h:7,depth:14,c1:'#a9744f',c2:'#c3d5da',dyn:[{key:'louvres',label:'Louvre count',min:5,max:25,step:1,def:13}],states:['Noon','Morning']};
+export const meta={id:'sun-path-louvre-fan',name:'Sun-Path Louvre Fan',cat:'Signature',w:9,h:7,depth:14,c1:'#a9744f',c2:'#c3d5da',dyn:[{key:'louvres',label:'Louvre count',min:5,max:25,step:1,def:13}],states:['Noon','Morning']};
 export function draw(p){let s=glass(p,p.x,p.y,p.w,p.h,p.c2);
  const cx=p.x+p.w/2,cy=p.y+p.h-.35,R=Math.min(p.w*.48,p.h-.6);
  s+=`<path d="M${f(cx-R-0.45)},${f(cy)} A${f(R+.45)},${f(R+.45)} 0 0 1 ${f(cx+R+.45)},${f(cy)}" fill="none" stroke="#23211e" stroke-width=".045" stroke-dasharray=".34 .22"/>`;
