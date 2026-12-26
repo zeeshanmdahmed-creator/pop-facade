@@ -1,5 +1,5 @@
 import {f,shade,ink,ret} from '../depth/engine.js';
-export const meta={id:'glass-waterfall-corner',name:'Glass Waterfall Corner',cat:'Signature Elements',w:7,h:11,depth:24,c1:'#7fa8ba',c2:'#3a3a3e',dyn:[{key:'flow',label:'Flow lines',min:3,max:24,step:1,def:14}],states:['Flowing','Dry']};
+export const meta={id:'glass-waterfall-corner',name:'Glass Waterfall Corner',cat:'Signature',w:7,h:11,depth:24,c1:'#7fa8ba',c2:'#3a3a3e',dyn:[{key:'flow',label:'Flow lines',min:3,max:24,step:1,def:14}],states:['Flowing','Dry']};
 export function draw(p){const r=Math.min(1.35,ret(p.depth)),fw=p.w-r;
  let s=`<polygon points="${f(p.x+fw)},${p.y} ${f(p.x+p.w)},${f(p.y+r*.65)} ${f(p.x+p.w)},${f(p.y+p.h-.7)} ${f(p.x+fw)},${f(p.y+p.h-.35)}" fill="${shade(p.c1,-.3)}" opacity=".85"/>`;
  s+=`<rect x="${p.x}" y="${p.y}" width="${f(fw)}" height="${f(p.h-.35)}" fill="${p.c1}" opacity=".62"/>`;
