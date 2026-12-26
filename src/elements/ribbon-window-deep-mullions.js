@@ -1,5 +1,5 @@
 import {recess,glass,f,shade,ret,ink} from '../depth/engine.js';
-export const meta={id:'ribbon-window-deep-mullions',name:'Ribbon Window, Deep Mullions',cat:'Windows & Doors',w:12,h:3,depth:12,c1:'#3c3c40',c2:'#c3d5da'};
+export const meta={id:'ribbon-window-deep-mullions',name:'Ribbon Window, Deep Mullions',cat:'Windows',w:12,h:3,depth:12,c1:'#3c3c40',c2:'#c3d5da'};
 export function draw(p){const r=recess(p,shade(p.c2,-0.5));
  let s=r.svg+glass(p,r.ix,r.iy,r.iw,r.ih,p.c2);
  const side=ret(p.depth);
