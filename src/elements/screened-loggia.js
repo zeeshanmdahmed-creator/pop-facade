@@ -1,5 +1,5 @@
 import {recess,glass,f,shade,slab,ink,hatch} from '../depth/engine.js';
-export const meta={id:'screened-loggia',name:'Screened Loggia',cat:'Balcony & Railing',w:10,h:8,depth:42,c1:'#a97a56',c2:'#f6f0e2'};
+export const meta={id:'screened-loggia',name:'Screened Loggia',cat:'Balconies',w:10,h:8,depth:42,c1:'#a97a56',c2:'#f6f0e2'};
 export function draw(p){const r=recess({...p,c1:p.c2},shade(p.c1,-0.6));
  let s=r.svg+glass(p,r.ix,r.iy,r.iw,r.ih);
  // perforated screen, true holes via even-odd path
