@@ -1,5 +1,5 @@
 import {f,shade,woodGrain,ink} from '../depth/engine.js';
-export const meta={id:'pergola-raft',name:'Pergola Raft',cat:'Roof & Planters',w:11,h:1.6,depth:72,c1:'#a9744f',c2:'#4a4a4e'};
+export const meta={id:'pergola-raft',name:'Pergola Raft',cat:'Roof & Terrace',w:11,h:1.6,depth:72,c1:'#a9744f',c2:'#4a4a4e'};
 export function draw(p){let s='';
  // striped cast shadow below
  for(let fx=p.x+0.2;fx<p.x+p.w;fx+=1.0)
