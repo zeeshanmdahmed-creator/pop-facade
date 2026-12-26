@@ -1,5 +1,5 @@
-import {recess,glass,slab,f,shade,foliage} from '../depth/engine.js';
-export const meta={id:'tray-balcony',name:'Tray Balcony',cat:'Balcony & Railing',w:9,h:7.5,depth:48,c1:'#f4eee1',c2:'#8a5a33'};
+import {recess,glass,slab,f,shade,foliage,inkPath,wash,hatch} from '../depth/engine.js';
+export const meta={id:'tray-balcony',name:'Tray Balcony',cat:'Balcony & Railing',w:9,h:7.5,depth:48,c1:'#f6f1e6',c2:'#a9744f'};
 export function draw(p){const r=recess(p,shade(p.c2,-0.5));
  let s=r.svg+glass(p,r.ix,r.iy,r.iw,r.ih*0.82);
  // floor plane sliver
@@ -7,11 +7,16 @@ export function draw(p){const r=recess(p,shade(p.c2,-0.5));
  for(let i=1;i<6;i++)s+=`<line x1="${f(p.x+p.w*i/6)}" y1="${p.y+p.h}" x2="${f(r.ix+r.iw*i/6)}" y2="${f(r.iy+r.ih)}" stroke="#a68f6d" stroke-width="0.03"/>`;
  // glass railing see-through
  const ry=p.y+p.h-3.4;
- s+=`<rect x="${f(p.x+0.25)}" y="${f(ry)}" width="${f(p.w-0.5)}" height="3.1" fill="#bfe0ea" opacity="0.28"/>
+ s+=`<rect x="${f(p.x+0.25)}" y="${f(ry)}" width="${f(p.w-0.5)}" height="3.1" fill="#c9d9dc" opacity="0.28"/>
      <line x1="${f(p.x+0.25)}" y1="${f(ry)}" x2="${f(p.x+p.w-0.25)}" y2="${f(ry)}" stroke="#e8f6fa" stroke-width="0.09"/>`;
- for(let i=0;i<=4;i++)s+=`<rect x="${f(p.x+0.25+(p.w-0.5)*i/4-0.035)}" y="${f(ry)}" width="0.07" height="3.1" fill="#39424c"/>`;
+ for(let i=0;i<=4;i++)s+=`<rect x="${f(p.x+0.25+(p.w-0.5)*i/4-0.035)}" y="${f(ry)}" width="0.07" height="3.1" fill="#3c3c40"/>`;
  s+=slab({...p,y:p.y+p.h-0.55},0.55,p.c2);
- s+=foliage(p.x+0.4,ry-0.25,2.2,0.9,'#3e7d3a',3)+foliage(p.x+p.w-2.6,ry-0.25,2.2,0.9,'#4c8a42',7);
+ s+=foliage(p.x+0.4,ry-0.25,2.2,0.9,'#6f9163',3)+foliage(p.x+p.w-2.6,ry-0.25,2.2,0.9,'#4c8a42',7);
  // downlights in soffit
  for(let i=0;i<4;i++)s+=`<circle cx="${f(r.ix+r.iw*(0.15+i*0.23))}" cy="${f(r.iy+0.12)}" r="0.09" fill="#ffe2ae"/>`;
+ // curved balcony front (reference language): cream wash band, rounded corner, hatch under
+ s+=inkPath(`M${f(p.x)},${f(p.y+p.h-2.9)} L${f(p.x+p.w-1.15)},${f(p.y+p.h-2.9)} Q${f(p.x+p.w)},${f(p.y+p.h-2.9)} ${f(p.x+p.w)},${f(p.y+p.h-1.2)} L${f(p.x+p.w)},${f(p.y+p.h)} L${f(p.x)},${f(p.y+p.h)} Z`,0.06,'#f1ead9');
+ s+=wash(p.x,p.y+p.h-2.9,p.w,2.9,'#e6dcc4',p.id+'curve',0.85);
+ s+=hatch(p.x+p.w*0.62,p.y+p.h-2.85,p.w*0.38,2.8,p.id+'ch',0.28,0.17);
+ s+=foliage(p.x+0.25,p.y+p.h-3.35,p.w-0.5,0.45,'#6f9163',17,0.5);
  return s;}
