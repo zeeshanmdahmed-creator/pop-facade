@@ -4,10 +4,10 @@
 <title>PopFacade — 2D Elevation Studio</title>
 <meta name="description" content="PopFacade: 2D elevation studio, flat drawings that read as 3D renders. 15 true-depth elements, full studio controls.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111116'/%3E%3Crect x='18' y='30' width='64' height='52' fill='%23ff2e88'/%3E%3Crect x='30' y='42' width='40' height='40' fill='%23ffd1e6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=0.2">
+<link rel="stylesheet" href="styles.css?v=0.3">
 </head><body>
 <header>
-  <div class="logo"><span class="mark"></span><div><h1>Pop<span>Facade</span></h1><p>2D ELEVATION STUDIO · v0.2</p></div></div>
+  <div class="logo"><span class="mark"></span><div><h1>Pop<span>Facade</span></h1><p>2D ELEVATION STUDIO · v0.3</p></div></div>
   <div class="head-actions">
     <span id="saveState" class="save">Autosaved</span>
     <button id="undoBtn" class="ghost" title="Undo (Ctrl+Z)">↶ Undo</button>
@@ -50,18 +50,18 @@
   </aside>
 
   <section id="stageWrap">
-    <div class="stage-head"><strong id="stageTitle">Proof Preset — 30 ft G+2 Residence</strong><span>drag element to move · drag empty sheet to pan · Shift-click multi-select</span></div>
+    <div class="stage-head"><strong id="stageTitle">Proof Preset — 21 ft G+2 Sketch Residence</strong><span>drag element to move · drag empty sheet to pan · Shift-click multi-select</span></div>
     <div class="toolbar" role="toolbar" aria-label="View controls">
       <button data-view="zoomOut">− Zoom</button><span id="zoomVal" class="val">100%</span><button data-view="zoomIn">+ Zoom</button>
       <button data-view="fit">Fit</button>
       <button data-view="grid">Grid</button><button data-view="snap">Snap</button>
       <button data-view="dims">Dimensions</button><button data-view="labels">Labels</button>
       <button data-view="measure">📏 Measure</button>
-      <select id="bgSel" aria-label="Background"><option value="day">Background: Day sky</option><option value="sunset">Sunset</option><option value="white">White sheet</option><option value="blueprint">Blueprint</option></select>
-      <select id="modeSel" aria-label="Render mode"><option value="marker">Render: Marker</option><option value="ink">Ink</option><option value="clay">Clay</option><option value="hand">Hand sketch</option></select>
+      <select id="bgSel" aria-label="Background"><option value="sketch" selected>Background: Sketch sheet</option><option value="day">Day sky</option><option value="sunset">Sunset</option><option value="white">White sheet</option><option value="blueprint">Blueprint</option></select>
+      <select id="modeSel" aria-label="Render mode"><option value="sketch" selected>Render: Sketch / Watercolour</option><option value="marker">Marker</option><option value="ink">Ink</option><option value="clay">Clay</option><option value="hand">Hand sketch</option></select>
     </div>
     <div id="stage"></div>
-    <p class="foot" id="statusLine">True-depth stack on every element. Holes &amp; glass are see-through.</p>
+    <p class="foot" id="statusLine">Watercolour sketch look: ink edges, wash fills, hatch shadows. Holes &amp; glass are see-through.</p>
   </section>
 
   <aside id="right" aria-label="Inspector, sun and export">
@@ -93,5 +93,5 @@
   <input id="cmdInput" type="search" placeholder="Type a command… (export, grid, preset, measure)">
   <div id="cmdList"></div><button id="cmdClose">Close (Esc)</button>
 </div></div>
-<script type="module" src="src/app.js?v=0.2"></script>
+<script type="module" src="src/app.js?v=0.3"></script>
 </body></html>
