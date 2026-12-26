@@ -55,6 +55,23 @@ const PRESET_C = [ // Brick curved sheet (aged cream, brick hatch, timber shutte
   ['pivot-entry-portal',13.2,25.0,7.8,3.7,20,'#cbbfa4','#5a4632'],
   ['folded-plate-cladding',21.4,25.0,6.2,3.7,7,'#e3d4b8','#a89880'],
 ];
+const PRESET_D = [ // Signature 15 — dynamic blocks showcase (40 ft sheet)
+  ['sculpted-wave-parapet',6.8,5.6,26.4,1.9,10,'#f2ecdd','#e8c48a'],
+  ['origami-fold-facade',6.8,7.8,6.4,6.0,18,'#e8dcc2','#a85f36'],
+  ['mashrabiya-geometric-screen',13.6,7.8,5.4,6.0,12,'#8a5a33','#c3d5da'],
+  ['cantilevered-cube-room',19.4,7.8,7.0,5.4,60,'#3a3a3e','#c3d5da'],
+  ['spiral-stair-tower',27.0,7.8,5.6,12.4,36,'#e8dcc2','#3a3a3e'],
+  ['wave-ribbon-balcony',6.8,14.2,12.2,3.8,42,'#f2ecdd','#9a6a42'],
+  ['terraced-step-balcony',19.4,13.6,7.0,4.6,54,'#f2ecdd','#6f9163'],
+  ['kinetic-fin-wall',6.8,18.4,6.4,5.6,16,'#a9744f','#c3d5da'],
+  ['zigzag-brick-weave',13.6,18.4,5.4,5.6,6,'#b06a3e','#7a4a2c'],
+  ['glass-waterfall-corner',19.4,18.4,3.0,7.2,24,'#7fa8ba','#3a3a3e'],
+  ['sun-path-louvre-fan',27.2,20.4,5.0,3.4,14,'#a9744f','#c3d5da'],
+  ['moon-gate-portal',6.8,24.3,5.6,4.3,30,'#b06a3e','#f2ecdd'],
+  ['tree-trunk-column-porch',12.8,24.3,7.4,4.3,48,'#7a5a3d','#6f9163'],
+  ['courtyard-void-frame',22.7,21.9,4.3,6.7,66,'#f2ecdd','#6f9163'],
+  ['floating-ring-window',27.6,24.0,4.2,4.2,20,'#3a3a3e','#c3d5da'],
+];
 const PRESET = PRESET_A;
 const MATERIALS = [
   ['Teak','#8a5a33'],['Walnut','#5a3a24'],['Stone','#c9b393'],['Brick','#a85f36'],
@@ -63,8 +80,11 @@ const MATERIALS = [
 ];
 const GROUND=28.7;
 let uid = 0;
+const dynDefaults = type => { const e=byId[type]; const d={};
+  (e?.dyn||[]).forEach(pr=>d[pr.key]=pr.def); return d; };
 const mk = a => ({uid:++uid,type:a[0],x:a[1],y:a[2],w:a[3],h:a[4],depth:a[5],c1:a[6],c2:a[7],
-  label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false});
+  label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false,
+  dyn:dynDefaults(a[0]),state:byId[a[0]]?.states?.[0]||'',arrayN:1});
 const scalePreset=(arr,designTop)=>{const {top}=building();const k=(GROUND-top)/(GROUND-designTop);
   return arr.map(a=>{const m=mk(a);m.y=top+(m.y-designTop)*k;m.h*=k;return m;});};
 const defaultProject = () => ({name:'Dimensioned 30 ft Residence',client:'CLIENT NAME',plot:30,facing:'South',
@@ -76,12 +96,15 @@ let S = {items:PRESET_A.map(a=>{const m=mk(a);const k=21.2/18;m.y=7.5+(m.y-10.7)
   favs:[], customPresets:[], snapshots:[], refImg:'', refOp:0, boqRate:1800};
 let selected = new Set(), measurePts = [], history = [], future = [], restoring = false;
 
-try { const s = JSON.parse(localStorage.getItem('popfacade-v04') || 'null');
-  if (s && Array.isArray(s.items)) { S = {...S,...s, view:{...S.view,...s.view}, project:{...S.project,...s.project}}; }
-  else { const old = JSON.parse(localStorage.getItem('popfacade-v03') || localStorage.getItem('popfacade-v02') || 'null');
+let loadedV05=false;
+try { const s = JSON.parse(localStorage.getItem('popfacade-v05') || 'null');
+  if (s && Array.isArray(s.items)) { S = {...S,...s, view:{...S.view,...s.view}, project:{...S.project,...s.project}}; loadedV05=true; }
+  else { const old = JSON.parse(localStorage.getItem('popfacade-v04') || localStorage.getItem('popfacade-v03') || 'null');
     if (old) { S.favs=old.favs||[]; S.customPresets=old.customPresets||[]; S.snapshots=old.snapshots||[];
       S.boqRate=old.boqRate||1800; } }
 } catch(e) {}
+if(!loadedV05){ S.project={...defaultProject(),name:'Signature 15 — Dynamic Blocks',client:'CLIENT NAME',plot:40,floors:2,floorH:10.5,parapet:2.5,drawing:'S-01'};
+  S.items=scalePreset(PRESET_D,5.6); }
 uid = Math.max(0, ...S.items.map(i=>i.uid||0));
 const $ = id => document.getElementById(id);
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -97,7 +120,7 @@ function undo(){ if(!history.length) return; future.push(JSON.stringify({items:S
 function redo(){ if(!future.length) return; history.push(JSON.stringify({items:S.items,project:S.project})); restore(future.pop()); }
 let saveTimer=null;
 function autosave(){ $('saveState').textContent='Saving…'; clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{ try{ localStorage.setItem('popfacade-v04',JSON.stringify(S));
+  saveTimer=setTimeout(()=>{ try{ localStorage.setItem('popfacade-v05',JSON.stringify(S));
     $('saveState').textContent='Autosaved ✓'; }catch(e){ $('saveState').textContent='Autosave failed — storage full'; } },250); }
 
 function building(){ const p=S.project, bw=Math.min(27,Math.max(13,p.plot*0.86)), bx=20-bw/2;
@@ -134,13 +157,18 @@ const LEADER_NAMES={'screened-loggia':'PERFORATED SCREEN','parapet-cap-light-slo
  'folded-plate-cladding':'CONCRETE PANEL','corner-wrap-window':'GLASS HATCH','shadow-gap-stone-field':'STONE / BRICK FIELD',
  'tray-balcony':'PLANTER BALCONY','pergola-raft':'PERGOLA AT TERRACE','portal-recess-bay':'RECESSED BAY',
  'ribbon-window-deep-mullions':'RIBBON WINDOW','planter-lip-cascading-green':'PLANTER LIP',
- 'floating-slab-brow':'SLAB BAND','stepped-reveal-window':'STEPPED REVEAL WINDOW'};
+ 'floating-slab-brow':'SLAB BAND','stepped-reveal-window':'STEPPED REVEAL WINDOW',
+ 'origami-fold-facade':'ORIGAMI FOLD','mashrabiya-geometric-screen':'MASHRABIYA SCREEN',
+ 'cantilevered-cube-room':'CANTILEVER CUBE','spiral-stair-tower':'SPIRAL STAIR TOWER',
+ 'moon-gate-portal':'MOON GATE','kinetic-fin-wall':'KINETIC FIN WALL','zigzag-brick-weave':'ZIGZAG BRICK WEAVE',
+ 'glass-waterfall-corner':'GLASS WATERFALL','sculpted-wave-parapet':'WAVE PARAPET','courtyard-void-frame':'COURTYARD VOID'};
 function leaders(){
   if(!S.view.leaders) return '';
   const {bx,bw}=building();
   const picks=[]; const seen=new Set();
   // prefer signature elements, max 3 left + 3 right
-  const order=['screened-loggia','deep-fin-screen','folded-plate-cladding','pivot-entry-portal',
+  const order=['sculpted-wave-parapet','origami-fold-facade','mashrabiya-geometric-screen','spiral-stair-tower',
+    'moon-gate-portal','kinetic-fin-wall','screened-loggia','deep-fin-screen','folded-plate-cladding','pivot-entry-portal',
     'parapet-cap-light-slot','glass-fin-railing','corner-wrap-window','shadow-gap-stone-field','pergola-raft','tray-balcony'];
   for(const t of order){ const it=S.items.find(i=>i.type===t&&!i.hidden);
     if(it&&!seen.has(t)){seen.add(t);picks.push(it);} if(picks.length>=6)break; }
@@ -365,6 +393,26 @@ function selectionOverlay(){
       <rect class="handle-hit" x="${f(hx-hit/2)}" y="${f(hy-hit/2)}" width="${f(hit)}" height="${f(hit)}"/>
       <rect class="handle-dot" x="${f(hx-vis/2)}" y="${f(hy-vis/2)}" width="${f(vis)}" height="${f(vis)}" rx="${f(vis*0.28)}"/></g>`;
   }
+  // AutoCAD-style dynamic block grips (single selection): blue grips
+  if(b.single>=0){ const it=S.items[b.single], e=byId[it.type], gs=Math.max(0.34,17/pxPerUnit);
+    const grip=(kind,x,y,shape,title)=>`<g class="dyn-grip" data-grip="${kind}"><title>${title}</title>
+      <rect class="handle-hit" x="${f(x-hit/2)}" y="${f(y-hit/2)}" width="${f(hit)}" height="${f(hit)}"/>${shape}</g>`;
+    const diamond=(x,y)=>`<polygon class="grip-shape" points="${f(x)},${f(y-gs/2)} ${f(x+gs/2)},${f(y)} ${f(x)},${f(y+gs/2)} ${f(x-gs/2)},${f(y)}"/>`;
+    (e.dyn||[]).forEach((pr,gi)=>{
+      const gx=b.x+b.w*(0.72+gi*0.14), gy=b.y+b.h*(0.32+gi*0.3);
+      h+=grip('stretch:'+pr.key,gx,gy,diamond(gx,gy),`Stretch grip — drag: ${pr.label} (${it.dyn?.[pr.key]??pr.def})`); });
+    if(e.states?.length) h+=grip('visibility',b.x+gs,b.y+gs,
+      `<polygon class="grip-shape vis" points="${f(b.x+gs-gs/2)},${f(b.y+gs-gs/2)} ${f(b.x+gs+gs/2)},${f(b.y+gs)} ${f(b.x+gs-gs/2)},${f(b.y+gs+gs/2)}"/>`,
+      `Visibility grip — click: ${it.state||e.states[0]} → next state`);
+    h+=grip('flip',b.x+gs,b.y+b.h-gs,
+      `<circle class="grip-shape" cx="${f(b.x+gs)}" cy="${f(b.y+b.h-gs)}" r="${f(gs/2)}"/><text class="grip-glyph" x="${f(b.x+gs)}" y="${f(b.y+b.h-gs)}" font-size="${f(gs*0.85)}">⇋</text>`,
+      'Flip grip — click to flip horizontally');
+    const ax=b.cx, ay=b.y+b.h+rotOff*0.72;
+    h+=grip('array',ax,ay,
+      `<rect class="grip-shape" x="${f(ax-gs/2)}" y="${f(ay-gs/2)}" width="${f(gs)}" height="${f(gs)}"/><text class="grip-glyph" x="${f(ax)}" y="${f(ay)}" font-size="${f(gs*0.8)}">▦</text>`,
+      `Array grip — drag sideways: repeat count ×${it.arrayN||1}`);
+    h+=`<g transform="translate(${f(ax+gs)} ${f(ay+gs*0.32)}) scale(${b.flipX} ${b.flipY})"><text class="grip-label" x="0" y="0" font-size="${f(fs*0.82)}">×${it.arrayN||1}${e.states?.length?' · '+esc(it.state||e.states[0]):''}</text></g>`;
+  }
   // live size label (counter-flip so text reads correctly)
   h+=`<g transform="translate(${f(b.cx)} ${f(b.y-rotOff-fs*0.95)}) scale(${b.flipX} ${b.flipY})">
       <rect class="size-pill" x="${f(-lw/2)}" y="${f(-fs*0.78)}" width="${f(lw)}" height="${f(fs*1.3)}" rx="${f(fs*0.5)}"/>
@@ -377,8 +425,10 @@ function render(){
   const els=S.items.map((it,i)=>{ if(it.hidden) return ''; const e=byId[it.type]; if(!e) return '';
     const p={...it,id:'el'+it.uid,depth:Math.round(it.depth*v.depthScale/100)};
     const cx=it.x+it.w/2, cy=it.y+it.h/2;
+    const copies=Array.from({length:Math.max(1,it.arrayN||1)},(_,k)=>
+      k===0?e.draw(p):`<g transform="translate(${f(k*(it.w+0.5))} 0)" opacity="0.92">${e.draw({...p,id:p.id+'a'+k,x:it.x})}</g>`).join('');
     return `<g class="el ${selected.has(i)?'sel':''}" data-i="${i}" opacity="${it.opacity??1}"
-      transform="translate(${f(cx)} ${f(cy)}) rotate(${it.rot||0}) scale(${it.flipX||1} ${it.flipY||1}) translate(${f(-cx)} ${f(-cy)})">${e.draw(p)}
+      transform="translate(${f(cx)} ${f(cy)}) rotate(${it.rot||0}) scale(${it.flipX||1} ${it.flipY||1}) translate(${f(-cx)} ${f(-cy)})">${copies}
       <rect class="selbox" x="${it.x-.18}" y="${it.y-.18}" width="${it.w+.36}" height="${it.h+.36}" fill="transparent"/>
       ${v.labels?`<text x="${it.x}" y="${f(it.y-.3)}" font-size=".55" font-weight="700" fill="#c4005f" font-family="Inter,sans-serif">${esc(it.label||e.name)}</text>`:''}
       </g>`; }).join('');
@@ -460,12 +510,44 @@ function startHandleDrag(svg,ev,name,pt){
   ev.preventDefault(); ev.stopPropagation();
 }
 
+function startGripDrag(svg,ev,kind,pt){
+  const b=selBBox(); if(!b||b.single<0) return;
+  const it=S.items[b.single], e=byId[it.type];
+  if(it.locked){ status('That element is locked — unlock it in the Inspector.'); return; }
+  ev.preventDefault(); ev.stopPropagation();
+  if(kind==='visibility'){ pushHistory(); const st=e.states||[];
+    it.state=st[(st.indexOf(it.state)+1)%st.length]; status(`${e.name} visibility: ${it.state}`); render(); return; }
+  if(kind==='flip'){ pushHistory(); it.flipX=-(it.flipX||1); status(`${e.name} flipped ⇋`); render(); return; }
+  const startPt={...pt}; let changed=false;
+  const pr=kind.startsWith('stretch:')?(e.dyn||[]).find(x=>x.key===kind.slice(8)):null;
+  const startVal=pr?(it.dyn?.[pr.key]??pr.def):(it.arrayN||1);
+  const move=e2=>{ const q=svgPt(svg,e2); let dx=q.x-startPt.x;
+    if(b.rot){ const rad=-b.rot*Math.PI/180; dx=dx*Math.cos(rad)-(q.y-startPt.y)*Math.sin(rad); }
+    dx*=b.flipX;
+    if(pr){ let v=startVal+dx/Math.max(1,b.w)*(pr.max-pr.min);
+      v=Math.min(pr.max,Math.max(pr.min,Math.round(v/pr.step)*pr.step));
+      v=Math.round(v*100)/100;
+      if(v===(it.dyn?.[pr.key]??pr.def)&&!changed) return;
+      if(!changed){pushHistory();changed=true;}
+      it.dyn={...(it.dyn||dynDefaults(it.type)),[pr.key]:v};
+      status(`◆ ${pr.label}: ${v} — dynamic property (Inspector sliders too)`); render(); }
+    else if(kind==='array'){ const n=Math.min(6,Math.max(1,Math.round(startVal+dx/1.1)));
+      if(n===(it.arrayN||1)&&!changed) return;
+      if(!changed){pushHistory();changed=true;}
+      it.arrayN=n; status(`▦ Array grip: repeat ×${n}`); render(); } };
+  const up=()=>{ removeEventListener('pointermove',move); removeEventListener('pointerup',up);
+    removeEventListener('pointercancel',up); if(changed) render(); };
+  addEventListener('pointermove',move); addEventListener('pointerup',up);
+  addEventListener('pointercancel',up);
+}
 function bindDrag(){
   const svg=$('sheet'); if(!svg) return;
   svg.addEventListener('pointerdown',ev=>{
     const pt=svgPt(svg,ev);
     if(S.view.measure){ measurePts.push({x:f(pt.x),y:f(pt.y)}); if(measurePts.length>2) measurePts=[measurePts[2]];
       if(measurePts.length===2) status('Measured — tap again to start a new measurement.'); render(); return; }
+    const gripEl=ev.target.closest('[data-grip]');
+    if(gripEl){ startGripDrag(svg,ev,gripEl.dataset.grip,pt); return; }
     const handleEl=ev.target.closest('[data-handle]');
     if(handleEl){ startHandleDrag(svg,ev,handleEl.dataset.handle,pt); return; }
     const g=ev.target.closest('g.el');
@@ -505,6 +587,18 @@ function renderInspector(){
       <label>Rotation°<input type="number" id="inRot" step="5" value="${it.rot||0}"></label>
       <label>Opacity<input type="range" id="inOp" min="15" max="100" value="${Math.round((it.opacity??1)*100)}"></label>
     </div>
+    ${(e.dyn||e.states)?`<div class="dyn-box"><div class="dyn-title">◆ Dynamic Properties (block)</div>
+      ${(e.dyn||[]).map(pr=>`<label>${pr.label} <span class="val">${it.dyn?.[pr.key]??pr.def}</span>
+        <input type="range" data-dyn="${pr.key}" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="${it.dyn?.[pr.key]??pr.def}"></label>`).join('')}
+      ${e.states?`<label>Visibility state<select id="inState">${e.states.map(s=>
+        `<option ${s===(it.state||e.states[0])?'selected':''}>${s}</option>`).join('')}</select></label>`:''}
+      <label>Array repeat (▦ grip) <span class="val">×${it.arrayN||1}</span>
+        <input type="range" id="inArrayN" min="1" max="6" step="1" value="${it.arrayN||1}"></label>
+      <p class="hint">On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count.</p></div>`
+    :`<div class="dyn-box"><div class="dyn-title">◆ Dynamic Properties (block)</div>
+      <label>Array repeat (▦ grip) <span class="val">×${it.arrayN||1}</span>
+        <input type="range" id="inArrayN" min="1" max="6" step="1" value="${it.arrayN||1}"></label>
+      <p class="hint">On sheet: ⇋ flip grip · ▦ array grip drags repeat count. Signature Elements add ◆ stretch + ▶ visibility grips.</p></div>`}
     <label>Front colour<input type="color" id="inC1" value="${it.c1}"></label>
     <label>Accent colour<input type="color" id="inC2" value="${it.c2}"></label>
     <label>Material finish (front)</label><div class="swatches">${MATERIALS.map(m=>
@@ -527,6 +621,10 @@ function renderInspector(){
   histOn('inX',v=>it.x=+v||0); histOn('inY',v=>it.y=+v||0);
   histOn('inRot',v=>it.rot=+v||0); histOn('inOp',v=>it.opacity=+v/100);
   histOn('inC1',v=>it.c1=v); histOn('inC2',v=>it.c2=v);
+  b.querySelectorAll('[data-dyn]').forEach(n=>{ n.addEventListener('focus',pushHistory,{once:true});
+    n.addEventListener('input',()=>{ it.dyn={...(it.dyn||dynDefaults(it.type)),[n.dataset.dyn]:+n.value}; render(); }); });
+  const stSel=$('inState'); if(stSel) stSel.addEventListener('change',()=>{pushHistory();it.state=stSel.value;render();});
+  histOn('inArrayN',v=>it.arrayN=Math.min(6,Math.max(1,+v||1)));
   b.querySelectorAll('[data-mat]').forEach(s=>s.onclick=()=>{pushHistory();it.c1=s.dataset.mat;render();});
   const act=(id,fn)=>{ const n=$(id); if(n) n.onclick=()=>{pushHistory();fn();render();}; };
   act('flipXBtn',()=>it.flipX=-(it.flipX||1)); act('flipYBtn',()=>it.flipY=-(it.flipY||1));
@@ -559,7 +657,8 @@ function renderLibrary(){
   $('libList').querySelectorAll('[data-add]').forEach(btn=>btn.onclick=()=>{ pushHistory();
     const e=byId[btn.dataset.add];
     S.items.push({uid:++uid,type:e.id,x:20-e.w/2,y:15-e.h/2,w:e.w,h:e.h,depth:e.depth,c1:e.c1,c2:e.c2,
-      label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false});
+      label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false,
+      dyn:dynDefaults(e.id),state:e.states?.[0]||'',arrayN:1});
     selected=new Set([S.items.length-1]); render(); status(e.name+' added — drag it into place.'); });
   $('libList').querySelectorAll('[data-fav]').forEach(btn=>btn.onclick=()=>{
     const id=btn.dataset.fav; S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];
@@ -582,6 +681,8 @@ function renderLayers(){
   q('[data-lhide]').forEach(n=>n.onclick=()=>{pushHistory();const i=+n.dataset.lhide;S.items[i].hidden=!S.items[i].hidden;render();});
 }
 const BUILTIN_PRESETS=[
+  {name:'Signature 15 — Dynamic Blocks',apply(){S.project={...defaultProject(),name:'Signature 15 — Dynamic Blocks',plot:40,floors:2,floorH:10.5,parapet:2.5,drawing:'S-01',detail:false};S.items=scalePreset(PRESET_D,5.6);
+    S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
   {name:'Dimensioned 30 ft Sheet (all 15)',apply(){S.project={...defaultProject()};S.items=scalePreset(PRESET_A,10.7); S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
   {name:'Sepia 30 ft G+2 Sheet',apply(){S.project={...defaultProject(),name:'Modern 30 Ft Front Elevation',client:'RESIDENTIAL',plot:30,floors:2,floorH:10.5,parapet:2.5,wall:'#f0e8d6',drawing:'A-02',detail:false};S.items=scalePreset(PRESET_B,6.2);
     S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
