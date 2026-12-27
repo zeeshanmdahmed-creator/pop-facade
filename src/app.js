@@ -1,6 +1,6 @@
-import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=2.0';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.0';
-import { GEN_PRESETS, buildGeneratedPreset } from './presets-v20.js?v=2.0';
+import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=2.1';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.1';
+import { GEN_PRESETS, buildGeneratedPreset } from './presets-v20.js?v=2.1';
 /* v2.0 APPROVED new categories (Zeeshan approved all; may add more).
    They sit alongside core Doors/Windows/Balconies/Cladding/Gates/Roof/
    Railings/Structural/Signature as category filters over the 5,000. */
@@ -694,44 +694,209 @@ function renderInspector(){
   act('delBtn',()=>{ S.items=S.items.filter((_,j)=>!selected.has(j)); selected.clear(); });
 }
 /* ---------- Library / layers / presets ---------- */
-let libShown=60;
-function libFiltered(){
-  const q=($('libSearch').value||'').toLowerCase(), favOnly=$('favOnly').checked;
-  const catSel=$('libCat')?.value||'';
-  return ELEMENTS.filter(e=>{
-    if(favOnly&&!S.favs.includes(e.id))return false;
-    if(catSel.startsWith('cat:')&&e.cat!==catSel.slice(4))return false;
-    if(catSel.startsWith('col:')&&!inCollection(e,catSel.slice(4)))return false;
-    if(q&&!(e.name.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q)||
+/* ---------- v2.1 Library — organised exactly like Facade Studio Pro ----------
+   Left-panel tabs (Presets / Elements / Project / Layers, one section at a
+   time) + search / favourites / Expand-Collapse row + collapsible category
+   accordion (chevron + label + count) + 2-column thumbnail cards with
+   name, size and favourite button. Organisation copied; PopFacade element
+   designs/names/artwork stay unique. Core categories (Facade order +
+   Signature) sum to 5,000; approved new categories follow as collections
+   (their elements also appear in a core category — labelled in the UI).
+   Each open category infinite-scrolls: "Showing X of Y", auto-loads on
+   scroll, plus an obvious Show-more button. Hand-built first, variants
+   labelled. */
+const LIB_PAGE=48, LIB_MORE=120;
+const LIB_SECTIONS=[
+  ...CATEGORIES.map(c=>({key:'cat:'+c,label:c,kind:'core',
+    items:ELEMENTS.filter(e=>e.cat===c)})),
+  ...COLLECTIONS.map(([n])=>({key:'col:'+n,label:n,kind:'collection',
+    items:ELEMENTS.filter(e=>inCollection(e,n))})),
+];
+LIB_SECTIONS.forEach(sec=>sec.items.sort((a,b)=>
+  (a.variant?1:0)-(b.variant?1:0)||
+  String(a.code||a.name).localeCompare(String(b.code||b.name))));
+const libExpanded=new Set(['cat:Windows']); // Facade default: Windows open
+const libShownMap={}; let libFavOnly=false, libObserver=null;
+const fmtN=n=>n.toLocaleString('en-IN');
+function libQuery(){ return ($('libSearch')?.value||'').trim().toLowerCase(); }
+function libSectionItems(sec){
+  const q=libQuery();
+  if(!q&&!libFavOnly)return sec.items;
+  const catMatches=q&&sec.label.toLowerCase().includes(q);
+  return sec.items.filter(e=>{
+    if(libFavOnly&&!S.favs.includes(e.id))return false;
+    if(!q||catMatches)return true;
+    return e.name.toLowerCase().includes(q)||e.id.toLowerCase().includes(q)||
+      e.cat.toLowerCase().includes(q)||(e.code||'').toLowerCase().includes(q)||
       (e.style||'').toLowerCase().includes(q)||(e.material||'').toLowerCase().includes(q)||
-      (e.pattern||'').toLowerCase().includes(q)))return false;
-    return true;});
+      (e.pattern||'').toLowerCase().includes(q)||(e.profile||'').toLowerCase().includes(q)||
+      (e.variant?'variant parametric':'hand-built original curated').includes(q);
+  });
+}
+/* Card thumbnail. Hand-built: real true-depth drawing. Variant: light
+   designed palette/pattern/profile preview (real draw is ~16 KB/card —
+   thousands would freeze an iPad; labelled variant on the card). */
+function libThumb(e,secKey){
+  if(!e.variant){
+    try{
+      const pad=.9,vw=e.w+pad*2,vh=e.h+pad*2;
+      const s=e.draw({id:'th-'+secKey.replace(/[^a-z0-9]/gi,'')+'-'+e.id,
+        x:pad,y:pad,w:e.w,h:e.h,depth:e.depth,c1:e.c1,c2:e.c2,
+        dyn:dynDefaults(e.id),state:e.states?.[0]||''});
+      if(!s.includes('NaN'))
+        return `<svg class="lib-thumb" viewBox="0 0 ${f(vw)} ${f(vh)}" aria-hidden="true"><rect width="${f(vw)}" height="${f(vh)}" fill="#f8f2e1"/>${s}</svg>`;
+    }catch(err){}
+  }
+  const c1=e.c1||'#f2ecdd',c2=e.c2||'#8a5a33',pat=e.pattern||'';
+  let motif='';
+  if(/jaali|perforated/i.test(pat))for(let i=0;i<6;i++)motif+=`<circle cx="${18+i*13}" cy="13" r="3.4" fill="${shade(c2,-.3)}"/><circle cx="${18+i*13}" cy="13" r="1.5" fill="#f8f2e1"/>`;
+  else if(/checker/i.test(pat))for(let i=0;i<6;i++)motif+=`<rect x="${12+i*13}" y="8" width="11" height="10" fill="${i%2?c2:shade(c2,.55)}"/>`;
+  else if(/arch/i.test(pat))for(let i=0;i<4;i++)motif+=`<path d="M${16+i*19} 18 V13 A6 6 0 0 1 ${28+i*19} 13 V18 Z" fill="${c2}"/>`;
+  else if(/diamond|chevron|x-cross|lattice|diagonal/i.test(pat))for(let i=0;i<5;i++)motif+=`<path d="M${14+i*16} 18 L${22+i*16} 8 L${30+i*16} 18" fill="none" stroke="${c2}" stroke-width="2.4"/>`;
+  else if(/wave/i.test(pat))motif=`<path d="M12 13 q10 -7 20 0 q10 7 20 0 q10 -7 20 0 q8 6 16 1" fill="none" stroke="${c2}" stroke-width="2.6"/>`;
+  else if(/slat|fluted|groove/i.test(pat))for(let i=0;i<9;i++)motif+=`<rect x="${14+i*8.4}" y="8" width="3.6" height="10" fill="${c2}"/>`;
+  else for(let i=0;i<6;i++)motif+=`<rect x="${13+i*13}" y="9" width="9" height="8" fill="none" stroke="${c2}" stroke-width="1.8"/>`;
+  const glyph=e.cat==='Windows'?`<rect x="34" y="26" width="32" height="26" fill="#c3d5da" stroke="${shade(c2,-.25)}" stroke-width="2.4"/><line x1="50" y1="26" x2="50" y2="52" stroke="${shade(c2,-.25)}" stroke-width="2"/><line x1="34" y1="39" x2="66" y2="39" stroke="${shade(c2,-.25)}" stroke-width="2"/>`
+    :e.cat==='Doors'?`<rect x="40" y="24" width="20" height="32" fill="${shade(c2,-.08)}" stroke="#23211e" stroke-width="1.6"/><circle cx="56" cy="41" r="1.9" fill="#ffd9a0"/>`
+    :e.cat==='Balconies'?`<rect x="24" y="24" width="52" height="6" fill="${shade(c1,-.18)}"/><rect x="28" y="32" width="44" height="14" fill="#c3d5da" opacity=".65" stroke="${shade(c2,-.25)}" stroke-width="2"/><rect x="22" y="48" width="56" height="6" fill="${c2}"/>`
+    :e.cat==='Gates & Compound'?`<rect x="24" y="28" width="52" height="26" fill="none" stroke="${shade(c2,-.2)}" stroke-width="2.6"/>${[34,44,54,64].map(x=>`<line x1="${x}" y1="28" x2="${x}" y2="54" stroke="${shade(c2,-.2)}" stroke-width="2"/>`).join('')}`
+    :`<rect x="32" y="26" width="36" height="26" fill="${shade(c1,-.1)}" stroke="${shade(c2,-.25)}" stroke-width="2.4"/><circle cx="50" cy="39" r="6" fill="${c2}"/>`;
+  return `<svg class="lib-thumb var-thumb" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="100" height="64" fill="#f8f2e1"/>
+    <polygon points="14,58 86,58 92,62 20,62" fill="#3c3a36" opacity=".22"/>
+    <polygon points="12,8 20,3 88,3 80,8" fill="${shade(c1,.3)}"/>
+    <polygon points="80,8 88,3 88,53 80,58" fill="${shade(c1,-.32)}"/>
+    <rect x="12" y="8" width="68" height="50" fill="${c1}" stroke="#23211e" stroke-width="1.2"/>
+    <rect x="12" y="8" width="68" height="12" fill="${shade(c1,-.07)}"/>${motif}
+    <rect x="12" y="52" width="68" height="6" fill="${shade(c2,-.14)}"/>${glyph}</svg>`;
+}
+function libCard(e,secKey){
+  const fav=S.favs.includes(e.id);
+  return `<div class="lib-card">
+    <button class="lib-item" data-add="${e.id}" aria-label="Add ${esc(e.name)} to elevation">
+      ${libThumb(e,secKey)}
+      <span class="lib-name">${esc(e.name)}</span>
+      <span class="lib-size">${e.w}′ × ${e.h}′ · depth ${e.depth}″</span>
+      <span class="lib-badge ${e.variant?'var':'hand'}">${e.variant?'Parametric variant · '+esc(e.code||''):'★ Hand-built original'}</span>
+    </button>
+    <button class="fav-btn ${fav?'on':''}" data-fav="${e.id}" aria-pressed="${fav}"
+      aria-label="${fav?'Remove':'Add'} ${esc(e.name)} ${fav?'from':'to'} favourites">${fav?'★ Favourite':'☆ Add favourite'}</button>
+  </div>`;
+}
+function libFooter(sec,items,shown){
+  const left=items.length-shown;
+  return `<div class="lib-showing" data-showing="${sec.key}">Showing ${fmtN(shown)} of ${fmtN(items.length)} ${esc(sec.label)}</div>`+
+    (left>0?`<button class="lib-more" data-more="${sec.key}">Show more ${esc(sec.label)} ↓<small>${fmtN(left)} more · or keep scrolling, they load automatically</small></button>
+      <div class="lib-sentinel" data-sentinel="${sec.key}" aria-hidden="true"></div>`
+    :`<div class="lib-end">✓ All ${fmtN(items.length)} ${esc(sec.label)} shown</div>`);
+}
+function bindLibCards(root){
+  root.querySelectorAll('[data-add]').forEach(btn=>{ if(btn.dataset.bound)return; btn.dataset.bound=1;
+    btn.onclick=()=>{ pushHistory();
+      const e=byId[btn.dataset.add];
+      S.items.push({uid:++uid,type:e.id,x:20-e.w/2,y:15-e.h/2,w:e.w,h:e.h,depth:e.depth,c1:e.c1,c2:e.c2,
+        label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false,
+        dyn:dynDefaults(e.id),state:e.states?.[0]||'',arrayN:1});
+      selected=new Set([S.items.length-1]); render();
+      status(e.name+' added — drag it into place.'); window.__closeSheets?.(); }; });
+  root.querySelectorAll('[data-fav]').forEach(btn=>{ if(btn.dataset.bound)return; btn.dataset.bound=1;
+    btn.onclick=()=>{ const id=btn.dataset.fav;
+      S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];
+      autosave(); renderLibrary(); }; });
+}
+function libLoadMore(key,auto){
+  if(auto&&document.querySelectorAll('#libList [data-add]').length>1500)return; // DOM cap: Show more still works
+  const sec=LIB_SECTIONS.find(s=>s.key===key); if(!sec)return;
+  const items=libSectionItems(sec);
+  const shown=Math.min(items.length,libShownMap[key]||LIB_PAGE);
+  if(shown>=items.length)return;
+  const next=Math.min(items.length,shown+LIB_MORE);
+  libShownMap[key]=next;
+  const grid=document.querySelector(`[data-lib-grid="${CSS.escape(key)}"]`);
+  const foot=document.querySelector(`[data-lib-foot="${CSS.escape(key)}"]`);
+  if(!grid||!foot){renderLibrary();return;}
+  grid.insertAdjacentHTML('beforeend',items.slice(shown,next).map(e=>libCard(e,key)).join(''));
+  foot.innerHTML=libFooter(sec,items,next);
+  bindLibCards(grid); bindLibFoot(foot); observeLibSentinels();
+  const showing=document.querySelector(`[data-showing="${CSS.escape(key)}"]`);
+  if(showing)showing.textContent=`Showing ${fmtN(next)} of ${fmtN(items.length)} ${sec.label}`;
+}
+function bindLibFoot(root){
+  root.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>libLoadMore(b.dataset.more));
+}
+function observeLibSentinels(){
+  if(libObserver)libObserver.disconnect();
+  if(!('IntersectionObserver' in window))return;
+  libObserver=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{ if(en.isIntersecting)libLoadMore(en.target.dataset.sentinel,true); });
+  },{root:$('left'),rootMargin:'600px 0px'});
+  document.querySelectorAll('[data-sentinel]').forEach(n=>libObserver.observe(n));
+  /* Jump-to-bottom can overshoot a sentinel (headers below it) — a scroll
+     check catches sentinels already passed, not just intersecting ones. */
+  const aside=$('left');
+  if(aside&&!aside.dataset.libScrollBound){aside.dataset.libScrollBound=1;
+    let ticking=false;
+    aside.addEventListener('scroll',()=>{ if(ticking)return; ticking=true;
+      requestAnimationFrame(()=>{ticking=false;
+        const bottom=aside.getBoundingClientRect().bottom+600;
+        document.querySelectorAll('[data-sentinel]').forEach(n=>{
+          if(n.getBoundingClientRect().top<bottom)
+            libLoadMore(n.dataset.sentinel,true); }); }); },
+      {passive:true}); }
 }
 function renderLibrary(reset){
-  if(reset)libShown=60;
-  const list=libFiltered(), page=list.slice(0,libShown);
-  const byCat={};list.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+1);
-  $('libCount').textContent=list.length.toLocaleString('en-IN')+' elements match · showing '+page.length+
-    ' · '+CATEGORIES.filter(c=>byCat[c]).map(c=>c+' '+byCat[c].toLocaleString('en-IN')).join(' · ');
-  let html='',lastCat='';
-  for(const e of page){
-    if(e.cat!==lastCat){html+=`<div class="cat">${e.cat} · ${(byCat[e.cat]||0).toLocaleString('en-IN')}</div>`;lastCat=e.cat;}
-    html+=`<div class="lib-wrap">
-      <button class="lib-item" data-add="${e.id}">${e.name}<small>${e.variant?'Parametric variant of ':'Hand-built · '}${e.cat}${e.variant?' · '+e.style+' · '+e.material+' · '+e.pattern+' · '+e.profile:''} · depth ${e.depth}"</small></button>
-      <button class="fav-btn" data-fav="${e.id}" title="Favourite">${S.favs.includes(e.id)?'★':'☆'}</button></div>`;
+  if(reset)Object.keys(libShownMap).forEach(k=>delete libShownMap[k]);
+  const q=libQuery(), filtering=Boolean(q)||libFavOnly;
+  const groups=LIB_SECTIONS.map(sec=>({sec,items:libSectionItems(sec)}))
+    .filter(g=>!filtering||g.items.length>0);
+  const coreTotal=LIB_SECTIONS.filter(s=>s.kind==='core')
+    .reduce((a,s)=>a+s.items.length,0);
+  const matchCore=groups.filter(g=>g.sec.kind==='core')
+    .reduce((a,g)=>a+g.items.length,0);
+  $('libCount').innerHTML=filtering
+    ? `<strong>${fmtN(matchCore)}</strong> of ${fmtN(coreTotal)} elements match`+
+      (q?` “${esc(q)}”`:'')+(libFavOnly?' · favourites only':'')+
+      ` — matching categories are open below (collections repeat matches).`
+    : `<strong>${fmtN(coreTotal)} elements</strong> in ${CATEGORIES.length} core categories `+
+      `(${CATEGORIES.map(c=>{const s=LIB_SECTIONS.find(x=>x.label===c);
+        return esc(c)+' '+fmtN(s.items.length);}).join(' · ')})`+
+      ` + ${COLLECTIONS.length} new-category collections below. Tap a category to open it.`;
+  const favBtn=$('favOnlyBtn');
+  if(favBtn){favBtn.classList.toggle('on',libFavOnly);
+    favBtn.setAttribute('aria-pressed',String(libFavOnly));
+    $('favCount').textContent=fmtN(S.favs.length);}
+  const expandBtn=$('expandAllBtn');
+  if(expandBtn){
+    const allOpen=LIB_SECTIONS.every(s=>libExpanded.has(s.key));
+    expandBtn.textContent=allOpen?'Collapse':'Expand';
+    expandBtn.style.display=filtering?'none':'';
   }
-  if(list.length>page.length)html+=`<button class="preset-item" id="libMore"><span>Show more (${(list.length-page.length).toLocaleString('en-IN')} remaining)</span></button>`;
-  $('libList').innerHTML=html||'<p class="hint">No elements match.</p>';
-  const more=$('libMore');if(more)more.onclick=()=>{libShown+=120;renderLibrary();};
-  $('libList').querySelectorAll('[data-add]').forEach(btn=>btn.onclick=()=>{ pushHistory();
-    const e=byId[btn.dataset.add];
-    S.items.push({uid:++uid,type:e.id,x:20-e.w/2,y:15-e.h/2,w:e.w,h:e.h,depth:e.depth,c1:e.c1,c2:e.c2,
-      label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false,
-      dyn:dynDefaults(e.id),state:e.states?.[0]||'',arrayN:1});
-    selected=new Set([S.items.length-1]); render(); status(e.name+' added — drag it into place.'); window.__closeSheets?.(); });
-  $('libList').querySelectorAll('[data-fav]').forEach(btn=>btn.onclick=()=>{
-    const id=btn.dataset.fav; S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];
-    renderLibrary(); autosave(); });
+  let html='', dividerDone=false;
+  for(const {sec,items} of groups){
+    if(sec.kind==='collection'&&!dividerDone){dividerDone=true;
+      html+=`<div class="lib-divider">New categories — collections<small>Approved additions. Elements here also appear in a core category above, so counts overlap — core categories above add up to 5,000.</small></div>`;}
+    const open=filtering||libExpanded.has(sec.key);
+    const shown=open?Math.min(items.length,libShownMap[sec.key]||(filtering?24:LIB_PAGE)):0;
+    if(open)libShownMap[sec.key]=shown;
+    html+=`<div class="lib-cat ${sec.kind}">
+      <button class="lib-cat-head" data-cat-toggle="${sec.key}" aria-expanded="${open}">
+        <span class="lib-chev">${open?'▾':'▸'}</span>
+        <span class="lib-cat-label">${esc(sec.label)}</span>
+        <span class="lib-cat-count">${filtering&&items.length!==sec.items.length
+          ?fmtN(items.length)+' / '+fmtN(sec.items.length):fmtN(sec.items.length)}</span>
+      </button>
+      ${open?`<div class="lib-grid" data-lib-grid="${sec.key}">${
+          items.slice(0,shown).map(e=>libCard(e,sec.key)).join('')||
+          '<p class="hint">No elements match.</p>'}</div>
+        <div data-lib-foot="${sec.key}">${libFooter(sec,items,shown)}</div>`:''}
+    </div>`;
+  }
+  $('libList').innerHTML=html||`<p class="hint">No elements match “${esc(q)}”.</p>`;
+  $('libList').querySelectorAll('[data-cat-toggle]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.catToggle;
+    if(libExpanded.has(k))libExpanded.delete(k);else libExpanded.add(k);
+    renderLibrary(); });
+  bindLibCards($('libList')); bindLibFoot($('libList')); observeLibSentinels();
 }
 function renderLayers(){
   $('layerList').innerHTML=[...S.items].map((it,i)=>({it,i})).reverse().map(({it,i})=>{
@@ -1134,29 +1299,25 @@ proj('pFloors','floors',1);proj('pFloorH','floorH',1);proj('pParapet','parapet',
 proj('pWall','wall');proj('pAccent','accent'); if($('pDrawing'))proj('pDrawing','drawing'); if($('pScale'))proj('pScale','scale'); if($('pSheetTitle'))proj('pSheetTitle','sheetTitle');
 $('addFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.min(4,S.project.floors+1);syncProjectInputs();render();};
 $('removeFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.max(0,S.project.floors-1);syncProjectInputs();render();};
-$('libSearch').addEventListener('input',()=>renderLibrary(true)); $('favOnly').addEventListener('change',()=>renderLibrary(true));
-$('libCat').addEventListener('change',()=>renderLibrary(true));
-$('presetSearch').addEventListener('input',()=>renderPresets(true));
-$('presetFloors').addEventListener('change',()=>renderPresets(true));
-$('presetWidth').addEventListener('change',()=>renderPresets(true));
-{ const counts={};ELEMENTS.forEach(e=>counts[e.cat]=(counts[e.cat]||0)+1);
-  $('libCat').innerHTML='<option value="">All categories · 5,000</option>'+
-    '<optgroup label="Categories (current)">'+CATEGORIES.map(c=>
-      `<option value="cat:${c}">${c} · ${counts[c].toLocaleString('en-IN')}</option>`).join('')+'</optgroup>'+
-    '<optgroup label="New categories (approved)">'+COLLECTIONS.map(([n])=>{
-      const k=ELEMENTS.filter(e=>inCollection(e,n)).length;
-      return `<option value="col:${n}">${n} · ${k.toLocaleString('en-IN')}</option>`;}).join('')+'</optgroup>';
-  const chips=$('catChips');
-  if(chips){chips.innerHTML='<button class="chip on" data-chip="">All · 5,000</button>'+
-    CATEGORIES.map(c=>`<button class="chip" data-chip="cat:${c}">${c} · ${counts[c].toLocaleString('en-IN')}</button>`).join('')+
-    COLLECTIONS.map(([n])=>`<button class="chip new" data-chip="col:${n}">${n} · ${ELEMENTS.filter(e=>inCollection(e,n)).length.toLocaleString('en-IN')}</button>`).join('');
-    chips.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{
-      $('libCat').value=b.dataset.chip;
-      chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));
-      renderLibrary(true);});}
-  $('libCat').addEventListener('change',()=>{
-    document.querySelectorAll('#catChips .chip').forEach(x=>
-      x.classList.toggle('on',x.dataset.chip===$('libCat').value));}); }
+/* v2.1 left-panel tabs + library controls (Facade Studio organisation) */
+{ let libSearchT=null;
+  $('libSearch').addEventListener('input',()=>{clearTimeout(libSearchT);
+    libSearchT=setTimeout(()=>renderLibrary(true),120);});
+  $('favOnlyBtn').onclick=()=>{libFavOnly=!libFavOnly;renderLibrary(true);};
+  $('expandAllBtn').onclick=()=>{
+    const allOpen=LIB_SECTIONS.every(s=>libExpanded.has(s.key));
+    libExpanded.clear();
+    if(!allOpen)LIB_SECTIONS.forEach(s=>libExpanded.add(s.key));
+    renderLibrary(); };
+  const setLeftTab=name=>{
+    document.querySelectorAll('[data-left-tab-btn]').forEach(b=>
+      b.classList.toggle('on',b.dataset.leftTabBtn===name));
+    document.querySelectorAll('[data-left-tab-panel]').forEach(sec=>
+      sec.hidden=sec.dataset.leftTabPanel!==name);
+    $('left').scrollTop=0; };
+  document.querySelectorAll('[data-left-tab-btn]').forEach(b=>
+    b.onclick=()=>setLeftTab(b.dataset.leftTabBtn));
+  window.__setLeftTab=setLeftTab; setLeftTab('elements'); }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ const k=b.dataset.view,v=S.view;
   if(k==='zoomIn')v.zoom=Math.min(4,v.zoom*1.2); else if(k==='zoomOut')v.zoom=Math.max(.5,v.zoom/1.2);
   else if(k==='fit'){v.zoom=1;v.panX=0;v.panY=0;} else v[k]=!v[k];
@@ -1239,7 +1400,7 @@ addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName;
 });
 let rzT=null; addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,180);});
 syncProjectInputs(); renderLibrary(); renderPresets(); render();
-window.__PF={ELEMENTS,byId,CATEGORIES,GEN_PRESETS,buildGeneratedPreset,applyGenerated,COLLECTIONS,
+window.__PF={ELEMENTS,byId,CATEGORIES,GEN_PRESETS,buildGeneratedPreset,applyGenerated,COLLECTIONS,LIB_SECTIONS,libExpanded,libLoadMore,renderLibrary,
   getState:()=>S,select:i=>{selected=new Set([i]);render();}};
 const _qp=new URLSearchParams(location.search).get('preset');
 if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPreset(); selected.clear(); syncProjectInputs(); render(); }
@@ -1272,5 +1433,5 @@ if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPre
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js?v=2.0').catch(()=>{});}
+    navigator.serviceWorker.register('sw.js?v=2.1').catch(()=>{});}
 })();
