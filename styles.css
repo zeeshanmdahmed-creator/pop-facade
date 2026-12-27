@@ -145,8 +145,8 @@ aside select optgroup{background:#1e1e28;color:#ff7ab8}
 #leftTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;position:sticky;top:-14px;z-index:5;background:#111116;padding:8px 0}
 #leftTabs button{min-height:48px;background:#1e1e28;color:#fff;border:1px solid #333344;font-size:13px}
 #leftTabs button.on{background:#ff2e88;border-color:#ff2e88;color:#fff}
-#libControls{display:flex;gap:6px;align-items:stretch;margin:8px 0 4px}
-#libControls #libSearch{flex:1;min-width:0;margin-top:0}
+#libControls{display:flex;gap:6px;align-items:stretch;margin:8px 0 4px;flex-wrap:wrap}
+#libControls #libSearch{flex:1 1 100%;min-width:0;margin-top:0}
 #libControls button{min-height:48px;background:#1e1e28;color:#fff;border:1px solid #333344;flex:0 0 auto}
 #libControls button.on{background:#3a2a12;border-color:#c9a86a;color:#ffd9a0}
 .lib-cat{border:1px solid #333344;border-radius:12px;overflow:hidden;margin:8px 0;background:#17171f}
