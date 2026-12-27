@@ -1,0 +1,355 @@
+{
+ "lib": {
+  "version": "v1.1",
+  "cats": [
+   "Windows",
+   "Doors",
+   "Balconies",
+   "Structural & Projections",
+   "Cladding & Panels",
+   "Extras",
+   "Gates & Compound",
+   "Roof & Terrace",
+   "Railings & Parapet",
+   "Signature"
+  ],
+  "items": 107,
+  "presets": [
+   "Signature 15 — Dynamic Blocks",
+   "Dimensioned 30 ft Sheet (all 15)",
+   "Sepia 30 ft G+2 Sheet",
+   "Brick Curved Sheet + Details",
+   "Compact — 23 ft G+1",
+   "V1 Courtyard Modern — 30 ft G+2",
+   "V2 Glass Villa — 40 ft G+2",
+   "V3 Compact Brick — 23 ft G+1",
+   "V4 Arcade Residence — 35 ft G+2",
+   "V5 Solar Terrace — 30 ft G+3",
+   "V6 Gatehouse Front — 25 ft G+1",
+   "V7 Frame House — 32 ft G+2",
+   "V8 Heritage Revival — 28 ft G+2",
+   "V9 Pilotis Studio — 36 ft G+3",
+   "V10 Screen House — 27 ft G+2",
+   "V11 Corner Plot — 34 ft G+2",
+   "V12 Minimal Slab — 24 ft G+1",
+   "V13 Terrace Living — 31 ft G+3",
+   "V14 Compound Villa — 38 ft G+2",
+   "V15 Signature Mix — 40 ft G+3",
+   "Boss G+1 Hero Box — 30 ft",
+   "Boss G+2 Stacked — 30 ft",
+   "Boss G+3 Rental Repeat — 32 ft",
+   "Boss G+4 Alternating Frame — 36 ft"
+  ]
+ },
+ "presetResults": [
+  {
+   "i": 0,
+   "name": "Signature 15 — Dynamic Blocks",
+   "title": "Signature 15 — Dynamic Blocks",
+   "els": 15,
+   "nan": false
+  },
+  {
+   "i": 1,
+   "name": "Dimensioned 30 ft Sheet (all 15)",
+   "title": "Dimensioned 30 ft Residence",
+   "els": 15,
+   "nan": false
+  },
+  {
+   "i": 2,
+   "name": "Sepia 30 ft G+2 Sheet",
+   "title": "Modern 30 Ft Front Elevation",
+   "els": 16,
+   "nan": false
+  },
+  {
+   "i": 3,
+   "name": "Brick Curved Sheet + Details",
+   "title": "No. 123 Residence",
+   "els": 15,
+   "nan": false
+  },
+  {
+   "i": 4,
+   "name": "Compact — 23 ft G+1",
+   "title": "Compact — 23 ft G+1",
+   "els": 10,
+   "nan": false
+  },
+  {
+   "i": 5,
+   "name": "V1 Courtyard Modern — 30 ft G+2",
+   "title": "V1 Courtyard Modern — 30 ft G+2",
+   "els": 12,
+   "nan": false
+  },
+  {
+   "i": 6,
+   "name": "V2 Glass Villa — 40 ft G+2",
+   "title": "V2 Glass Villa — 40 ft G+2",
+   "els": 11,
+   "nan": false
+  },
+  {
+   "i": 7,
+   "name": "V3 Compact Brick — 23 ft G+1",
+   "title": "V3 Compact Brick — 23 ft G+1",
+   "els": 10,
+   "nan": false
+  },
+  {
+   "i": 8,
+   "name": "V4 Arcade Residence — 35 ft G+2",
+   "title": "V4 Arcade Residence — 35 ft G+2",
+   "els": 10,
+   "nan": false
+  },
+  {
+   "i": 9,
+   "name": "V5 Solar Terrace — 30 ft G+3",
+   "title": "V5 Solar Terrace — 30 ft G+3",
+   "els": 11,
+   "nan": false
+  },
+  {
+   "i": 10,
+   "name": "V6 Gatehouse Front — 25 ft G+1",
+   "title": "V6 Gatehouse Front — 25 ft G+1",
+   "els": 9,
+   "nan": false
+  },
+  {
+   "i": 11,
+   "name": "V7 Frame House — 32 ft G+2",
+   "title": "V7 Frame House — 32 ft G+2",
+   "els": 10,
+   "nan": false
+  },
+  {
+   "i": 12,
+   "name": "V8 Heritage Revival — 28 ft G+2",
+   "title": "V8 Heritage Revival — 28 ft G+2",
+   "els": 11,
+   "nan": false
+  },
+  {
+   "i": 13,
+   "name": "V9 Pilotis Studio — 36 ft G+3",
+   "title": "V9 Pilotis Studio — 36 ft G+3",
+   "els": 9,
+   "nan": false
+  },
+  {
+   "i": 14,
+   "name": "V10 Screen House — 27 ft G+2",
+   "title": "V10 Screen House — 27 ft G+2",
+   "els": 10,
+   "nan": false
+  },
+  {
+   "i": 15,
+   "name": "V11 Corner Plot — 34 ft G+2",
+   "title": "V11 Corner Plot — 34 ft G+2",
+   "els": 9,
+   "nan": false
+  },
+  {
+   "i": 16,
+   "name": "V12 Minimal Slab — 24 ft G+1",
+   "title": "V12 Minimal Slab — 24 ft G+1",
+   "els": 9,
+   "nan": false
+  },
+  {
+   "i": 17,
+   "name": "V13 Terrace Living — 31 ft G+3",
+   "title": "V13 Terrace Living — 31 ft G+3",
+   "els": 11,
+   "nan": false
+  },
+  {
+   "i": 18,
+   "name": "V14 Compound Villa — 38 ft G+2",
+   "title": "V14 Compound Villa — 38 ft G+2",
+   "els": 10,
+   "nan": false
+  },
+  {
+   "i": 19,
+   "name": "V15 Signature Mix — 40 ft G+3",
+   "title": "V15 Signature Mix — 40 ft G+3",
+   "els": 11,
+   "nan": false
+  },
+  {
+   "i": 20,
+   "name": "Boss G+1 Hero Box — 30 ft",
+   "title": "Boss G+1 Hero Box — 30 ft",
+   "els": 10,
+   "nan": false
+  },
+  {
+   "i": 21,
+   "name": "Boss G+2 Stacked — 30 ft",
+   "title": "Boss G+2 Stacked — 30 ft",
+   "els": 11,
+   "nan": false
+  },
+  {
+   "i": 22,
+   "name": "Boss G+3 Rental Repeat — 32 ft",
+   "title": "Boss G+3 Rental Repeat — 32 ft",
+   "els": 11,
+   "nan": false
+  },
+  {
+   "i": 23,
+   "name": "Boss G+4 Alternating Frame — 36 ft",
+   "title": "Boss G+4 Alternating Frame — 36 ft",
+   "els": 14,
+   "nan": false
+  }
+ ],
+ "cw": {
+  "count": 6,
+  "names": [
+   "Sage / Cream",
+   "Maroon / Cream",
+   "Navy / White",
+   "Terracotta / Wood",
+   "Pink / Maroon",
+   "Blue / Gold"
+  ],
+  "svgs": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "modalHidden": false,
+  "distinct": 6,
+  "nan": false
+ },
+ "exp": {
+  "seen": {
+   "type": "image/png",
+   "size": 1624837
+  },
+  "status": "Colourway sheet exported (PNG) — all 6 variants on one sheet."
+ },
+ "expPdf": {
+  "seen": {
+   "type": "application/pdf",
+   "size": 809436
+  },
+  "status": "Colourway sheet exported (PDF) — all 6 variants on one sheet."
+ },
+ "before": {
+  "wall": "#f4efe2",
+  "accent": "#3a3a3e"
+ },
+ "after": {
+  "wall": "#ffffff",
+  "accent": "#24406e",
+  "modalHidden": true,
+  "status": "Colourway applied: Navy / White — same design, new colours. Undo brings the old colours back.",
+  "els": 10
+ },
+ "elResults": [
+  {
+   "name": "X Up-Down Wall Washer",
+   "found": 1,
+   "grips": [
+    "stretch:washers",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "dyn": "◆ Dynamic Properties (block) | Washer count 2  | Visibility state | Lit | Unlit | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count.",
+   "nan": false,
+   "afterVis": "◆ Dynamic Properties (block) | Washer count 2  | Visibility state | Lit | Unlit | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count."
+  },
+  {
+   "name": "Twin Arched Balcony Void",
+   "found": 1,
+   "grips": [
+    "stretch:arches",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "dyn": "◆ Dynamic Properties (block) | Arch count 2  | Visibility state | Planted | Bare | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count.",
+   "nan": false,
+   "afterVis": "◆ Dynamic Properties (block) | Arch count 2  | Visibility state | Planted | Bare | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count."
+  },
+  {
+   "name": "Circular-Cutout Column",
+   "found": 1,
+   "grips": [
+    "stretch:discs",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "dyn": "◆ Dynamic Properties (block) | Disc count 5  | Visibility state | Standard | Lit | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count.",
+   "nan": false,
+   "afterVis": "◆ Dynamic Properties (block) | Disc count 5  | Visibility state | Standard | Lit | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count."
+  },
+  {
+   "name": "X-Groove Column",
+   "found": 1,
+   "grips": [
+    "stretch:crosses",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "dyn": "◆ Dynamic Properties (block) | X cross count 4  | Visibility state | Standard | Alternate | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count.",
+   "nan": false,
+   "afterVis": "◆ Dynamic Properties (block) | X cross count 4  | Visibility state | Standard | Alternate | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count."
+  },
+  {
+   "name": "Roller Shutter Bay",
+   "found": 1,
+   "grips": [
+    "stretch:slats",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "dyn": "◆ Dynamic Properties (block) | Shutter slats 12  | Visibility state | Closed | Open | Signage | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count.",
+   "nan": false,
+   "afterVis": "◆ Dynamic Properties (block) | Shutter slats 12  | Visibility state | Closed | Open | Signage | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count."
+  },
+  {
+   "name": "Hanging Planter Spill",
+   "found": 1,
+   "grips": [
+    "stretch:trails",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "dyn": "◆ Dynamic Properties (block) | Hanging trails 7  | Visibility state | Full | Sparse | Lit | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count.",
+   "nan": false,
+   "afterVis": "◆ Dynamic Properties (block) | Hanging trails 7  | Visibility state | Full | Sparse | Lit | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count."
+  },
+  {
+   "name": "Checkerboard Corner Panel",
+   "found": 1,
+   "grips": [
+    "stretch:checks",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "dyn": "◆ Dynamic Properties (block) | Checker columns 4  | Visibility state | Corner wrap | Flat | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count.",
+   "nan": false,
+   "afterVis": "◆ Dynamic Properties (block) | Checker columns 4  | Visibility state | Corner wrap | Flat | Array repeat (▦ grip) ×1  |  | On sheet: ◆ stretch grip drags the property · ▶ visibility grip cycles state · ⇋ flip grip · ▦ array grip drags repeat count."
+  }
+ ],
+ "errors": []
+}
