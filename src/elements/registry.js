@@ -28,39 +28,47 @@ import * as waterfall from './glass-waterfall-corner.js';
 import * as sunFan from './sun-path-louvre-fan.js';
 import * as courtyard from './courtyard-void-frame.js';
 import * as waveParapet from './sculpted-wave-parapet.js';
-import {ELEMENTS_V10} from './catalog-v10.js?v=2.7';
-import {ELEMENTS_V11} from './catalog-v11.js?v=2.7';
-import {foliage,f} from '../depth/engine.js?v=2.7';
-import {buildVariants} from './variants-v20.js?v=2.7';
-import {handDrawnElements} from './handdrawn-engine.js?v=2.7';
-import {BATCH1_A} from './handdrawn-batch1-a.js?v=2.7';
-import {BATCH1_B} from './handdrawn-batch1-b.js?v=2.7';
-import {BATCH1_C} from './handdrawn-batch1-c.js?v=2.7';
-import {BATCH1_D} from './handdrawn-batch1-d.js?v=2.7';
-import {BATCH2_A} from './handdrawn-batch2-a.js?v=2.7';
-import {BATCH2_B} from './handdrawn-batch2-b.js?v=2.7';
-import {BATCH2_C} from './handdrawn-batch2-c.js?v=2.7';
-import {BATCH2_D} from './handdrawn-batch2-d.js?v=2.7';
-import {BATCH2_E} from './handdrawn-batch2-e.js?v=2.7';
-import {BATCH2_F} from './handdrawn-batch2-f.js?v=2.7';
-import {BATCH2_G} from './handdrawn-batch2-g.js?v=2.7';
-import {BATCH2_H} from './handdrawn-batch2-h.js?v=2.7';
-import {BATCH3_A} from './handdrawn-batch3-a.js?v=2.7';
-import {BATCH3_B} from './handdrawn-batch3-b.js?v=2.7';
-import {BATCH3_C} from './handdrawn-batch3-c.js?v=2.7';
-import {BATCH3_D} from './handdrawn-batch3-d.js?v=2.7';
-import {BATCH3_E} from './handdrawn-batch3-e.js?v=2.7';
-import {BATCH3_F} from './handdrawn-batch3-f.js?v=2.7';
-import {BATCH3_G} from './handdrawn-batch3-g.js?v=2.7';
-import {BATCH3_H} from './handdrawn-batch3-h.js?v=2.7';
-import {BATCH4_A} from './handdrawn-batch4-a.js?v=2.7';
-import {BATCH4_B} from './handdrawn-batch4-b.js?v=2.7';
-import {BATCH4_C} from './handdrawn-batch4-c.js?v=2.7';
-import {BATCH4_D} from './handdrawn-batch4-d.js?v=2.7';
-import {BATCH4_E} from './handdrawn-batch4-e.js?v=2.7';
-import {BATCH4_F} from './handdrawn-batch4-f.js?v=2.7';
-import {BATCH4_G} from './handdrawn-batch4-g.js?v=2.7';
-import {BATCH4_H} from './handdrawn-batch4-h.js?v=2.7';
+import {ELEMENTS_V10} from './catalog-v10.js?v=2.8';
+import {ELEMENTS_V11} from './catalog-v11.js?v=2.8';
+import {foliage,f} from '../depth/engine.js?v=2.8';
+import {buildVariants} from './variants-v20.js?v=2.8';
+import {handDrawnElements} from './handdrawn-engine.js?v=2.8';
+import {BATCH1_A} from './handdrawn-batch1-a.js?v=2.8';
+import {BATCH1_B} from './handdrawn-batch1-b.js?v=2.8';
+import {BATCH1_C} from './handdrawn-batch1-c.js?v=2.8';
+import {BATCH1_D} from './handdrawn-batch1-d.js?v=2.8';
+import {BATCH2_A} from './handdrawn-batch2-a.js?v=2.8';
+import {BATCH2_B} from './handdrawn-batch2-b.js?v=2.8';
+import {BATCH2_C} from './handdrawn-batch2-c.js?v=2.8';
+import {BATCH2_D} from './handdrawn-batch2-d.js?v=2.8';
+import {BATCH2_E} from './handdrawn-batch2-e.js?v=2.8';
+import {BATCH2_F} from './handdrawn-batch2-f.js?v=2.8';
+import {BATCH2_G} from './handdrawn-batch2-g.js?v=2.8';
+import {BATCH2_H} from './handdrawn-batch2-h.js?v=2.8';
+import {BATCH3_A} from './handdrawn-batch3-a.js?v=2.8';
+import {BATCH3_B} from './handdrawn-batch3-b.js?v=2.8';
+import {BATCH3_C} from './handdrawn-batch3-c.js?v=2.8';
+import {BATCH3_D} from './handdrawn-batch3-d.js?v=2.8';
+import {BATCH3_E} from './handdrawn-batch3-e.js?v=2.8';
+import {BATCH3_F} from './handdrawn-batch3-f.js?v=2.8';
+import {BATCH3_G} from './handdrawn-batch3-g.js?v=2.8';
+import {BATCH3_H} from './handdrawn-batch3-h.js?v=2.8';
+import {BATCH4_A} from './handdrawn-batch4-a.js?v=2.8';
+import {BATCH4_B} from './handdrawn-batch4-b.js?v=2.8';
+import {BATCH4_C} from './handdrawn-batch4-c.js?v=2.8';
+import {BATCH4_D} from './handdrawn-batch4-d.js?v=2.8';
+import {BATCH4_E} from './handdrawn-batch4-e.js?v=2.8';
+import {BATCH4_F} from './handdrawn-batch4-f.js?v=2.8';
+import {BATCH4_G} from './handdrawn-batch4-g.js?v=2.8';
+import {BATCH4_H} from './handdrawn-batch4-h.js?v=2.8';
+import {BATCH5_A} from './handdrawn-batch5-a.js?v=2.8';
+import {BATCH5_B} from './handdrawn-batch5-b.js?v=2.8';
+import {BATCH5_C} from './handdrawn-batch5-c.js?v=2.8';
+import {BATCH5_D} from './handdrawn-batch5-d.js?v=2.8';
+import {BATCH5_E} from './handdrawn-batch5-e.js?v=2.8';
+import {BATCH5_F} from './handdrawn-batch5-f.js?v=2.8';
+import {BATCH5_G} from './handdrawn-batch5-g.js?v=2.8';
+import {BATCH5_H} from './handdrawn-batch5-h.js?v=2.8';
 const base=[portal,stepped,brow,tray,finRail,loggia,finScreen,folded,stone,corner,pivot,ribbon,pergola,planter,parapet,
   origami,waveRibbon,mashrabiya,cubeRoom,spiral,treePorch,moonGate,kinetic,terraced,ringWin,zigzag,waterfall,sunFan,courtyard,waveParapet]
   .map(m=>({...m.meta, draw:m.draw}));
@@ -88,7 +96,9 @@ export const BATCH3_ELEMENTS=handDrawnElements(
   [...BATCH3_A, ...BATCH3_B, ...BATCH3_C, ...BATCH3_D, ...BATCH3_E, ...BATCH3_F, ...BATCH3_G, ...BATCH3_H],'Batch 3');
 export const BATCH4_ELEMENTS=handDrawnElements(
   [...BATCH4_A, ...BATCH4_B, ...BATCH4_C, ...BATCH4_D, ...BATCH4_E, ...BATCH4_F, ...BATCH4_G, ...BATCH4_H],'Batch 4');
-export const BASE_ELEMENTS=[...ORIGINAL_BASES,...BATCH1_ELEMENTS,...BATCH2_ELEMENTS,...BATCH3_ELEMENTS,...BATCH4_ELEMENTS];
+export const BATCH5_ELEMENTS=handDrawnElements(
+  [...BATCH5_A, ...BATCH5_B, ...BATCH5_C, ...BATCH5_D, ...BATCH5_E, ...BATCH5_F, ...BATCH5_G, ...BATCH5_H],'Batch 5');
+export const BASE_ELEMENTS=[...ORIGINAL_BASES,...BATCH1_ELEMENTS,...BATCH2_ELEMENTS,...BATCH3_ELEMENTS,...BATCH4_ELEMENTS,...BATCH5_ELEMENTS];
 // v2.4: 107 originals + Batch 1 hand-drawn + remaining parametric = 5,000.
 // Variants are generated from the ORIGINAL 107 only and sliced, so every
 // surviving variant keeps its exact v2.0-v2.3 id (saved projects safe);
@@ -114,5 +124,7 @@ export const BATCH3_COUNT=BATCH3_ELEMENTS.length;
 
 
 export const BATCH4_COUNT=BATCH4_ELEMENTS.length;
-export const LATEST_BATCH_LABEL='Batch 4';
-export const LATEST_BATCH_COUNT=BATCH4_COUNT;
+
+export const BATCH5_COUNT=BATCH5_ELEMENTS.length;
+export const LATEST_BATCH_LABEL='Batch 5';
+export const LATEST_BATCH_COUNT=BATCH5_COUNT;
