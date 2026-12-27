@@ -1,9 +1,9 @@
 import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=2.0';
 import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.0';
 import { GEN_PRESETS, buildGeneratedPreset } from './presets-v20.js?v=2.0';
-/* v2.0 provisional collections — PROPOSED new categories, NOT locked.
-   Zeeshan to approve/rename before they become real categories. They work
-   today as reversible filters over the 5,000 elements. */
+/* v2.0 APPROVED new categories (Zeeshan approved all; may add more).
+   They sit alongside core Doors/Windows/Balconies/Cladding/Gates/Roof/
+   Railings/Structural/Signature as category filters over the 5,000. */
 const COLLECTIONS=[
  ['Lighting & Glow',/washer|lantern|light|glow|lit/i],
  ['Green & Planters',/planter|green|hedge|foliage|garden|tree/i],
@@ -16,11 +16,9 @@ const COLLECTIONS=[
  ['Boundary & Streetscape',/gate|compound|hedge|boundary|bench|mailbox/i],
  ['Skyline & Parapet Art',/parapet|roof|terrace|pergola|skyline|wave/i],
  ['Texture & Groove Bands',/groove|fluted|texture|cladding|panel|stone|brick|checker/i],
- ['Heritage / Arches',/arch|heritage|keystone|moon|mashrabiya/i],
- ['Modern Minimal',/minimal|slit|ribbon|glass|clerestory/i],
- ['Vastu / Entrance',/door|entry|portal|gate|porch/i],
- ['Balcony Furniture & Life',/balcony|bench|planter|terrace/i],
- ['Windowsills & Vents',/vent|sill|window|clerestory|porthole/i],
+ ['Heritage & Arches',/arch|heritage|keystone|moon|mashrabiya/i],
+ ['Vastu & Entrance',/door|entry|portal|gate|porch/i],
+ ['Balcony Life',/balcony|bench|planter|terrace/i],
 ];
 const inCollection=(e,name)=>{const c=COLLECTIONS.find(c=>c[0]===name);
   return c?c[1].test(e.name+' '+e.cat+' '+(e.pattern||'')):false;};
@@ -116,7 +114,7 @@ const defaultProject = () => ({name:'Dimensioned 30 ft Residence',client:'CLIENT
   drawing:'A-01',scale:'1:100',sheetTitle:'FRONT ELEVATION',detail:false});
 let S = {items:PRESET_A.map(a=>{const m=mk(a);const k=21.2/18;m.y=7.5+(m.y-10.7)*k;m.h*=k;return m;}), project:defaultProject(),
   view:{zoom:1,panX:0,panY:0,grid:false,snap:true,dims:true,labels:false,bg:'sheet',mode:'technical',car:true,human:true,leaders:true,
-        sun:14.5,shadow:70,depthScale:100,measure:false},
+        sun:14.5,shadow:70,depthScale:100,measure:false,depthOff:false},
   favs:[], customPresets:[], snapshots:[], refImg:'', refOp:0, boqRate:1800};
 let selected = new Set(), measurePts = [], history = [], future = [], restoring = false;
 
@@ -448,10 +446,30 @@ function selectionOverlay(){
   return h+'</g>';
 }
 
+/* Depth Off = flat pure 2D: no cast shadows, recess shading, glow or
+   gradient/pattern depth. Colours + linework stay. Exports use render(),
+   so PNG/SVG/PDF/DXF-sheet/colourways all respect the switch. */
+function flattenSvg(s){
+  const colourOf={};
+  s.replace(/<linearGradient id="([^"]+)"[^>]*>([\s\S]*?)<\/linearGradient>/g,(m,id,inner)=>{
+    const stops=[...inner.matchAll(/stop-color="([^"]+)"/g)].map(x=>x[1]);
+    colourOf[id]=stops[Math.floor(stops.length/2)]||'#e8dcc2';return m;});
+  s.replace(/<pattern id="([^"]+)"[^>]*>([\s\S]*?)<\/pattern>/g,(m,id,inner)=>{
+    if(/-h$/.test(id)){colourOf[id]='none';return m;} // hatch shadow -> gone
+    const rect=inner.match(/<rect[^>]*fill="([^"]+)"/);
+    colourOf[id]=rect?rect[1]:'#e8dcc2';return m;});
+  s=s.replace(/<defs>[\s\S]*?<\/defs>/g,'');
+  s=s.replace(/fill="url\(#([^)]+)\)"/g,(m,id)=>'fill="'+(colourOf[id]||'#e8dcc2')+'"');
+  // cast/contact shadows + glow pools
+  s=s.replace(/<(polygon|rect|circle|ellipse|path)\b[^>]*fill="#3c3a36"[^>]*\/>/g,'');
+  s=s.replace(/<circle\b[^>]*fill="#(ffe2ae|fff0c4|ffe9bd)"[^>]*opacity="0\.[0-5][^"]*"[^>]*\/>/g,'');
+  s=s.replace(/<ellipse\b[^>]*fill="#6d7a66"[^>]*\/>/g,''); // dapple shade
+  return s;
+}
 function render(){
   const v=S.view;
   const els=S.items.map((it,i)=>{ if(it.hidden) return ''; const e=byId[it.type]; if(!e) return '';
-    const p={...it,id:'el'+it.uid,depth:Math.round(it.depth*v.depthScale/100)};
+    const p={...it,id:'el'+it.uid,depth:v.depthOff?0:Math.round(it.depth*v.depthScale/100)};
     const cx=it.x+it.w/2, cy=it.y+it.h/2;
     const copies=Array.from({length:Math.max(1,it.arrayN||1)},(_,k)=>
       k===0?e.draw(p):`<g transform="translate(${f(k*(it.w+0.5))} 0)" opacity="0.92">${e.draw({...p,id:p.id+'a'+k,x:it.x})}</g>`).join('');
@@ -461,8 +479,11 @@ function render(){
       ${v.labels?`<text x="${it.x}" y="${f(it.y-.3)}" font-size=".55" font-weight="700" fill="#c4005f" font-family="Inter,sans-serif">${esc(it.label||e.name)}</text>`:''}
       </g>`; }).join('');
   const vw=40/v.zoom, vh=34/v.zoom, vx=20-vw/2+v.panX, vy=17-vh/2+v.panY;
+  let inner=`${host()}${els}${v.car?carOutline(building().bx+building().bw-6.9,GROUND-0.12,6.4):''}${v.human?humanFigure(building().bx+building().bw*0.40,GROUND,2.9):''}`;
+  if(v.depthOff)inner=flattenSvg(inner);
   $('stage').innerHTML=`<svg id="sheet" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PopFacade elevation">
-    <g style="filter:${MODE_FILTER[v.mode]||MODE_FILTER.sketch}" ${(v.mode==='sketch'||v.mode==='technical')?'filter="url(#wc)"':''}>${host()}${els}${v.car?carOutline(building().bx+building().bw-6.9,GROUND-0.12,6.4):''}${v.human?humanFigure(building().bx+building().bw*0.40,GROUND,2.9):''}</g>${selectionOverlay()}</svg>`;
+    <g style="filter:${v.depthOff?'none':(MODE_FILTER[v.mode]||MODE_FILTER.sketch)}" ${(!v.depthOff&&(v.mode==='sketch'||v.mode==='technical'))?'filter="url(#wc)"':''}>${inner}</g>${selectionOverlay()}</svg>`;
+  const db=$('depthBtn');if(db){db.textContent='Depth: '+(v.depthOff?'Off':'On');db.classList.toggle('on',!!v.depthOff);}
   $('zoomVal').textContent=Math.round(v.zoom*100)+'%';
   $('stageTitle').textContent=S.project.name;
   document.querySelectorAll('[data-view]').forEach(b=>{ const k=b.dataset.view;
@@ -984,12 +1005,12 @@ function variantInner(pal,prefix){
   measurePts=[];
   try{
     const els=S.items.map(it=>{ if(it.hidden) return ''; const e=byId[it.type]; if(!e) return '';
-      const pp={...it,id:prefix+'el'+it.uid,depth:Math.round(it.depth*S.view.depthScale/100)};
+      const pp={...it,id:prefix+'el'+it.uid,depth:S.view.depthOff?0:Math.round(it.depth*S.view.depthScale/100)};
       const cx=it.x+it.w/2, cy=it.y+it.h/2;
       const copies=Array.from({length:Math.max(1,it.arrayN||1)},(_,k)=>
         k===0?e.draw(pp):`<g transform="translate(${f(k*(it.w+0.5))} 0)" opacity="0.92">${e.draw({...pp,id:pp.id+'a'+k})}</g>`).join('');
       return `<g opacity="${it.opacity??1}" transform="translate(${f(cx)} ${f(cy)}) rotate(${it.rot||0}) scale(${it.flipX||1} ${it.flipY||1}) translate(${f(-cx)} ${f(-cy)})">${copies}</g>`; }).join('');
-    let inner=host()+els;
+    let inner=host()+els; if(S.view.depthOff)inner=flattenSvg(inner);
     inner=inner.replace(/id="([^"]+)"/g,(m,id)=>id.startsWith(prefix)?m:`id="${prefix}${id}"`)
                .replace(/url\(#([^)]+)\)/g,(m,id)=>id.startsWith(prefix)?m:`url(#${prefix}${id})`);
     return inner;
@@ -1100,7 +1121,7 @@ $('presetWidth').addEventListener('change',()=>renderPresets(true));
   $('libCat').innerHTML='<option value="">All categories · 5,000</option>'+
     '<optgroup label="Categories (current)">'+CATEGORIES.map(c=>
       `<option value="cat:${c}">${c} · ${counts[c].toLocaleString('en-IN')}</option>`).join('')+'</optgroup>'+
-    '<optgroup label="Provisional collections — awaiting Zeeshan approval">'+COLLECTIONS.map(([n])=>{
+    '<optgroup label="New categories (approved)">'+COLLECTIONS.map(([n])=>{
       const k=ELEMENTS.filter(e=>inCollection(e,n)).length;
       return `<option value="col:${n}">${n} · ${k.toLocaleString('en-IN')}</option>`;}).join('')+'</optgroup>'; }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ const k=b.dataset.view,v=S.view;
@@ -1142,6 +1163,9 @@ $('loadJson').addEventListener('change',e=>{ const file=e.target.files[0]; if(!f
     uid=Math.max(uid,...S.items.map(i=>i.uid||0));selected.clear();syncProjectInputs();renderLibrary();renderPresets();render();
     status('Project loaded.'); }catch(err){ status('Could not load that JSON file.'); } }); });
 $('colourwayBtn').onclick=openColourways;
+$('depthBtn').onclick=()=>{S.view.depthOff=!S.view.depthOff;render();
+  status(S.view.depthOff?'Depth Off — flat pure 2D (exports too). Tap Depth: Off to bring the 3D look back.'
+    :'Depth On — 3D look inside the 2D is back.');};
 $('cwClose').onclick=()=>$('colourwayModal').hidden=true;
 $('cwPng').onclick=()=>exportColourwaySheet('png');
 $('cwPdf').onclick=()=>exportColourwaySheet('pdf');
@@ -1156,7 +1180,7 @@ const COMMANDS=[
   ['Toggle dimensions',()=>{S.view.dims=!S.view.dims;render();}],['Toggle labels',()=>{S.view.labels=!S.view.labels;render();}],
   ['Measure tool',()=>{S.view.measure=!S.view.measure;render();}],['Fit view',()=>{S.view.zoom=1;S.view.panX=0;S.view.panY=0;render();}],
   ['Proof preset',()=>{pushHistory();BUILTIN_PRESETS[0].apply();syncProjectInputs();render();}],
-  ['Colourway variants',openColourways],['Export colourway sheet PNG',()=>exportColourwaySheet('png')],
+  ['Colourway variants',openColourways],['Toggle Depth On/Off',()=>$('depthBtn').click()],['Export colourway sheet PNG',()=>exportColourwaySheet('png')],
   ['Save snapshot',()=>$('snapshotBtn').click()],['Undo',undo],['Redo',redo],
 ];
 function renderCmds(q=''){ $('cmdList').innerHTML=COMMANDS.filter(c=>c[0].toLowerCase().includes(q.toLowerCase()))
