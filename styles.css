@@ -349,3 +349,5 @@ aside::-webkit-scrollbar-thumb:hover{background:var(--fs-faint)}
 .swatches{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .sw{width:26px;height:26px;min-height:26px;border-radius:6px;border:1px solid #cbd5e1;padding:0;cursor:pointer}
 .sw.sel{outline:2px solid #1D4ED8;outline-offset:1px}
+#stage svg.square{aspect-ratio:1/1;width:min(100%,74dvh)}
+.cw-card svg.square{aspect-ratio:1/1}
