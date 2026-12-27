@@ -1,0 +1,182 @@
+{
+ "R": {
+  "initial": {
+   "version": "v2.2",
+   "elements": 5000,
+   "genPresets": 500,
+   "tabs": [
+    "Presets · 524",
+    "Elements · 5,000*",
+    "Project",
+    "Layers"
+   ],
+   "elementsPanelVisible": true,
+   "presetsPanelHidden": true,
+   "headers": [
+    "▾ 📌 ★ Boss Essentials — Use Every Time 60",
+    "▸ Windows 845",
+    "▸ Doors 585",
+    "▸ Gates & Compound 304",
+    "▸ Balconies 780",
+    "▸ Railings & Parapet 306",
+    "▸ Cladding & Panels 497",
+    "▸ Roof & Terrace 267",
+    "▸ Structural & Projections 458",
+    "▸ Extras 381",
+    "▸ Signature 577",
+    "▸ Lighting & Glow 424",
+    "▸ Green & Planters 295",
+    "▸ Screens & Jaali 1,335",
+    "▸ Frames & Portals 631",
+    "▸ Corner Treatments 607",
+    "▸ Stair Towers 77",
+    "▸ Commercial Frontage 103",
+    "▸ Signage & Nameplates 115",
+    "▸ Boundary & Streetscape 419",
+    "▸ Skyline & Parapet Art 1,033",
+    "▸ Texture & Groove Bands 2,016",
+    "▸ Heritage & Arches 1,142",
+    "▸ Vastu & Entrance 1,044",
+    "▸ Balcony Life 1,174"
+   ],
+   "libCount": "📌 ★ Boss Essentials — Use Every Time (60) pinned first — repeat-use kit from 81 boss elevations. 5,000 elements in 10 core categories (Windows 845 · Doors 585 · Gates & Compound 304 · Balconies 780 · Railings & Parapet 306 · Cladding & Panels 497 · Roof & Terrace 267 · Structural & Projections 458 · Extras 381 · Signature 577) + 14 new-category collections below. Tap a category to open it.",
+   "windowsCards": 0,
+   "nan": false
+  },
+  "ess": {
+   "count": 60,
+   "unique": 60,
+   "groups": [
+    "Massing & Frame:9",
+    "Balcony Void:9",
+    "Windows & Vents:9",
+    "Vertical Tie & Texture:10",
+    "Lighting & Glow:5",
+    "Green & Planters:4",
+    "Gate, Ground & Entry:9",
+    "Commercial & Rails:5"
+   ],
+   "groupHeads": [
+    "Massing & Frame9",
+    "Balcony Void9",
+    "Windows & Vents9",
+    "Vertical Tie & Texture10",
+    "Lighting & Glow5",
+    "Green & Planters4",
+    "Gate, Ground & Entry9",
+    "Commercial & Rails5"
+   ],
+   "cards": 60,
+   "whyBadges": 60,
+   "firstWhy": "CORE · stacked cantilever box, G+1–G+4",
+   "note": "Pinned collection from the G+1–G+4 boss PDF analysis (81 elevation images) — the",
+   "showing": "Showing 60 of 60 ★ Boss Essentials — Use Every Time",
+   "coreSum": 5000,
+   "variants": [
+    "var-v0693-stacked-box-balcony",
+    "var-v0860-tray-balcony",
+    "var-v0359-picture-window-frame",
+    "var-v0082-sliding-slat-gate"
+   ],
+   "hand": 56
+  },
+  "winOpen": {
+   "cards": 48,
+   "showing": "Showing 48 of 845 Windows"
+  },
+  "afterScroll": {
+   "cards": 845,
+   "showing": "Showing 845 of 845 Windows"
+  },
+  "doors": {
+   "cards": 48,
+   "showing": "Showing 48 of 585 Doors",
+   "firstBadge": "★ Hand-built original"
+  },
+  "showMore": {
+   "before": 48,
+   "after": 168,
+   "label": "Show more Door  ↓537 more · or keep  crolling, they load automatically"
+  },
+  "fav": {
+   "count": "1 of 5,000 elements match · favourites only — matching categories are open below (collections repeat matches).",
+   "cards": 3,
+   "favCount": "1"
+  },
+  "search": {
+   "count": "454 of 5,000 elements match “jaali” — matching categories are open below (collections repeat matches).",
+   "headers": 25,
+   "cards": 1131
+  },
+  "essSearch": {
+   "essCards": 60,
+   "firstHead": "▾ 📌 ★ Boss Essentials — Use Every Time 60"
+  },
+  "addEss": "X Up-Down Wall Washer",
+  "essGrips": {
+   "grips": [
+    "stretch:washers",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "insp": "X Up-Down Wall Washer",
+   "nan": false
+  },
+  "addVariant": "Tropical Navy Stacked Box Balcony · Jaali V0693",
+  "grips": {
+   "grips": [
+    "stretch:boxes",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "insp": "Tropical Navy Stacked Box Balcony · Jaali V0693",
+   "nan": false
+  },
+  "presets": {
+   "visible": true,
+   "count": "24 curated + 500 generated match · showing 40 generated",
+   "dom": 64
+  },
+  "presetLoaded": {
+   "els": 14,
+   "nan": false
+  },
+  "depth": {
+   "btn": "Depth: Off",
+   "shadow": false
+  },
+  "ipadList": {
+   "overflowX": false,
+   "headers": [
+    "▸ 📌 ★ Boss Essentials — Use Every Time 60",
+    "▸ Windows 845",
+    "▸ Doors 585",
+    "▸ Gates & Compound 304",
+    "▸ Balconies 780",
+    "▸ Railings & Parapet 306",
+    "▸ Cladding & Panels 497",
+    "▸ Roof & Terrace 267",
+    "▸ Structural & Projections 458",
+    "▸ Extras 381"
+   ],
+   "headH": 56
+  },
+  "ipadEss": {
+   "cards": 60,
+   "cols": 3,
+   "overflowX": false
+  },
+  "ipadWin": {
+   "cards": 768,
+   "showing": "Showing 768 of 845 Windows",
+   "scrollTop": 7800
+  },
+  "ipadLand": {
+   "overflowX": false,
+   "svg": true
+  }
+ },
+ "errors": []
+}
