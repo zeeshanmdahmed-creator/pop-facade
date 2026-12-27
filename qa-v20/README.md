@@ -18,3 +18,5 @@
 - Honest limits: variants share base artwork with different trim/palette/
   pattern/profile (labelled); generated presets are compositions, some dense
   at G+4; headless proof only, Zeeshan iPad verdict pending; approved new categories as filters; Depth On/Off flat mode verified.
+
+Proper presets: curated 24 audited (were 9–16 elements) and enriched to >=15 each (lighting/green/signage fill); generated 500 min 14, avg 21.2, max 29 elements — no empty/near-empty presets. Category chips (core Facade-style categories + approved new) with counts above the library, bottom-sheet friendly.
