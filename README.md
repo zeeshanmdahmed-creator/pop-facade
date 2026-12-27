@@ -12,13 +12,15 @@ Every element keeps ◆ stretch / ▶ visibility / ⇋ flip / ▦ array + colour
 boss-grammar compositions, G+1–G+4, 20–50 ft, 16 styles × 12 archetypes ×
 10 colourways, unique composition hashes, items built on demand).
 Library + presets are paginated (60/40 shown, Show more) with search and
-category/floors/width filters so iPad does not freeze. Proposed new
-categories (Lighting & Glow, Green & Planters, Screens & Jaali, Frames &
-Portals, Corner Treatments, Stair Towers, Commercial Frontage, Signage &
-Nameplates, Boundary & Streetscape, Skyline & Parapet Art, Texture & Groove
-Bands, Heritage/Arches, Modern Minimal, Vastu/Entrance, Balcony Furniture &
-Life, Windowsills & Vents) are in as PROVISIONAL collections (filters) only —
-category list NOT locked, awaiting Zeeshan approval.
+category/floors/width filters so iPad does not freeze. APPROVED new categories (Zeeshan approved all, may add more): Lighting &
+Glow, Green & Planters, Screens & Jaali, Frames & Portals, Corner
+Treatments, Stair Towers, Commercial Frontage, Signage & Nameplates,
+Boundary & Streetscape, Skyline & Parapet Art, Texture & Groove Bands,
+Heritage & Arches, Vastu & Entrance, Balcony Life — alongside core
+Doors/Windows/Balconies/Cladding/Gates/Roof/Railings/Structural/Signature,
+as category filters with live counts. Depth On/Off switch in toolbar:
+Off = flat pure 2D (no shadows/recess/glow/gradients), exports + colourways
+respect it, choice persists in autosave.
 QA: qa-v20/ (counts, search 4ms, grips, preset samples, iPad viewports,
 zero console errors). Headless only; Zeeshan device verdict pending.
 
