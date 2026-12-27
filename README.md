@@ -1,3 +1,17 @@
+# PopFacade v2.1 — library organised like Facade Studio
+Left panel now copies Facade Studio Pro organisation: tabs
+(Presets · 524 / Elements · 5,000 / Project / Layers, one section at a
+time — Elements no longer buried under Project + presets), search +
+favourites + Expand/Collapse, collapsible category accordion in exact
+Facade order (Windows 845, Doors 585, Gates & Compound 304, Balconies 780,
+Railings & Parapet 306, Cladding & Panels 497, Roof & Terrace 267,
+Structural & Projections 458, Extras 381) + Signature 577 = 5,000, then
+14 approved new categories as labelled collections. Tap a category:
+"Showing X of Y", scroll auto-loads more, pink Show-more button, 2/3-column
+thumbnail cards, hand-built first, variants labelled. Organisation only —
+no Facade designs/names/artwork copied. QA: qa-v21/. Headless only;
+Zeeshan iPad verdict pending.
+
 # PopFacade v2.0 — 5,000 elements + 524 presets
 **5,000 design elements total** = 107 hand-built originals + 4,893 parametric
 variants (style × curated material palette × pattern × profile trim system,
