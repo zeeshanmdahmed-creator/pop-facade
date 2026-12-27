@@ -126,3 +126,6 @@ Hand-drawn 3,227/5,000 (64.5%), parametric 1,773 hidden by default. QA qa-v30/.
 
 # PopFacade v3.1 — Batch 8 hand-drawn (480)
 Hand-drawn 3,707/5,000 (74.1%), parametric 1,293 hidden by default. QA qa-v31/.
+
+# PopFacade v3.2 — Batch 9 hand-drawn (480)
+Hand-drawn 4,187/5,000 (83.7%), parametric 813 hidden by default. QA qa-v32/.
