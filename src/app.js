@@ -1,5 +1,5 @@
-import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js';
+import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=1.2';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=1.2';
 
 
 // v0.4 proof presets echoing the 3 reference sheets (not verbatim copies)
@@ -106,6 +106,10 @@ try { const s = JSON.parse(localStorage.getItem('popfacade-v10')||localStorage.g
 if(!loadedV05){ S.project={...defaultProject(),name:'Signature 15 — Dynamic Blocks',client:'CLIENT NAME',plot:40,floors:2,floorH:10.5,parapet:2.5,drawing:'S-01'};
   S.items=scalePreset(PRESET_D,5.6); }
 uid = Math.max(0, ...S.items.map(i=>i.uid||0));
+/* v1.2: never restore an off-screen/blank view from autosave */
+if(!isFinite(S.view.zoom)||S.view.zoom<0.5||S.view.zoom>4)S.view.zoom=1;
+if(!isFinite(S.view.panX)||Math.abs(S.view.panX)>18)S.view.panX=0;
+if(!isFinite(S.view.panY)||Math.abs(S.view.panY)>15)S.view.panY=0;
 const $ = id => document.getElementById(id);
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const snapV = v => S.view.snap ? Math.round(v*4)/4 : Math.round(v*100)/100;
@@ -373,7 +377,7 @@ function selectionOverlay(){
   const b=selBBox(); if(!b) return '';
   const stageW=($('stage')?.clientWidth)||900, vw=40/S.view.zoom;
   const pxPerUnit=Math.max(4,stageW/vw);
-  const hit=Math.max(0.55,30/pxPerUnit);          // >=30px touch hit area
+  const hit=Math.max(0.55,44/pxPerUnit);          // >=44px touch hit area (iPad)
   const vis=Math.max(0.30,15/pxPerUnit);          // visible handle ~15px
   const rotOff=Math.max(0.9,42/pxPerUnit);
   const fs=Math.max(0.62,15/pxPerUnit);
@@ -453,7 +457,7 @@ function startHandleDrag(svg,ev,name,pt){
   const startAngle=Math.atan2(pt.y-b.cy,pt.x-b.cx)*180/Math.PI;
   let changed=false;
   const begin=()=>{ if(!changed){ pushHistory(); changed=true; } };
-  const move=e2=>{
+  const move=e2=>{ if(pinchActive)return;
     const q=svgPt(svg,e2);
     if(name==='rot'){
       let d=Math.atan2(q.y-b.cy,q.x-b.cx)*180/Math.PI-startAngle;
@@ -521,7 +525,7 @@ function startGripDrag(svg,ev,kind,pt){
   const startPt={...pt}; let changed=false;
   const pr=kind.startsWith('stretch:')?(e.dyn||[]).find(x=>x.key===kind.slice(8)):null;
   const startVal=pr?(it.dyn?.[pr.key]??pr.def):(it.arrayN||1);
-  const move=e2=>{ const q=svgPt(svg,e2); let dx=q.x-startPt.x;
+  const move=e2=>{ if(pinchActive)return; const q=svgPt(svg,e2); let dx=q.x-startPt.x;
     if(b.rot){ const rad=-b.rot*Math.PI/180; dx=dx*Math.cos(rad)-(q.y-startPt.y)*Math.sin(rad); }
     dx*=b.flipX;
     if(pr){ let v=startVal+dx/Math.max(1,b.w)*(pr.max-pr.min);
@@ -540,6 +544,7 @@ function startGripDrag(svg,ev,kind,pt){
   addEventListener('pointermove',move); addEventListener('pointerup',up);
   addEventListener('pointercancel',up);
 }
+let pinchActive=false;
 function bindDrag(){
   const svg=$('sheet'); if(!svg) return;
   svg.addEventListener('pointerdown',ev=>{
@@ -553,7 +558,7 @@ function bindDrag(){
     const g=ev.target.closest('g.el');
     if(!g){ if(!ev.shiftKey) selected.clear();
       const start={...pt}, pan={x:S.view.panX,y:S.view.panY};
-      const move=e2=>{ const q=svgPt(svg,e2); S.view.panX=pan.x-(q.x-start.x); S.view.panY=pan.y-(q.y-start.y); render(); };
+      const move=e2=>{ if(pinchActive)return; const q=svgPt(svg,e2); S.view.panX=pan.x-(q.x-start.x); S.view.panY=pan.y-(q.y-start.y); render(); };
       const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);};
       addEventListener('pointermove',move); addEventListener('pointerup',up); render(); return; }
     const i=+g.dataset.i;
@@ -562,7 +567,7 @@ function bindDrag(){
     const starts=[...selected].map(j=>({j,x:S.items[j].x,y:S.items[j].y}));
     if(starts.some(s=>S.items[s.j].locked)){ render(); status('That element is locked — unlock it in the Inspector.'); return; }
     let moved=false;
-    const move=e2=>{ const q=svgPt(svg,e2); if(!moved){pushHistory();moved=true;}
+    const move=e2=>{ if(pinchActive)return; const q=svgPt(svg,e2); if(!moved){pushHistory();moved=true;}
       starts.forEach(s=>{ S.items[s.j].x=snapV(s.x+q.x-pt.x); S.items[s.j].y=snapV(s.y+q.y-pt.y); }); render(); };
     const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);};
     addEventListener('pointermove',move); addEventListener('pointerup',up); render(); ev.preventDefault();
@@ -659,7 +664,7 @@ function renderLibrary(){
     S.items.push({uid:++uid,type:e.id,x:20-e.w/2,y:15-e.h/2,w:e.w,h:e.h,depth:e.depth,c1:e.c1,c2:e.c2,
       label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false,
       dyn:dynDefaults(e.id),state:e.states?.[0]||'',arrayN:1});
-    selected=new Set([S.items.length-1]); render(); status(e.name+' added — drag it into place.'); });
+    selected=new Set([S.items.length-1]); render(); status(e.name+' added — drag it into place.'); window.__closeSheets?.(); });
   $('libList').querySelectorAll('[data-fav]').forEach(btn=>btn.onclick=()=>{
     const id=btn.dataset.fav; S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];
     renderLibrary(); autosave(); });
@@ -857,7 +862,7 @@ function renderPresets(){
     +S.customPresets.map((p,i)=>`<div class="preset-item"><span data-cpreset="${i}" style="cursor:pointer">★ ${esc(p.name)}</span>
       <button class="mini" data-delpreset="${i}">✕</button></div>`).join('');
   $('presetList').querySelectorAll('[data-preset]').forEach(n=>n.onclick=()=>{pushHistory();
-    BUILTIN_PRESETS[+n.dataset.preset].apply();selected.clear();syncProjectInputs();render();});
+    BUILTIN_PRESETS[+n.dataset.preset].apply();selected.clear();syncProjectInputs();render();window.__closeSheets?.();});
   $('presetList').querySelectorAll('[data-cpreset]').forEach(n=>n.onclick=()=>{pushHistory();
     const p=S.customPresets[+n.dataset.cpreset];S.items=JSON.parse(JSON.stringify(p.items));
     S.project={...p.project};uid=Math.max(uid,...S.items.map(i=>i.uid||0));selected.clear();syncProjectInputs();render();});
@@ -1099,3 +1104,34 @@ let rzT=null; addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(re
 syncProjectInputs(); renderLibrary(); renderPresets(); render();
 const _qp=new URLSearchParams(location.search).get('preset');
 if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply(); selected.clear(); syncProjectInputs(); render(); }
+
+/* ---------- v1.2 iPad: bottom sheets + pinch zoom + SW ---------- */
+(function(){
+  const close=()=>{document.body.classList.remove('show-left','show-right');
+    $('sheetBackdrop').hidden=true;
+    $('libToggle')?.setAttribute('aria-expanded','false');
+    $('inspToggle')?.setAttribute('aria-expanded','false');};
+  window.__closeSheets=close;
+  const open=side=>{const was=document.body.classList.contains('show-'+side);close();
+    if(!was){document.body.classList.add('show-'+side);$('sheetBackdrop').hidden=false;
+      $(side==='left'?'libToggle':'inspToggle')?.setAttribute('aria-expanded','true');}};
+  $('libToggle')?.addEventListener('click',()=>open('left'));
+  $('inspToggle')?.addEventListener('click',()=>open('right'));
+  $('sheetBackdrop')?.addEventListener('click',close);
+  document.querySelectorAll('[data-close-sheet]').forEach(b=>b.addEventListener('click',close));
+  addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  /* pinch zoom on the stage container (survives SVG re-renders) */
+  const stage=$('stage'), pts=new Map(); let startDist=0,startZoom=1;
+  stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){pinchActive=true;const [a,b]=[...pts.values()];
+      startDist=Math.hypot(a.x-b.x,a.y-b.y)||1;startZoom=S.view.zoom;}});
+  stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2&&pinchActive){const [a,b]=[...pts.values()];
+      const d=Math.hypot(a.x-b.x,a.y-b.y)||1;
+      S.view.zoom=Math.min(4,Math.max(.5,startZoom*d/startDist));render();}});
+  const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
+  stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    navigator.serviceWorker.register('sw.js?v=1.2').catch(()=>{});}
+})();
