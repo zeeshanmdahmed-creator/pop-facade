@@ -1,3 +1,27 @@
+# PopFacade v2.0 — 5,000 elements + 524 presets
+**5,000 design elements total** = 107 hand-built originals + 4,893 parametric
+variants (style × curated material palette × pattern × profile trim system,
+depth/size/dynamic-default/start-state varied). Honestly labelled in UI as
+parametric variants — NOT 5,000 hand-drawn artworks, and nothing copied from
+Facade Studio Pro (categories mirror a facade catalogue; artwork/names are
+PopFacade-original). Windows 845 · Balconies 780 · Doors 585 · Signature 577 ·
+Cladding & Panels 497 · Structural & Projections 458 · Extras 381 ·
+Railings & Parapet 306 · Gates & Compound 304 · Roof & Terrace 267.
+Every element keeps ◆ stretch / ▶ visibility / ⇋ flip / ▦ array + colours.
+**524 presets** = 24 curated + 500 generated (#001–#500, seeded deterministic
+boss-grammar compositions, G+1–G+4, 20–50 ft, 16 styles × 12 archetypes ×
+10 colourways, unique composition hashes, items built on demand).
+Library + presets are paginated (60/40 shown, Show more) with search and
+category/floors/width filters so iPad does not freeze. Proposed new
+categories (Lighting & Glow, Green & Planters, Screens & Jaali, Frames &
+Portals, Corner Treatments, Stair Towers, Commercial Frontage, Signage &
+Nameplates, Boundary & Streetscape, Skyline & Parapet Art, Texture & Groove
+Bands, Heritage/Arches, Modern Minimal, Vastu/Entrance, Balcony Furniture &
+Life, Windowsills & Vents) are in as PROVISIONAL collections (filters) only —
+category list NOT locked, awaiting Zeeshan approval.
+QA: qa-v20/ (counts, search 4ms, grips, preset samples, iPad viewports,
+zero console errors). Headless only; Zeeshan device verdict pending.
+
 # PopFacade v1.2 — iPad optimised
 Canvas-first on iPad (≤1180px): Library/Presets + Inspector are bottom sheets (toolbar ☰ Library · Presets / Inspector), 44px touch targets, single-row scrolling toolbar with Colourways visible, pinch-to-zoom + zoom buttons, colourway modal fits, bad saved zoom/pan clamped so canvas never blanks. Network-first service worker popfacade-v1.2 + ?v=1.2 cache-bust. Headless iPad QA in qa-v12/; Zeeshan iPad verdict pending.
 
