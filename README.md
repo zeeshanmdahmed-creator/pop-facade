@@ -1,3 +1,17 @@
+# PopFacade v2.3 — all 524 presets analysed + corrected
+Every preset rebuilt on one aligned boss-grammar builder
+(`src/presets-v23.js`): balcony bay in portal frame + solid window bay on
+one colour-zone panel + one full-height tie, slab band per floor, recessed
+ground (gate/shutter/pilotis), designed parapet/roof, hedge/lantern/totem
+once, max 3 large colour zones, aspect-fit, no vertical squash, no random
+filler. Audit of all 524 before->after: generated overlaps 489 presets/
+1,406 pairs -> 0; curated out-of-bounds 25 items -> 0; colours curated avg
+16.8/max 23 -> 7.2/8; every preset >=15 elements. Preset search/filter
+wired (was dead). Names/order/seeds unchanged, compositions changed.
+5,000 elements / Boss Essentials 60 / Depth / colourways intact.
+QA + before/after contact sheets: qa-v23/. Headless only; Zeeshan iPad
+verdict pending — not claimed premium/device-approved.
+
 # PopFacade v2.2 — ★ Boss Essentials pinned category
 Elements tab now opens with **📌 ★ Boss Essentials — Use Every Time (60)**
 pinned before Windows: the repeat-use kit from the G+1–G+4 boss PDF
