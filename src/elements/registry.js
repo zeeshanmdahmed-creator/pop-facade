@@ -28,15 +28,23 @@ import * as waterfall from './glass-waterfall-corner.js';
 import * as sunFan from './sun-path-louvre-fan.js';
 import * as courtyard from './courtyard-void-frame.js';
 import * as waveParapet from './sculpted-wave-parapet.js';
-import {ELEMENTS_V10} from './catalog-v10.js?v=2.4';
-import {ELEMENTS_V11} from './catalog-v11.js?v=2.4';
-import {foliage,f} from '../depth/engine.js?v=2.4';
-import {buildVariants} from './variants-v20.js?v=2.4';
-import {handDrawnElements} from './handdrawn-engine.js?v=2.4';
-import {BATCH1_A} from './handdrawn-batch1-a.js?v=2.4';
-import {BATCH1_B} from './handdrawn-batch1-b.js?v=2.4';
-import {BATCH1_C} from './handdrawn-batch1-c.js?v=2.4';
-import {BATCH1_D} from './handdrawn-batch1-d.js?v=2.4';
+import {ELEMENTS_V10} from './catalog-v10.js?v=2.5';
+import {ELEMENTS_V11} from './catalog-v11.js?v=2.5';
+import {foliage,f} from '../depth/engine.js?v=2.5';
+import {buildVariants} from './variants-v20.js?v=2.5';
+import {handDrawnElements} from './handdrawn-engine.js?v=2.5';
+import {BATCH1_A} from './handdrawn-batch1-a.js?v=2.5';
+import {BATCH1_B} from './handdrawn-batch1-b.js?v=2.5';
+import {BATCH1_C} from './handdrawn-batch1-c.js?v=2.5';
+import {BATCH1_D} from './handdrawn-batch1-d.js?v=2.5';
+import {BATCH2_A} from './handdrawn-batch2-a.js?v=2.5';
+import {BATCH2_B} from './handdrawn-batch2-b.js?v=2.5';
+import {BATCH2_C} from './handdrawn-batch2-c.js?v=2.5';
+import {BATCH2_D} from './handdrawn-batch2-d.js?v=2.5';
+import {BATCH2_E} from './handdrawn-batch2-e.js?v=2.5';
+import {BATCH2_F} from './handdrawn-batch2-f.js?v=2.5';
+import {BATCH2_G} from './handdrawn-batch2-g.js?v=2.5';
+import {BATCH2_H} from './handdrawn-batch2-h.js?v=2.5';
 const base=[portal,stepped,brow,tray,finRail,loggia,finScreen,folded,stone,corner,pivot,ribbon,pergola,planter,parapet,
   origami,waveRibbon,mashrabiya,cubeRoom,spiral,treePorch,moonGate,kinetic,terraced,ringWin,zigzag,waterfall,sunFan,courtyard,waveParapet]
   .map(m=>({...m.meta, draw:m.draw}));
@@ -58,7 +66,9 @@ export const ORIGINAL_BASES=[...base.map(withDyn),...ELEMENTS_V10,...ELEMENTS_V1
    toward 5,000 hand-drawn. Honest counts exported for the UI. */
 export const BATCH1_ELEMENTS=handDrawnElements(
   [...BATCH1_A,...BATCH1_B,...BATCH1_C,...BATCH1_D],'Batch 1');
-export const BASE_ELEMENTS=[...ORIGINAL_BASES,...BATCH1_ELEMENTS];
+export const BATCH2_ELEMENTS=handDrawnElements(
+  [...BATCH2_A, ...BATCH2_B, ...BATCH2_C, ...BATCH2_D, ...BATCH2_E, ...BATCH2_F, ...BATCH2_G, ...BATCH2_H],'Batch 2');
+export const BASE_ELEMENTS=[...ORIGINAL_BASES,...BATCH1_ELEMENTS,...BATCH2_ELEMENTS];
 // v2.4: 107 originals + Batch 1 hand-drawn + remaining parametric = 5,000.
 // Variants are generated from the ORIGINAL 107 only and sliced, so every
 // surviving variant keeps its exact v2.0-v2.3 id (saved projects safe);
@@ -77,3 +87,7 @@ export const byId = Object.fromEntries(ELEMENTS.map(e=>[e.id,e]));
 // element designs, names or artwork copied.
 const CAT_ORDER=['Windows','Doors','Gates & Compound','Balconies','Railings & Parapet','Cladding & Panels','Roof & Terrace','Structural & Projections','Extras','Signature'];
 export const CATEGORIES = CAT_ORDER.filter(c=>ELEMENTS.some(e=>e.cat===c));
+
+export const BATCH2_COUNT=BATCH2_ELEMENTS.length;
+export const LATEST_BATCH_LABEL='Batch 2';
+export const LATEST_BATCH_COUNT=BATCH2_COUNT;
