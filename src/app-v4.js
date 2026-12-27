@@ -1,5 +1,5 @@
 /* PopFacade v4.5 — simple clean redesign in the Casa Bosques de la Huerta language.
-   Exactly 200 elements, exactly 10 presets. Watercolour cubic volumes, muted palette. */
+   Exactly 200 elements, exactly 10 presets. Hand-watercolour engine v5: ink bleed, wash pooling, paper grain, splatter. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -81,7 +81,7 @@ const byName=n=>EL.find(e=>e.name===n);
 
 /* ---------- palettes (muted) ---------- */
 const PALETTES=[
- {name:'Casa Original',main:'#e0dfdd',beige:'#cdc5b7',grey:'#bcbcbb',timber:'#bf9b7f',dark:'#535452',stone:'#878e96'},
+ {name:'Casa Original',main:'#e0dfdd',beige:'#cdc5b7',grey:'#bcbcbb',timber:'#b3855e',dark:'#4c4f4e',stone:'#77828c'},
  {name:'Stone & Timber',main:'#ece9e2',beige:'#cfc4ae',grey:'#a9adb0',timber:'#ac8464',dark:'#33373b',stone:'#7e858d'},
  {name:'Concrete Calm',main:'#e3e4e2',beige:'#d5d0c6',grey:'#9ea3a6',timber:'#b98a63',dark:'#2f3337',stone:'#878d93'},
  {name:'Warm Beige',main:'#f0ebe1',beige:'#dcc7a8',grey:'#bcb6aa',timber:'#c19168',dark:'#45403a',stone:'#9a958a'},
@@ -107,35 +107,55 @@ function blobPath(cx,cy,rx,ry,seed,irr=.32){const R=rng(seed),n=14;let pts=[];
  return d+'Z';}
 /* translucent watercolour wash blobs inside a box */
 function washIn(x,y,w,h,cols,op,seed,n=5){const R=rng(seed);let s='';
- for(let i=0;i<n;i++){const cx=x+w*(.15+R()*.7),cy=y+h*(.15+R()*.7);
-  s+=`<path d="${blobPath(cx,cy,w*(.22+R()*.3),h*(.2+R()*.32),seed+i*17,.45)}" fill="${cols[i%cols.length]}" opacity="${op*(0.6+R()*0.7)}"/>`;}
+ for(let i=0;i<n;i++){const cx=x+w*(.08+R()*.84),cy=y+h*(.08+R()*.84),rx=w*(.2+R()*.34),ry=h*(.18+R()*.36),col=cols[i%cols.length];
+  /* pooling: darker rim lobe, mid wash, pale centre — wet-on-wet */
+  s+=`<path d="${blobPath(cx,cy,rx,ry,seed+i*17,.62)}" fill="${col}" opacity="${f2(op*(0.75+R()*0.8))}"/>`
+   +`<path d="${blobPath(cx+(R()-.5)*rx*.5,cy+(R()-.5)*ry*.5,rx*.68,ry*.68,seed+i*29,.66)}" fill="${col}" opacity="${f2(op*(0.55+R()*0.7))}"/>`
+   +`<path d="${blobPath(cx+(R()-.5)*rx*.4,cy+(R()-.5)*ry*.4,rx*.36,ry*.36,seed+i*41,.7)}" fill="#ffffff" opacity="${f2(op*(0.35+R()*0.5))}"/>`;
+  for(let k=0;k<4;k++){const a=R()*6.28;s+=`<path d="${blobPath(cx+Math.cos(a)*rx*.92,cy+Math.sin(a)*ry*.92,rx*(.12+R()*.18),ry*(.12+R()*.18),seed+i*53+k*7,.7)}" fill="${col}" opacity="${f2(op*(0.5+R()*0.7))}"/>`;}}
+ return s;}
+/* pigment pooling along inside edges + drips + dry-brush gaps */
+function poolEdges(x,y,w,h,base,seed,dark=false){const R=rng(seed);let s='';
+ const pc=dark?'#101214':shade(base,-.38);const pm=dark?.45:1;
+ s+=`<rect x="${x}" y="${y}" width="${w}" height="${f2(Math.min(1.1,h*.1))}" fill="${pc}" opacity="${.16*pm}"/>`
+  +`<rect x="${x}" y="${f2(y+h-Math.min(1.5,h*.14))}" width="${w}" height="${f2(Math.min(1.5,h*.14))}" fill="${pc}" opacity="${.3*pm}"/>`
+  +`<rect x="${x}" y="${y}" width="${f2(Math.min(.9,w*.07))}" height="${h}" fill="${pc}" opacity="${.2*pm}"/>`
+  +`<rect x="${f2(x+w-Math.min(.9,w*.07))}" y="${y}" width="${f2(Math.min(.9,w*.07))}" height="${h}" fill="${pc}" opacity="${.24*pm}"/>`;
+ for(let i=0;i<(DETAIL?7:2);i++){const dx=x+w*R();s+=`<path d="M${f2(dx)} ${y} q${f2((R()-.5)*.8)} ${f2(h*(.3+R()*.4))} ${f2((R()-.5)*1.1)} ${f2(h*(.55+R()*.45))}" stroke="${pc}" stroke-width="${f2(.14+R()*.3)}" fill="none" opacity="${f2(.09+R()*.18)}" stroke-linecap="round"/>`;}
+ for(let i=0;i<(DETAIL?6:2);i++){const dy=y+h*R();s+=`<path d="M${x} ${f2(dy)} q${f2(w*.35)} ${f2((R()-.5)*.9)} ${f2(w*(.6+R()*.4))} ${f2((R()-.5)*1.2)}" stroke="#ffffff" stroke-width="${f2(.12+R()*.26)}" fill="none" opacity="${f2(.06+R()*.12)}" stroke-linecap="round"/>`;}
  return s;}
 function speckle(x,y,w,h,seed,n,col,op=.16){const R=rng(seed);let s='';
- for(let i=0;i<n;i++)s+=`<circle cx="${f2(x+R()*w)}" cy="${f2(y+R()*h)}" r="${f2(.05+R()*.13)}" fill="${col}" opacity="${op*(0.5+R())}"/>`;
+ for(let i=0;i<n;i++){const cx=x+R()*w,cy=y+R()*h,r=.05+R()*.17;
+  s+=`<path d="${blobPath(cx,cy,r,r*(.55+R()*.7),seed+i*3,.75)}" fill="${col}" opacity="${f2(op*(0.45+R()*1.15))}"/>`;}
  return s;}
 /* hand-inked rectangle: slight wobble on every edge */
-function inkRect(x,y,w,h,fill,sw=.13,seed=7,extra=''){const R=rng(seed),j=()=> (R()-.5)*.14;
- const p=[[x+j(),y+j()],[x+w/2+j(),y+j()],[x+w+j(),y+j()],[x+w+j(),y+h/2+j()],[x+w+j(),y+h+j()],[x+w/2+j(),y+h+j()],[x+j(),y+h+j()],[x+j(),y+h/2+j()]];
- return `<path d="M${p.map(q=>f2(q[0])+' '+f2(q[1])).join(' L')}Z" fill="${fill}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round" ${extra}/>`;}
+function inkRect(x,y,w,h,fill,sw=.13,seed=7,extra=''){const R=rng(seed),j=()=> (R()-.5)*.22;
+ const seg=(x1,y1,x2,y2)=>{const mx=(x1+x2)/2+j(),my=(y1+y2)/2+j();return `Q${f2(mx)} ${f2(my)} ${f2(x2+j())} ${f2(y2+j())}`;};
+ const d=`M${f2(x+j())} ${f2(y+j())} ${seg(x,y,x+w,y)} ${seg(x+w,y,x+w,y+h)} ${seg(x+w,y+h,x,y+h)} ${seg(x,y+h,x,y)}Z`;
+ /* ink bleed halo, main hand stroke, dry second pass */
+ return `<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${f2(sw*2.6)}" stroke-linejoin="round" opacity=".16"/>`
+  +`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round" opacity=".92" ${extra}/>`
+  +`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f2(sw*.45)}" stroke-linejoin="round" opacity=".4" transform="translate(.07 .05)"/>`;}
 function clipBox(x,y,w,h){const id='c'+CLIPSEQ+'_'+(++CLIP);
  return{id,open:`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id})">`};}
-function lines(x,y,w,h,n,vert,col,op=.35,sw=.07){let s='';for(let i=1;i<n;i++){const p=i/n;
- s+=vert?`<line x1="${f2(x+w*p)}" y1="${y}" x2="${f2(x+w*p)}" y2="${y+h}" stroke="${col}" stroke-width="${sw}" opacity="${op}"/>`
-        :`<line x1="${x}" y1="${f2(y+h*p)}" x2="${x+w}" y2="${f2(y+h*p)}" stroke="${col}" stroke-width="${sw}" opacity="${op}"/>`;}return s;}
+function lines(x,y,w,h,n,vert,col,op=.35,sw=.07){const R=rng(1000+n*7+(vert?3:5));let s='';for(let i=1;i<n;i++){const p=i/n,j=()=>(R()-.5)*.24;
+ s+=vert?`<path d="M${f2(x+w*p+j())} ${y} q${j()} ${f2(h*.35)} ${j()} ${f2(h*.68)} t${j()} ${f2(h*.32)}" stroke="${col}" stroke-width="${sw}" fill="none" opacity="${op}" stroke-linecap="round"/>`
+        :`<path d="M${x} ${f2(y+h*p+j())} q${f2(w*.35)} ${j()} ${f2(w*.68)} ${j()} t${f2(w*.32)} ${j()}" stroke="${col}" stroke-width="${sw}" fill="none" opacity="${op}" stroke-linecap="round"/>`;}return s;}
 
 /* ---- stacked stone: individual blue-grey stones, dark mortar ---- */
 function stoneTex(x,y,w,h,base,seed=31){base=(COL&&COL.main)||base||PAL.stone;const R=rng(seed),c=clipBox(x,y,w,h);
- let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${shade(base,-.28)}"/>`;
- const cols=[.28,.12,.42,0,.52,.2,-.12,.34,.06].map(k=>shade(base,k));
- const rh=Math.max(.5,Math.min(1.0,h/9));let yy=y;
+ let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${shade(base,-.48)}"/>`;
+ const cols=[.34,.08,.52,-.06,.62,.16,-.2,.42,0].map(k=>shade(base,k));
+ const rh=Math.max(.34,Math.min(.72,h/13));let yy=y;
  while(yy<y+h-.1){let xx=x-R()*1.4;const hh=Math.min(rh*(0.85+R()*.35),y+h-yy);
-  while(xx<x+w){const ww=.45+R()*2.3;
-   s+=`<rect x="${f2(xx+.05)}" y="${f2(yy+.05)}" width="${f2(ww-.1)}" height="${f2(hh-.1)}" rx=".035" fill="${cols[(R()*cols.length)|0]}"/>`
-     +`<rect x="${f2(xx+.12)}" y="${f2(yy+.09)}" width="${f2(ww*.55)}" height="${f2(hh*.3)}" fill="#fff" opacity="${f2(.03+R()*.09)}"/>`
-     +`<rect x="${f2(xx+.05)}" y="${f2(yy+hh-.2)}" width="${f2(ww-.1)}" height=".13" fill="#3a454d" opacity=".34"/>`;
+  while(xx<x+w){const ww=.3+R()*1.5;
+   const jj=()=>(R()-.5)*.16,sc=cols[(R()*cols.length)|0];
+   s+=`<path d="M${f2(xx+.05+jj())} ${f2(yy+.05+jj())} L${f2(xx+ww*.5+jj())} ${f2(yy+.02+jj())} L${f2(xx+ww-.05+jj())} ${f2(yy+.07+jj())} L${f2(xx+ww-.03+jj())} ${f2(yy+hh-.05+jj())} L${f2(xx+ww*.45+jj())} ${f2(yy+hh-.02+jj())} L${f2(xx+.04+jj())} ${f2(yy+hh-.08+jj())}Z" fill="${sc}"/>`
+     +`<path d="${blobPath(xx+ww*(.25+R()*.4),yy+hh*.34,ww*.3,hh*.24,seed+((xx*10+yy)|0),.6)}" fill="#fff" opacity="${f2(.05+R()*.13)}"/>`
+     +`<path d="${blobPath(xx+ww*(.4+R()*.4),yy+hh*.78,ww*.34,hh*.2,seed+99+((xx*7+yy)|0),.6)}" fill="#2e3a42" opacity="${f2(.12+R()*.22)}"/>`;
    xx+=ww;}
   yy+=hh;}
- s+=washIn(x,y,w,h,['#6d7c84','#c3c9ca','#55636b'],.09,seed+3,4)+speckle(x,y,w,h,seed+9,DETAIL?70:14,'#394047',.2);
+ s+=washIn(x,y,w,h,['#5d6d78','#c3c9ca','#46545e','#8fa0a8'],.16,seed+3,7)+speckle(x,y,w,h,seed+9,DETAIL?150:26,'#394047',.24)+speckle(x,y,w,h,seed+19,DETAIL?70:12,'#eef2f2',.2)+poolEdges(x,y,w,h,base,seed+23);
  return s+'</g>'+inkRect(x,y,w,h,'none',.13,seed);}
 /* ---- timber: warm horizontal planks, grain, knots ---- */
 function timberTex(x,y,w,h,base,vert,seed=47){base=(COL&&COL.main)||base||PAL.timber;const R=rng(seed),c=clipBox(x,y,w,h);
@@ -150,13 +170,13 @@ function timberTex(x,y,w,h,base,vert,seed=47){base=(COL&&COL.main)||base||PAL.ti
  }else{const ph=Math.max(.55,Math.min(1.05,h/18));let yy=y;
   while(yy<y+h-.05){const hh=Math.min(ph*(0.85+R()*.3),y+h-yy);
    s+=`<rect x="${x}" y="${f2(yy)}" width="${w}" height="${f2(hh)}" fill="${cols[(R()*cols.length)|0]}"/>`;
-   for(let g=0;g<(DETAIL?4:2);g++){const gy=yy+hh*(.18+R()*.64);
+   for(let g=0;g<(DETAIL?8:3);g++){const gy=yy+hh*(.18+R()*.64);
     s+=`<path d="M${x} ${f2(gy)} q${f2(w*.3)} ${f2((R()-.5)*.35)} ${f2(w*.55)} ${f2((R()-.5)*.25)} t${f2(w*.45)} ${f2((R()-.5)*.3)}" stroke="${R()>.5?'#6e3f1e':'#eebd8d'}" stroke-width=".055" fill="none" opacity="${f2(.25+R()*.3)}"/>`;}
    if(R()>.62)s+=`<ellipse cx="${f2(x+w*(.12+R()*.76))}" cy="${f2(yy+hh/2)}" rx="${f2(.22+R()*.3)}" ry="${f2(hh*.2)}" fill="none" stroke="#7d4f2c" stroke-width=".07" opacity=".55"/>`;
    s+=`<line x1="${x}" y1="${f2(yy)}" x2="${x+w}" y2="${f2(yy)}" stroke="${shade(base,-.42)}" stroke-width=".09" opacity=".8"/>`
      +`<line x1="${x}" y1="${f2(yy+.1)}" x2="${x+w}" y2="${f2(yy+.1)}" stroke="#f0d2ac" stroke-width=".05" opacity=".5"/>`;yy+=hh;}
  }
- s+=washIn(x,y,w,h,[shade(base,-.2),shade(base,.45),shade(base,-.05)],.05,seed+5,5)+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" opacity=".04"/>`
+ s+=washIn(x,y,w,h,[shade(base,-.34),shade(base,.5),shade(base,-.12),'#7a4a26'],.13,seed+5,8)+speckle(x,y,w,h,seed+15,DETAIL?90:16,'#5d3a1e',.18)+poolEdges(x,y,w,h,base,seed+25)+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" opacity=".04"/>`
    +`<rect x="${x}" y="${y}" width="${f2(Math.min(1.6,w*.09))}" height="${h}" fill="#4a3420" opacity=".22"}/>`
    +`<rect x="${x}" y="${y}" width="${w}" height="${f2(Math.min(1.2,h*.07))}" fill="#3a2413" opacity=".25"/>`;
  return s+'</g>'+inkRect(x,y,w,h,'none',.13,seed+1);}
@@ -165,8 +185,10 @@ function surface(x,y,w,h,base,seed=61,dark=false,role='main'){
  if(COL&&COL[role]){base=COL[role];dark=lum(base)<.42;}
  const c=clipBox(x,y,w,h);
  let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${base}"/>`
-  +washIn(x,y,w,h,dark?[shade(base,-.35),shade(base,.3),shade(base,-.12)]:['#ffffff',shade(base,-.14),shade(base,.18),shade(base,-.24)],dark?.12:.13,seed,6)
-  +speckle(x,y,w,h,seed+4,DETAIL?46:10,dark?'#101215':'#7d8287',dark?.22:.13);
+  +washIn(x,y,w,h,dark?[shade(base,-.22),shade(base,.14),shade(base,-.1),shade(base,.05)]:['#ffffff',shade(base,-.2),shade(base,.22),shade(base,-.32)],dark?.07:.16,seed,dark?4:9)
+  +speckle(x,y,w,h,seed+4,DETAIL?80:16,dark?'#101215':'#6d7378',dark?.26:.18)
+  +speckle(x,y,w,h,seed+14,DETAIL?60:10,'#ffffff',dark?.12:.2)
+  +poolEdges(x,y,w,h,base,seed+24,dark);
  const R=rng(seed+8);
  for(let i=0;i<(DETAIL?5:2);i++){const sx=x+w*R();
   s+=`<rect x="${f2(sx)}" y="${y}" width="${f2(.3+R()*.9)}" height="${h}" fill="${dark?'#000':'#8b9094'}" opacity="${f2(.03+R()*.05)}"/>`;}
@@ -176,37 +198,42 @@ function surface(x,y,w,h,base,seed=61,dark=false,role='main'){
 function glassPane(x,y,w,h,seed=71,diag=true){const gb=(COL&&COL.glass)||'#f4f4ef';
  const c=clipBox(x,y,w,h);let s=c.open
  +`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${gb}"/>`
- +washIn(x,y,w,h,[shade(gb,-.16),'#ffffff',shade(gb,-.3),shade(gb,.12)],.34,seed,4);
+ +washIn(x,y,w,h,[shade(gb,-.24),'#ffffff',shade(gb,-.42),shade(gb,.12)],.42,seed,6)+speckle(x,y,w,h,seed+6,DETAIL?40:8,'#7d8a8c',.14);
  if(diag)s+=`<polygon points="${f2(x+w*.18)},${y} ${x+w},${y} ${x+w},${y+h} ${f2(x+w*.62)},${y+h}" fill="${shade(gb,-.55)}" opacity=".4"/>`
   +`<polygon points="${x},${y+h} ${f2(x+w*.34)},${y} ${f2(x+w*.52)},${y} ${f2(x+w*.14)},${y+h}" fill="#fff" opacity=".5"/>`;
  return s+'</g>';}
 /* ---- leafy shrubs / trees: hundreds of small leaves, never circles ---- */
-const GREENS=['#7e8b7a','#8b9784','#9da19c','#6f7f6c','#a7b09e','#84917e','#939e8c','#77856f','#b0b8a6','#8a968a'];
+const GREENS=['#5f7260','#71836b','#87957f','#4c5f4e','#93a48a','#667a63','#7d8f76','#576b55','#a3b198','#6b7f6d'];
 function leafCluster(cx,cy,rx,ry,seed,n,base=true,szMul=1){const R=rng(seed);let s='';
  const greens=FOL?[-.25,-.1,.05,-.35,.18,-.18,.3,-.28,.42,-.05].map(k=>shade(FOL,k)):GREENS;
- if(base)s+=`<path d="${blobPath(cx,cy,rx,ry,seed+2,.42)}" fill="#8b9784" opacity=".2"/>`;
+ if(base){s+=`<path d="${blobPath(cx,cy,rx,ry,seed+2,.58)}" fill="#667a63" opacity=".4"/>`
+  +`<path d="${blobPath(cx-rx*.12,cy+ry*.18,rx*.72,ry*.72,seed+12,.62)}" fill="#3f5040" opacity=".38"/>`
+  +`<path d="${blobPath(cx+rx*.16,cy-ry*.2,rx*.58,ry*.58,seed+22,.62)}" fill="#93a48a" opacity=".38"/>`;}
  for(let i=0;i<n;i++){const a=R()*Math.PI*2,k=Math.sqrt(R());
-  const lx=cx+Math.cos(a)*rx*k*(0.78+R()*.48),ly=cy+Math.sin(a)*ry*k*(0.78+R()*.48),sz=(.1+R()*.3)*szMul;
-  s+=`<ellipse cx="${f2(lx)}" cy="${f2(ly)}" rx="${f2(sz)}" ry="${f2(sz*.55)}" transform="rotate(${(R()*180)|0} ${f2(lx)} ${f2(ly)})" fill="${greens[(R()*greens.length)|0]}" opacity="${f2(.62+R()*.38)}"/>`;}
+  const lx=cx+Math.cos(a)*rx*k*(0.72+R()*.62),ly=cy+Math.sin(a)*ry*k*(0.72+R()*.62),sz=(.13+R()*.42)*szMul;
+  const tone=k<.45&&R()>.45?greens[3+(R()*3|0)]:greens[(R()*greens.length)|0];
+  s+=`<path d="${blobPath(lx,ly,sz,sz*(.5+R()*.75),seed+i*3,.78)}" fill="${tone}" opacity="${f2(.5+R()*.5)}"/>`;
+  if(R()>.9)s+=`<path d="${blobPath(lx,ly,sz*1.5,sz,seed+i*7,.7)}" fill="#fbfaf6" opacity=".5"/>`;
+  if(R()>.72)s+=`<path d="M${f2(lx)} ${f2(ly)} q${f2((R()-.5)*.7)} ${f2(-.25-R()*.4)} ${f2((R()-.5)*1)} ${f2(-.5-R()*.6)}" stroke="#46523f" stroke-width=".06" fill="none" opacity=".45"/>`;}
  for(let i=0;i<n/22;i++){const a=R()*Math.PI*2,k=Math.sqrt(R());
   s+=`<circle cx="${f2(cx+Math.cos(a)*rx*k)}" cy="${f2(cy+Math.sin(a)*ry*k-ry*.15)}" r="${f2(.1+R()*.2)}" fill="${['#b9c29a','#9dab84','#d3d6b4'][i%3]}" opacity=".55"/>`;}
  return s;}
 function shrubs(x,y,w,h,seed=83){const R=rng(seed);let s='';const keepF=FOL;if(!COL)FOL='#5f7052';
  const n=Math.max(3,Math.round(w/4.2));
- for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n+(R()-.5)*1.2,rx=w/n*(.5+R()*.3),ry=h*(.34+R()*.38),cy=y+h-ry;
-  s+=leafCluster(cx,cy,rx,ry,seed+i*23,DETAIL?300:42,true,1.7);
-  if(i%3===1)s+=`<path d="${blobPath(cx,cy+ry*.25,rx*.62,ry*.55,seed+300+i*17,.45)}" fill="#93a05c" opacity=".48"/>`;
-  if(i%4===2)s+=`<path d="${blobPath(cx+rx*.2,cy,rx*.5,ry*.5,seed+500+i*17,.45)}" fill="#42543e" opacity=".45"/>`;}
+ for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n+(R()-.5)*1.6,rx=w/n*(.42+R()*.45),ry=h*(.26+R()*.55),cy=y+h-ry+(R()-.5)*h*.12;
+  s+=leafCluster(cx,cy,rx,ry,seed+i*23,DETAIL?420:52,true,1.7);
+  if(i%3===1)s+=`<path d="${blobPath(cx,cy+ry*.25,rx*.62,ry*.55,seed+300+i*17,.45)}" fill="#9aa653" opacity=".62"/>`;
+  if(i%4===2)s+=`<path d="${blobPath(cx+rx*.2,cy,rx*.5,ry*.5,seed+500+i*17,.45)}" fill="#33452f" opacity=".58"/>`;}
  FOL=keepF;return s;}
 function treeDraw(x,y,w,h,back,seed=97){const R=rng(seed),cx=x+w/2;let s='';
  /* pin tree: muted grey-green watercolour mass, broken silhouette,
     visible branching trunk, never a dotted oval / lollipop */
  const blobs=back
-  ?[[.12,.62,.13,.3],[.3,.42,.16,.42],[.48,.58,.15,.34],[.64,.3,.17,.5],[.82,.48,.16,.4],[.96,.62,.1,.3],[.22,.78,.14,.22],[.55,.8,.16,.2],[.85,.8,.14,.2],[.4,.68,.15,.28],[.72,.7,.15,.26]]
-  :[[.5,.06,.13,.09],[.38,.16,.17,.13],[.62,.18,.15,.12],[.26,.32,.19,.16],[.55,.34,.2,.16],[.76,.4,.13,.13],[.18,.52,.17,.16],[.48,.54,.21,.17],[.72,.58,.15,.14],[.3,.7,.18,.15],[.58,.72,.18,.14],[.42,.86,.16,.12],[.5,.42,.2,.18]];
+  ?[[.1,.66,.11,.28],[.26,.38,.13,.44],[.42,.6,.13,.32],[.58,.22,.14,.52],[.74,.44,.14,.4],[.9,.3,.12,.44],[.98,.64,.08,.28],[.2,.8,.13,.2],[.52,.82,.15,.18],[.84,.8,.13,.2],[.38,.7,.13,.26],[.68,.68,.13,.26]]
+  :[[.56,.03,.1,.08],[.34,.1,.14,.11],[.68,.14,.13,.1],[.2,.24,.15,.13],[.48,.26,.18,.14],[.8,.32,.11,.12],[.14,.44,.13,.14],[.42,.46,.19,.15],[.74,.5,.13,.13],[.24,.64,.15,.13],[.56,.66,.17,.13],[.38,.82,.13,.11],[.62,.84,.12,.1],[.5,.38,.18,.16]];
  /* soft wash underlay so foliage reads painted, not dotted */
- blobs.forEach((b,i)=>{s+=`<path d="${blobPath(x+w*b[0],y+h*b[1],w*b[2]*1.05,h*b[3]*1.05,seed+400+i*19,.5)}" fill="${['#9da19c','#a7b09e','#8b9784','#b4bcae'][i%4]}" opacity=".42"/>`;});
- blobs.forEach((b,i)=>{s+=leafCluster(x+w*b[0],y+h*b[1],w*b[2],h*b[3],seed+i*31,DETAIL?(back?190:180):36,true,2.0);});
+ blobs.forEach((b,i)=>{s+=`<path d="${blobPath(x+w*b[0],y+h*b[1],w*b[2]*.92,h*b[3]*.92,seed+400+i*19,.66)}" fill="${['#7d8f76','#93a48a','#667a63','#a3b198'][i%4]}" opacity=".42"/>`;});
+ blobs.forEach((b,i)=>{s+=leafCluster(x+w*b[0],y+h*b[1],w*b[2],h*b[3],seed+i*31,DETAIL?(back?300:280):44,true,2.0);});
  /* trunk + branches drawn over foliage, like the pin */
  const tx=cx+(back?-w*.06:0),ty=y+h;
  if(!back)s+=`<path d="M${f2(tx-.6)} ${ty} q.5 ${f2(-h*.24)} .42 ${f2(-h*.42)} l.28 ${f2(-h*.2)} .34 ${f2(h*.2)} q.2 ${f2(h*.2)} .46 ${f2(h*.42)} Z" fill="#4a4d45" opacity=".66"/>`;
@@ -520,7 +547,7 @@ function loadPreset(i){const p=PRESETS[i];
  state={preset:i,name:p.name,volumes:JSON.parse(JSON.stringify(p.volumes)),
   items:p.items.map(a=>({uid:uid++,...a,flip:false})),pal:0,depth:true};
  sel=null;save();render();}
-function save(){try{localStorage.setItem('popfacade-v45',JSON.stringify(state));$('#saveState').textContent='Autosaved';}catch(e){}}
+function save(){try{localStorage.setItem('popfacade-v50',JSON.stringify(state));$('#saveState').textContent='Autosaved';}catch(e){}}
 function snapshot(){undoStack.push(JSON.stringify(state));if(undoStack.length>60)undoStack.shift();redoStack=[];}
 
 /* ---------- scene SVG ---------- */
@@ -528,27 +555,37 @@ function sceneSVG(forExport){
  const pal=PALETTES[state.pal];PAL=pal;CLIP=0;CLIPSEQ++;DETAIL=1;DEPTH=state.depth;
  let s=`<svg id="scene" class="${state.preset===0?'square':''}" ${state.preset===0?'preserveAspectRatio="none"':''} viewBox="-4 -7 128 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Elevation">`;
  s+=`<defs>
-  <filter id="inkw" x="-3%" y="-3%" width="106%" height="106%">
-   <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="7" result="n"/>
-   <feDisplacementMap in="SourceGraphic" in2="n" scale="0.42"/></filter>
-  <filter id="washblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.65"/></filter>
-  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
-   <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.46  0 0 0 0 0.45  0 0 0 0.05 0"/></filter>
+  <filter id="inkw" x="-4%" y="-4%" width="108%" height="108%">
+   <feTurbulence type="fractalNoise" baseFrequency="0.032 0.05" numOctaves="3" seed="7" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="0.85" result="d1"/>
+   <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" seed="11" result="n2"/>
+   <feDisplacementMap in="d1" in2="n2" scale="0.3"/></filter>
+  <filter id="rough" x="-12%" y="-12%" width="124%" height="124%">
+   <feTurbulence type="fractalNoise" baseFrequency="0.045 0.07" numOctaves="3" seed="19" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
+  <filter id="washblur" x="-30%" y="-30%" width="160%" height="160%">
+   <feTurbulence type="fractalNoise" baseFrequency="0.03 0.055" numOctaves="3" seed="23" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="4.6" result="d"/>
+   <feGaussianBlur in="d" stdDeviation="2.1"/></filter>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="3"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.43  0 0 0 0 0.42  0 0 0 0.06 0"/></filter>
+  <filter id="fibre"><feTurbulence type="turbulence" baseFrequency="0.012 0.55" numOctaves="2" seed="5"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.48  0 0 0 0.035 0"/></filter>
  </defs>`;
- s+=`<rect x="-4" y="-7" width="128" height="100" fill="#fdfcfa"/><rect x="-4" y="-7" width="128" height="100" filter="url(#paper)"/>`;
+ s+=`<rect x="-4" y="-7" width="128" height="100" fill="#fbfaf6"/><rect x="-4" y="-7" width="128" height="100" filter="url(#paper)"/><rect x="-4" y="-7" width="128" height="100" filter="url(#fibre)"/>`;
  /* grey watercolour washes behind the building + splatter, like the pin */
  s+=`<g filter="url(#washblur)">`
-  +`<path d="${blobPath(56,14,28,10,11,.55)}" fill="#c3c7c9" opacity=".17"/>`
-  +`<path d="${blobPath(42,13,19,8,23,.55)}" fill="#d2d5d6" opacity=".26"/>`
-  +`<path d="${blobPath(78,15,17,8,37,.55)}" fill="#bcc2c0" opacity=".2"/>`
-  +`<path d="${blobPath(14,32,10,8,41,.65)}" fill="#ccd0d1" opacity=".38"/>`
-  +`<path d="${blobPath(103,30,13,9,53,.6)}" fill="#d4d7d5" opacity=".34"/>`
-  +`<path d="${blobPath(24,47,10,6,67,.6)}" fill="#c9cdce" opacity=".45"/>`
-  +`<path d="${blobPath(66,10,7,3.6,71,.6)}" fill="#9db3ad" opacity=".35"/>`+`<path d="${blobPath(38,24,15,8,79,.65)}" fill="#b4b9bb" opacity=".4"/>`+`<path d="${blobPath(70,26,14,7,83,.65)}" fill="#c9cccb" opacity=".45"/>`+`<path d="${blobPath(20,28,8,6,89,.65)}" fill="#d8dbda" opacity=".55"/></g>`;
- {const R=rng(99);let sp='';for(let i=0;i<34;i++){const a=R()*Math.PI*2;sp+=`<path d="${blobPath(54+Math.cos(a)*(24+R()*16),16+Math.sin(a)*(8+R()*7),3+R()*7,2+R()*4,600+i*11,.65)}" fill="#b9bdbc" opacity="${f2(.05+R()*.1)}"/>`;}
-  for(let i=0;i<70;i++){const left=R()>.35;
+  +`<path d="${blobPath(56,14,28,10,11,.55)}" fill="#aeb5b8" opacity=".2"/>`
+  +`<path d="${blobPath(42,13,19,8,23,.55)}" fill="#bcc2c3" opacity=".28"/>`
+  +`<path d="${blobPath(78,15,17,8,37,.55)}" fill="#a7b0ac" opacity=".24"/>`
+  +`<path d="${blobPath(14,32,10,8,41,.65)}" fill="#b4bcbd" opacity=".36"/>`
+  +`<path d="${blobPath(103,30,13,9,53,.6)}" fill="#c0c6c3" opacity=".33"/>`
+  +`<path d="${blobPath(24,47,10,6,67,.6)}" fill="#adb5b7" opacity=".4"/>`
+  +`<path d="${blobPath(66,10,7,3.6,71,.6)}" fill="#9db3ad" opacity=".35"/>`+`<path d="${blobPath(38,24,15,8,79,.65)}" fill="#98a1a4" opacity=".36"/>`+`<path d="${blobPath(70,26,14,7,83,.65)}" fill="#b0b6b4" opacity=".4"/>`+`<path d="${blobPath(20,28,8,6,89,.65)}" fill="#c4c9c8" opacity=".42"/></g>`;
+ {const R=rng(99);let sp='';for(let i=0;i<60;i++){const a=R()*Math.PI*2;sp+=`<path d="${blobPath(54+Math.cos(a)*(24+R()*16),16+Math.sin(a)*(8+R()*7),3+R()*7,2+R()*4,600+i*11,.65)}" fill="#b9bdbc" opacity="${f2(.09+R()*.18)}"/>`;}
+  for(let i=0;i<180;i++){const left=R()>.35;
    const cx=left?2+R()*26:88+R()*30, cy=30+R()*34;
-   sp+=`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(.08+R()*.34)}" fill="#8b9297" opacity="${f2(.25+R()*.5)}"/>`;}
+   sp+=`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(.06+R()*.42)}" fill="#778087" opacity="${f2(.3+R()*.6)}"/>`;}
   s+=sp;}
  s+=`<g filter="url(#inkw)">`;
  /* trees behind volumes */
@@ -575,9 +612,9 @@ function sceneSVG(forExport){
  /* diagonal sun shadows exactly like pin left-centre (Preset 01):
     across beige volume, central upper band, stone wall + shrubs */
  if(state.depth&&state.preset===0)s+=`<g class="depth-only">`
-  +`<polygon points="42.1,28.5 49.1,28.5 49.1,45 35.7,45" fill="#5f665f" opacity=".3"/>`
-  +`<polygon points="54.2,25.5 61,25.5 54.2,29" fill="#2c343a" opacity=".24"/>`
-  +`<polygon points="34.4,45 43.4,45 43.4,61 31.2,61" fill="#2c343a" opacity=".26"/></g>`;
+  +`<polygon points="42.1,28.5 49.1,28.5 49.1,45 35.7,45" fill="#4c554e" opacity=".42"/>`
+  +`<polygon points="54.2,25.5 61,25.5 54.2,29" fill="#232b31" opacity=".36"/>`
+  +`<polygon points="34.4,45 43.4,45 43.4,61 31.2,61" fill="#232b31" opacity=".38"/></g>`;
  /* pavement + ground ink line */
  const py0=state.preset===0?61:68,px0=state.preset===0?-3:5,pw0=state.preset===0?126:110;
  s+=`<rect x="${px0}" y="${py0}" width="${pw0}" height="5.2" fill="#c2c1bd"/>`
@@ -590,14 +627,16 @@ function sceneSVG(forExport){
  s+=`</g>`;
  /* reflection wash below pavement — the pin's signature puddle of grey */
  s+=`<g filter="url(#washblur)">`
-  +`<path d="${blobPath(46,state.preset===0?68.8:78.5,48,4.4,401,.58)}" fill="#b7bbbc" opacity=".42"/>`
-  +`<path d="${blobPath(26,state.preset===0?69.8:79.5,25,3.6,419,.5)}" fill="#c9cccb" opacity=".45"/>`
-  +`<path d="${blobPath(74,state.preset===0?69.3:79,23,3.4,433,.5)}" fill="#aeb4b5" opacity=".36"/>`
+  +`<path d="${blobPath(46,state.preset===0?68.8:78.5,48,4.4,401,.58)}" fill="#aeb5b7" opacity=".4"/>`
+  +`<path d="${blobPath(26,state.preset===0?69.8:79.5,25,3.6,419,.5)}" fill="#b0b6b4" opacity=".4"/>`
+  +`<path d="${blobPath(74,state.preset===0?69.3:79,23,3.4,433,.5)}" fill="#a7aeaf" opacity=".38"/>`
   +`<path d="${blobPath(48,state.preset===0?66.8:76.2,44,2.2,449,.5)}" fill="#d4d7d6" opacity=".7"/></g>`;
  {const R=rng(461),ry0=state.preset===0?-8:0;let dr='';
   for(let i=0;i<14;i++){dr+=`<path d="${blobPath(14+R()*92,77.5+ry0+R()*3.4,7+R()*13,1.8+R()*1.8,500+i*13,.6)}" fill="#9aa0a2" opacity="${f2(.16+R()*.26)}"/>`;}
   for(let i=0;i<22;i++){dr+=`<path d="${blobPath(10+R()*100,79+ry0+R()*2.6,2.2+R()*4.4,3.4+R()*2.6,700+i*13,.6)}" fill="#a8adae" opacity="${f2(.14+R()*.24)}"/>`;}for(let i=0;i<46;i++)dr+=`<circle cx="${f2(4+R()*112)}" cy="${f2(74.4+ry0+R()*8.6)}" r="${f2(.07+R()*.3)}" fill="#8b9297" opacity="${f2(.2+R()*.45)}"/>`;
-  s+=dr;}
+  for(let i=0;i<90;i++){const sx=6+R()*108,sy=74.6+ry0+R()*2;dr+=`<path d="M${f2(sx)} ${f2(sy)} q${f2((R()-.5)*2.4)} ${f2(2+R()*3)} ${f2((R()-.5)*3.4)} ${f2(4.5+R()*4)}" stroke="${R()>.5?'#7e878b':'#c8cccb'}" stroke-width="${f2(.3+R()*.9)}" fill="none" opacity="${f2(.1+R()*.24)}" stroke-linecap="round"/>`;}
+  s+=`<g filter="url(#rough)" opacity=".75">${dr}</g>`;}
+ s+=`<rect x="-4" y="-7" width="128" height="100" filter="url(#paper)" opacity=".35" pointer-events="none"/><rect x="-4" y="-7" width="128" height="100" filter="url(#fibre)" opacity=".4" pointer-events="none"/>`;
  /* selection frame + grip outside the ink filter so they stay crisp */
  const sit=state.items.find(i=>i.uid===sel);
  if(sit&&!forExport)s+=`<g transform="translate(${sit.x} ${sit.y})"><rect class="sel-frame" x="-.7" y="-.7" width="${f2(sit.w+1.4)}" height="${f2(sit.h+1.4)}"/>
@@ -614,7 +653,7 @@ function render(){$('#stage').innerHTML=sceneSVG(false);
 /* ---------- library / presets / layers / inspector ---------- */
 function thumb(e){PAL=PALETTES[state?state.pal:0];DETAIL=0;DEPTH=true;CLIP=0;CLIPSEQ++;const out=(()=>{
  const vb=`-1 -1 ${e.w+2} ${e.h+2}`;
- return `<svg class="lib-thumb" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><rect x="-1" y="-1" width="${e.w+2}" height="${e.h+2}" fill="#fdfcfa"/>${drawEl(e,e.w,e.h)}</svg>`;})();DETAIL=1;return out;}
+ return `<svg class="lib-thumb" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><defs><filter id="inkw" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="0.05 0.08" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.5"/></filter></defs><rect x="-1" y="-1" width="${e.w+2}" height="${e.h+2}" fill="#fbfaf6"/><g filter="url(#inkw)">${drawEl(e,e.w,e.h)}</g></svg>`;})();DETAIL=1;return out;}
 function renderLibrary(filter=''){
  const q=filter.trim().toLowerCase();let html='',shown=0;
  CATS.forEach(([cat,count])=>{const items=EL.filter(e=>e.cat===cat&&(!q||e.name.toLowerCase().includes(q)));
@@ -719,12 +758,12 @@ function openColourways(){const keep=state.pal;
 function exportPNG(){const sq=state.preset===0,W=sq?1600:1920,H=sq?1600:1500;const svg=sceneSVG(true).replace('<svg ',`<svg width="${W}" height="${H}" `);
  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;
   c.getContext('2d').drawImage(img,0,0,W,H);
-  const a=document.createElement('a');a.download='popfacade-v45-elevation.png';a.href=c.toDataURL('image/png');a.click();};
+  const a=document.createElement('a');a.download='popfacade-v50-elevation.png';a.href=c.toDataURL('image/png');a.click();};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 
 /* ---------- init ---------- */
 function init(){
- let restored=null;try{restored=JSON.parse(localStorage.getItem('popfacade-v45'));}catch(e){}
+ let restored=null;try{restored=JSON.parse(localStorage.getItem('popfacade-v50'));}catch(e){}
  if(restored&&restored.items&&restored.volumes){state=restored;uid=Math.max(1,...state.items.map(i=>i.uid+1));}
  else loadPreset(0);
  renderPresets();renderLibrary();render();
@@ -748,7 +787,7 @@ function init(){
   volumes:[{x:34,y:22,w:52,h:46,r:'main'}],items:[],pal:0,depth:true};sel=null;save();render();closeSheets();};
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z')$('#undoBtn').click();
   if((e.key==='Delete'||e.key==='Backspace')&&cur()&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))$('#delBtn')?.click();});
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=4.5').catch(()=>{});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=5.0').catch(()=>{});
  window.__pop={EL,PRESETS,get state(){return state},loadPreset};
 }
 document.addEventListener('DOMContentLoaded',init);
