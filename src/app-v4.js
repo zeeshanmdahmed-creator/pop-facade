@@ -1,4 +1,4 @@
-/* PopFacade v4.3 — simple clean redesign in the Casa Bosques de la Huerta language.
+/* PopFacade v4.4 — simple clean redesign in the Casa Bosques de la Huerta language.
    Exactly 200 elements, exactly 10 presets. Watercolour cubic volumes, muted palette. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -81,7 +81,7 @@ const byName=n=>EL.find(e=>e.name===n);
 
 /* ---------- palettes (muted) ---------- */
 const PALETTES=[
- {name:'Casa Original',main:'#e6e1d6',beige:'#cdbb9e',grey:'#9aa0a3',timber:'#b0825a',dark:'#2b2f33',stone:'#6e7a83'},
+ {name:'Casa Original',main:'#e6e1d6',beige:'#d8cdb8',grey:'#a9adae',timber:'#b0825a',dark:'#2b2f33',stone:'#6e7a83'},
  {name:'Stone & Timber',main:'#ece9e2',beige:'#cfc4ae',grey:'#a9adb0',timber:'#ac8464',dark:'#33373b',stone:'#7e858d'},
  {name:'Concrete Calm',main:'#e3e4e2',beige:'#d5d0c6',grey:'#9ea3a6',timber:'#b98a63',dark:'#2f3337',stone:'#878d93'},
  {name:'Warm Beige',main:'#f0ebe1',beige:'#dcc7a8',grey:'#bcb6aa',timber:'#c19168',dark:'#45403a',stone:'#9a958a'},
@@ -194,19 +194,24 @@ function leafCluster(cx,cy,rx,ry,seed,n,base=true,szMul=1){const R=rng(seed);let
 function shrubs(x,y,w,h,seed=83){const R=rng(seed);let s='';
  const n=Math.max(3,Math.round(w/4.2));
  for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n+(R()-.5)*1.2,rx=w/n*(.5+R()*.3),ry=h*(.34+R()*.38),cy=y+h-ry;
-  s+=leafCluster(cx,cy,rx,ry,seed+i*23,DETAIL?240:48,true,1.35);}
+  s+=leafCluster(cx,cy,rx,ry,seed+i*23,DETAIL?200:42,true,1.5);
+  if(i%3===1)s+=`<path d="${blobPath(cx,cy+ry*.25,rx*.62,ry*.55,seed+300+i*17,.45)}" fill="#93a05c" opacity=".34"/>`;
+  if(i%4===2)s+=`<path d="${blobPath(cx+rx*.2,cy,rx*.5,ry*.5,seed+500+i*17,.45)}" fill="#33452f" opacity=".3"/>`;}
  return s;}
 function treeDraw(x,y,w,h,back,seed=97){const R=rng(seed),cx=x+w/2;let s='';
- /* sparse ink branches first — canopy is broken, never a solid oval */
- const nb=back?9:7;
- for(let i=0;i<nb;i++){const bx=cx+(R()-.5)*w*.3,by=y+h*(back?.8+R()*.18:.62+R()*.3);
-  s+=`<path d="M${f2(bx)} ${f2(by)} q${f2((R()-.5)*w*.34)} ${f2(-h*.34)} ${f2((R()-.5)*w*.55)} ${f2(-h*(.5+R()*.44))}" stroke="#3a4038" stroke-width="${f2(.06+R()*.09)}" fill="none" opacity=".34"/>`;}
- if(!back)s+=`<path d="M${f2(cx-.2)} ${y+h} q.35 ${f2(-h*.34)} .05 ${f2(-h*.58)} M${f2(cx+.28)} ${y+h} q-.1 ${f2(-h*.3)} .2 ${f2(-h*.52)}" stroke="#554b40" stroke-width=".3" fill="none"/>`;
- /* irregular lobes: uneven heights/sizes, gaps between, spiky top edge */
+ /* pin tree: muted grey-green watercolour mass, broken silhouette,
+    visible branching trunk, never a dotted oval / lollipop */
  const blobs=back
-  ?[[.22,.62,.17,.3],[.4,.38,.19,.34],[.58,.5,.2,.36],[.76,.3,.17,.3],[.9,.55,.13,.26],[.32,.16,.14,.2],[.55,.1,.15,.18],[.74,.14,.13,.17],[.12,.82,.12,.2],[.48,.78,.17,.24],[.84,.8,.12,.2]]
-  :[[.5,.16,.26,.17],[.28,.3,.2,.19],[.72,.27,.21,.18],[.4,.04,.17,.11],[.63,.05,.16,.1],[.14,.44,.15,.16],[.87,.42,.14,.14],[.34,.5,.2,.17],[.66,.5,.2,.16],[.5,.64,.22,.16],[.24,.66,.15,.13],[.76,.65,.15,.13],[.48,.82,.18,.13]];
- blobs.forEach((b,i)=>{s+=leafCluster(x+w*b[0],y+h*b[1],w*b[2],h*b[3],seed+i*31,DETAIL?(back?280:240):48,true,1.15);});
+  ?[[.3,.3,.2,.22],[.52,.18,.22,.2],[.74,.3,.18,.2],[.2,.52,.17,.2],[.44,.46,.21,.22],[.68,.52,.18,.2],[.34,.7,.18,.18],[.58,.72,.18,.17],[.82,.68,.13,.15],[.5,.06,.15,.1],[.72,.08,.12,.09]]
+  :[[.42,.13,.23,.14],[.2,.28,.19,.18],[.68,.22,.17,.15],[.34,.03,.14,.08],[.56,.06,.13,.08],[.1,.46,.15,.16],[.82,.38,.12,.12],[.28,.52,.19,.17],[.6,.5,.17,.15],[.42,.68,.2,.15],[.18,.68,.14,.12],[.7,.66,.14,.12],[.42,.84,.16,.12],[.86,.56,.09,.1],[.42,.32,.2,.18],[.3,.18,.16,.13],[.55,.42,.18,.16]];
+ /* soft wash underlay so foliage reads painted, not dotted */
+ blobs.forEach((b,i)=>{s+=`<path d="${blobPath(x+w*b[0],y+h*b[1],w*b[2]*1.05,h*b[3]*1.05,seed+400+i*19,.5)}" fill="${['#7d8f7d','#93a48f','#6b7f6e','#a7b3a2'][i%4]}" opacity=".3"/>`;});
+ blobs.forEach((b,i)=>{s+=leafCluster(x+w*b[0],y+h*b[1],w*b[2],h*b[3],seed+i*31,DETAIL?(back?150:140):36,true,1.65);});
+ /* trunk + branches drawn over foliage, like the pin */
+ const tx=cx+(back?-w*.06:0),ty=y+h;
+ if(!back)s+=`<path d="M${f2(tx-.6)} ${ty} q.5 ${f2(-h*.24)} .42 ${f2(-h*.42)} l.28 ${f2(-h*.2)} .34 ${f2(h*.2)} q.2 ${f2(h*.2)} .46 ${f2(h*.42)} Z" fill="#4a4d45" opacity=".66"/>`;
+ for(let i=0;i<9;i++){const bx=tx+(R()-.5)*w*.14,by=y+h*(.52+R()*.34),dir=R()>.42?1:-1;
+  s+=`<path d="M${f2(bx)} ${f2(by)} q${f2(dir*w*(.1+R()*.14))} ${f2(-h*(.1+R()*.12))} ${f2(dir*w*(.2+R()*.22))} ${f2(-h*(.2+R()*.24))}" stroke="#454a42" stroke-width="${f2(.07+R()*.1)}" fill="none" opacity=".5"/>`;}
  return s;}
 
 /* ---- true depth helpers: side/top faces, recessed reveals ---- */
@@ -228,8 +233,16 @@ function drawEl(e,w,h,colors){
  const frame=FRM||(t.includes('white')?'#f2f1ec':t==='timber'?'#8a5a36':INK);
  if(e.kind==='win'){
   /* pin-style asymmetric panes for tall windows */
-  if(t==='full'){s+=inkRect(0,0,w,h,frame,.14,seed)+glassPane(.3,.3,w-.6,h-.6,seed+1,true)
-   +`<rect x=".3" y=".3" width="${f2(w-.6)}" height="${f2(h-.6)}" fill="#6d767c" opacity=".3"/>`;}
+  if(t==='full'){/* pin tall glass: pale top-left triangle, sharp diagonal
+     shadow over right/bottom, faint tree reflection lower-left */
+   const gb=(COL&&COL.glass)||'#eef0ec';
+   s+=inkRect(0,0,w,h,frame,.2,seed)
+   +`<rect x=".28" y=".28" width="${f2(w-.56)}" height="${f2(h-.56)}" fill="${gb}"/>`
+   +washIn(.28,.28,w-.56,h-.56,['#ffffff',shade(gb,-.14),shade(gb,-.28)],.3,seed+1,3)
+   +`<polygon points="${f2(w*.44)},.28 ${f2(w-.28)},.28 ${f2(w-.28)},${f2(h-.28)} .28,${f2(h-.28)} .28,${f2(h*.54)}" fill="${ACC||'#5f6a66'}" opacity=".4"/>`
+   +`<polygon points="${f2(w*.44)},.28 ${f2(w*.58)},.28 .28,${f2(h*.62)} .28,${f2(h*.54)}" fill="#ffffff" opacity=".34"/>`
+   +`<g opacity=".34">${leafCluster(w*.24,h*.46,w*.17,h*.1,seed+21,DETAIL?90:20,false,.8)}</g>`
+   +`<rect x=".28" y=".28" width="${f2(w-.56)}" height="${f2(h-.56)}" fill="none" stroke="${frame}" stroke-width=".16"/>`;}
   else if(['tall','pair','white','timber','asym'].includes(t)){
    s+=inkRect(0,0,w,h,frame,.14,seed);
    const ix=.3,iw=w-.6,topH=h*.52;
@@ -243,8 +256,11 @@ function drawEl(e,w,h,colors){
    if(t==='asym')s+=`<rect x="${ix}" y="${f2(h*.78)}" width="${f2(iw)}" height=".22" fill="${frame}"/>`;
   }else{
    s+=inkRect(0,0,w,h,frame,.14,seed)+glassPane(.3,.3,w-.6,h-.6,seed+1);
-   if(['grid','grid6','slide','ventpair','slitpair'].includes(t))s+=`<rect x="${f2(w/2-.11)}" y=".25" width=".22" height="${f2(h-.5)}" fill="${frame}"/>`;
-   if(['grid','grid6'].includes(t))s+=`<rect x=".25" y="${f2(h*.42)}" width="${f2(w-.5)}" height=".22" fill="${frame}"/>`;
+   if(t==='grid')s+=`<rect x=".3" y=".3" width="${f2(w-.6)}" height="${f2(h-.6)}" fill="#f8f8f3" opacity=".62"/>`
+    +`<polygon points="${f2(w*.52)},.3 ${f2(w-.3)},.3 ${f2(w-.3)},${f2(h-.3)} ${f2(w*.72)},${f2(h-.3)}" fill="#aeb8ba" opacity=".22"/>`;
+   if(['grid','grid6','slide','ventpair','slitpair'].includes(t))s+=`<rect x="${f2(w/2-.09)}" y=".25" width=".18" height="${f2(h-.5)}" fill="${frame}"/>`;
+   if(t==='grid')s+=`<rect x=".25" y="${f2(h*.7)}" width="${f2(w-.5)}" height=".18" fill="${frame}"/>`;
+   if(t==='grid6')s+=`<rect x="${f2(w/2-.09)}" y=".25" width=".18" height="${f2(h-.5)}" fill="${frame}"/><rect x=".25" y="${f2(h*.42)}" width="${f2(w-.5)}" height=".22" fill="${frame}"/>`;
    if(t==='grid6')s+=`<rect x="${f2(w/3-.09)}" y=".25" width=".18" height="${f2(h-.5)}" fill="${frame}"/><rect x="${f2(2*w/3-.09)}" y=".25" width=".18" height="${f2(h-.5)}" fill="${frame}"/>`;
    if(t==='corner')s+=`<polygon points="${f2(w*.72)},0 ${w},0 ${w},${h} ${f2(w*.72)},${h}" fill="#33373b" opacity=".22"/><line x1="${f2(w*.72)}" y1="0" x2="${f2(w*.72)}" y2="${h}" stroke="${frame}" stroke-width=".24"/>`;
    if(t==='reveal')s+=`<rect width="${w}" height="${h}" fill="none" stroke="#22252a" stroke-width=".7" opacity=".28"/>`;
@@ -415,18 +431,25 @@ function drawEl(e,w,h,colors){
 /* ---------- 10 presets ---------- */
 function preset(name,desc,volumes,items){return{name,desc,volumes,
  items:items.map(a=>{const e=byName(a[0]);if(!e)console.error('missing',a[0]);
-  return{el:e.id,x:a[1],y:a[2],w:a[3]||e.w,h:a[4]||e.h};})};}
+  return{el:e.id,x:a[1],y:a[2],w:a[3]||e.w,h:a[4]||e.h,...(a[5]?{colors:{...a[5]}}:{})};})};}
 const PRESETS=[
 preset('01 · Casa Bosques — Pin Match','G+1 · timber centre · charcoal garage · stone wall',
  [{x:36,y:32,w:15,h:36,r:'beige'},{x:51,y:28,w:12,h:40,r:'grey'},{x:63,y:16,w:40,h:52,r:'main'}],
- [['Tree Behind Roof',11,18,20,36],['Tree Behind Roof',70,-1,34,17],
-  ['Stacked Stone Wall',4,50,32,11],['Planter Shrubs',4,58,32,10],
-  ['Full Height Glass Window',39.2,37,8.5,24],['Fixed Pane Window',53.4,35,6,14],
+ [/* left-centre zone matched to pin: tree behind wall, beige+glass behind
+     stone wall/planter, white fin, recessed bay, bright mullioned window */
+  ['Tree Canopy Large',7,20,26,34],['Tree Behind Roof',70,-1,34,17],
+  ['Full Height Glass Window',40.5,36.5,7.2,24],
+  ['Texture Wash Grey',52.2,33.8,10.6,13.2,{main:'#c7c9c6',accent:'#a9adae'}],
+  ['Horizontal Band Charcoal',52.2,29.2,10.6,4.6,{main:'#707b7e',accent:'#4c545a'}],
+  ['Grid Four Window',55.2,35.6,6.8,11.4],
+  ['Column Concrete',50.3,24.8,1.9,22.2,{main:'#eceae4'}],
+  ['Stacked Stone Wall',4,50,44,11],['Planter Shrubs',4,58,44,10],
   ['Flat Parapet Slab',62.2,13.6,41.6,3.2],['Timber Slat Horizontal',72,20,23,23],
   ['Tall Narrow Window',64.6,20,6.6,23],['Tall Narrow Window',95.6,20,6.6,23],
   ['Horizontal Band Charcoal',63,44,40,2.1],['Charcoal Sectional Windows',64.6,48,36.8,20],
+  ['Column Concrete',62.4,17.5,1.6,50.5,{main:'#b9bcba'}],
   ['Recessed Dark Door',51.6,49,10.4,19],['Entrance Canopy Dark',50,47.6,13.2,1.4],
-  ['Deep Fascia Band',51,31.6,12,2.8],['Concrete Pillar',47.8,48,3.2,20],['Concrete Pillar',2.2,49,2.4,19]]),
+  ['Concrete Pillar',47.8,48,3.2,20,{main:'#e0d5bf'}],['Concrete Pillar',2.2,49,2.4,19]]),
 preset('02 · Timber Cube G+1','G+1 · no garage · garden front',
  [{x:28,y:24,w:52,h:44,r:'main'},{x:80,y:32,w:18,h:36,r:'beige'}],
  [['Tree Canopy Large',6,20,13,24],['Flat Parapet Slab',27,21.6,54,3],
@@ -495,7 +518,7 @@ function loadPreset(i){const p=PRESETS[i];
  state={preset:i,name:p.name,volumes:JSON.parse(JSON.stringify(p.volumes)),
   items:p.items.map(a=>({uid:uid++,...a,flip:false})),pal:0,depth:true};
  sel=null;save();render();}
-function save(){try{localStorage.setItem('popfacade-v43',JSON.stringify(state));$('#saveState').textContent='Autosaved';}catch(e){}}
+function save(){try{localStorage.setItem('popfacade-v44',JSON.stringify(state));$('#saveState').textContent='Autosaved';}catch(e){}}
 function snapshot(){undoStack.push(JSON.stringify(state));if(undoStack.length>60)undoStack.shift();redoStack=[];}
 
 /* ---------- scene SVG ---------- */
@@ -534,7 +557,8 @@ function sceneSVG(forExport){
  if(state.depth)s+=`<g class="depth-only"><path d="${blobPath(60,69.2,52,2.6,901,.35)}" fill="#20262b" opacity=".34"/><path d="${blobPath(60,68.4,44,1.7,917,.35)}" fill="#14181c" opacity=".3"/></g>`;
  /* volumes: washed render, shaded side face, ink edge */
  state.volumes.forEach((v,vi)=>{const fill={main:pal.main,beige:pal.beige,grey:pal.grey}[v.r]||pal.main;
-  if(state.depth)s+=`<polygon class="depth-only" points="${v.x+v.w},${v.y} ${f2(v.x+v.w+3.4)},${f2(v.y-2.3)} ${f2(v.x+v.w+3.4)},${f2(v.y+v.h-2.3)} ${v.x+v.w},${v.y+v.h}" fill="#525a61" opacity=".88"/>`
+  const pinZone=state.preset===0&&vi<2; /* pin: beige/bay are flat-front layered, fin+band give depth */
+  if(state.depth&&!pinZone)s+=`<polygon class="depth-only" points="${v.x+v.w},${v.y} ${f2(v.x+v.w+3.4)},${f2(v.y-2.3)} ${f2(v.x+v.w+3.4)},${f2(v.y+v.h-2.3)} ${v.x+v.w},${v.y+v.h}" fill="#525a61" opacity=".88"/>`
    +`<polygon class="depth-only" points="${v.x},${v.y} ${f2(v.x+3.4)},${f2(v.y-2.3)} ${f2(v.x+v.w+3.4)},${f2(v.y-2.3)} ${v.x+v.w},${v.y}" fill="#e2dfd5" opacity=".95"/>`
    +`<polygon class="depth-only" points="${v.x+v.w},${v.y} ${f2(v.x+v.w+3.4)},${f2(v.y-2.3)} ${f2(v.x+v.w+3.4)},${f2(v.y+v.h-2.3)} ${v.x+v.w},${v.y+v.h}" fill="none" stroke="#1e2226" stroke-width=".12"/>`;
   s+=surface(v.x,v.y,v.w,v.h,fill,200+vi*17);
@@ -546,8 +570,13 @@ function sceneSVG(forExport){
    s+=castShadow(it.w,it.h,e.kind==='roof'?1.7:1.15,e.kind==='roof'?2.1:1.5,e.kind==='roof'?.3:.24);
   s+=drawEl(e,it.w,it.h,it.colors);
   s+=`</g>`;});
- /* diagonal sun shadows like pin (stone/beige/entrance) */
- if(state.depth)s+=`<g class="depth-only" opacity=".3"><polygon points="26,50 36,50 33,68 18,68" fill="#2c343a"/><polygon points="42,36 49,36 45,62 38,62" fill="#2c343a" opacity=".5"/><polygon points="63,16 66.5,16 65,68 63,68" fill="#2c343a" opacity=".45"/></g>`;
+ /* diagonal sun shadows exactly like pin left-centre (Preset 01):
+    across beige volume, central upper band, stone wall + shrubs */
+ if(state.depth&&state.preset===0)s+=`<g class="depth-only">`
+  +`<polygon points="46.8,32 50.3,32 50.3,50 36,50" fill="#5f665f" opacity=".36"/>`
+  +`<polygon points="52.2,29.2 57.6,29.2 52.2,33.8" fill="#2c343a" opacity=".28"/>`
+  +`<polygon points="42,50 47.8,50 47.8,68 36,68" fill="#2c343a" opacity=".3"/>`
+  +`<polygon points="63,16 64,16 64,68 63,68" fill="#2c343a" opacity=".18"/></g>`;
  /* pavement + ground ink line */
  s+=`<rect x="5" y="68" width="110" height="5.2" fill="#d6d3cb"/>`
   +washIn(5,68,110,5.2,['#b9bcba','#ffffff','#9aa0a2'],.3,301,7);
@@ -688,12 +717,12 @@ function openColourways(){const keep=state.pal;
 function exportPNG(){const svg=sceneSVG(true).replace('<svg ','<svg width="1920" height="1500" ');
  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1500;
   c.getContext('2d').drawImage(img,0,0,1920,1500);
-  const a=document.createElement('a');a.download='popfacade-v43-elevation.png';a.href=c.toDataURL('image/png');a.click();};
+  const a=document.createElement('a');a.download='popfacade-v44-elevation.png';a.href=c.toDataURL('image/png');a.click();};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 
 /* ---------- init ---------- */
 function init(){
- let restored=null;try{restored=JSON.parse(localStorage.getItem('popfacade-v43'));}catch(e){}
+ let restored=null;try{restored=JSON.parse(localStorage.getItem('popfacade-v44'));}catch(e){}
  if(restored&&restored.items&&restored.volumes){state=restored;uid=Math.max(1,...state.items.map(i=>i.uid+1));}
  else loadPreset(0);
  renderPresets();renderLibrary();render();
@@ -717,7 +746,7 @@ function init(){
   volumes:[{x:34,y:22,w:52,h:46,r:'main'}],items:[],pal:0,depth:true};sel=null;save();render();closeSheets();};
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z')$('#undoBtn').click();
   if((e.key==='Delete'||e.key==='Backspace')&&cur()&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))$('#delBtn')?.click();});
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=4.3').catch(()=>{});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=4.4').catch(()=>{});
  window.__pop={EL,PRESETS,get state(){return state},loadPreset};
 }
 document.addEventListener('DOMContentLoaded',init);
