@@ -1,5 +1,5 @@
-/* PopFacade v2.6 — network-first so iPad always gets the fresh build */
-const CACHE='popfacade-v2.6';
+/* PopFacade v2.7 — network-first so iPad always gets the fresh build */
+const CACHE='popfacade-v2.7';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const keys=await caches.keys();
