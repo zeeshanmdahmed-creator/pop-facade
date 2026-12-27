@@ -926,6 +926,28 @@ function applyGenerated(meta){ const b=buildGeneratedPreset(meta);
     wall:b.wall,accent:b.accent,drawing:'G-'+String(meta.index+1).padStart(3,'0'),detail:false};
   S.items=scalePreset(b.items,5.2);
   S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true}; }
+/* Proper-preset guarantee: no empty/sparse curated preset. If a curated
+   composition has <15 elements, fill with lighting/green/signage life. */
+function enrichPreset(){
+  const {bw,bx,top}=building(), pal={base:S.project.wall||'#f2ecdd',warm:'#a9744f',dark:'#3a3a3e'};
+  const fillers=[
+    ['hanging-planter-spill',bx+.6,GROUND-2.0,bw*.42,1.5,pal.base,'#6f9163'],
+    ['x-updown-wall-washer',bx+bw*.62,GROUND-7.2,bw*.26,3.4,pal.dark,'#ffe2ae'],
+    ['house-number-totem',bx+bw-2.2,GROUND-3.6,1.8,3.6,pal.dark,pal.warm],
+    ['planter-lip-cascading-green',bx+bw*.08,top+2.2,bw*.5,1.1,pal.base,'#6f8560'],
+    ['wall-lantern-pair',bx+bw*.30,GROUND-5.6,bw*.34,1.3,pal.dark,'#ffe2ae'],
+    ['bench-planter',bx+bw*.55,GROUND-1.7,bw*.36,1.6,'#cbb99b','#6f9163'],
+    ['low-hedge-compound',bx+.3,GROUND-1.15,bw*.55,1.15,'#6f9163',pal.base],
+    ['name-plate-monolith',bx+1.0,GROUND-4.4,2.4,4.4,pal.dark,'#c9a86a'],
+    ['hanging-planter-spill',bx+bw*.52,top+2.0,bw*.4,1.4,pal.base,'#6f9163'],
+  ];
+  let i=0;
+  while(S.items.length<15&&i<fillers.length){
+    const a=fillers[i++];
+    if(S.items.some(it=>it.type===a[0]&&Math.abs(it.x-a[1])<1&&Math.abs(it.y-a[2])<1))continue;
+    S.items.push(mk([a[0],a[1],a[2],a[3],a[4],byId[a[0]]?.depth||12,a[5],a[6]]));
+  }
+}
 function renderPresets(reset){
   if(reset)presetShown=40;
   const q=($('presetSearch')?.value||'').toLowerCase();
@@ -949,7 +971,7 @@ function renderPresets(reset){
       <button class="mini" data-delpreset="${i}">✕</button></div>`).join('');
   const more=$('presetMore');if(more)more.onclick=()=>{presetShown+=80;renderPresets();};
   $('presetList').querySelectorAll('[data-preset]').forEach(n=>n.onclick=()=>{pushHistory();
-    BUILTIN_PRESETS[+n.dataset.preset].apply();selected.clear();syncProjectInputs();render();window.__closeSheets?.();});
+    BUILTIN_PRESETS[+n.dataset.preset].apply();enrichPreset();selected.clear();syncProjectInputs();render();window.__closeSheets?.();});
   $('presetList').querySelectorAll('[data-genpreset]').forEach(n=>n.onclick=()=>{pushHistory();
     const m=GEN_PRESETS[+n.dataset.genpreset];applyGenerated(m);selected.clear();syncProjectInputs();render();
     status('Generated preset loaded: '+m.name+' — fully editable.');window.__closeSheets?.();});
@@ -1123,7 +1145,18 @@ $('presetWidth').addEventListener('change',()=>renderPresets(true));
       `<option value="cat:${c}">${c} · ${counts[c].toLocaleString('en-IN')}</option>`).join('')+'</optgroup>'+
     '<optgroup label="New categories (approved)">'+COLLECTIONS.map(([n])=>{
       const k=ELEMENTS.filter(e=>inCollection(e,n)).length;
-      return `<option value="col:${n}">${n} · ${k.toLocaleString('en-IN')}</option>`;}).join('')+'</optgroup>'; }
+      return `<option value="col:${n}">${n} · ${k.toLocaleString('en-IN')}</option>`;}).join('')+'</optgroup>';
+  const chips=$('catChips');
+  if(chips){chips.innerHTML='<button class="chip on" data-chip="">All · 5,000</button>'+
+    CATEGORIES.map(c=>`<button class="chip" data-chip="cat:${c}">${c} · ${counts[c].toLocaleString('en-IN')}</button>`).join('')+
+    COLLECTIONS.map(([n])=>`<button class="chip new" data-chip="col:${n}">${n} · ${ELEMENTS.filter(e=>inCollection(e,n)).length.toLocaleString('en-IN')}</button>`).join('');
+    chips.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{
+      $('libCat').value=b.dataset.chip;
+      chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));
+      renderLibrary(true);});}
+  $('libCat').addEventListener('change',()=>{
+    document.querySelectorAll('#catChips .chip').forEach(x=>
+      x.classList.toggle('on',x.dataset.chip===$('libCat').value));}); }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ const k=b.dataset.view,v=S.view;
   if(k==='zoomIn')v.zoom=Math.min(4,v.zoom*1.2); else if(k==='zoomOut')v.zoom=Math.max(.5,v.zoom/1.2);
   else if(k==='fit'){v.zoom=1;v.panX=0;v.panY=0;} else v[k]=!v[k];
@@ -1144,7 +1177,7 @@ $('savePresetBtn').onclick=()=>{ const name=$('presetName').value.trim()||'My pr
 $('snapshotBtn').onclick=()=>{ S.snapshots.push({name:new Date().toLocaleString('en-IN'),
   items:JSON.parse(JSON.stringify(S.items)),project:{...S.project}}); renderPresets();autosave();status('Snapshot saved.'); };
 $('blankBtn').onclick=()=>{pushHistory();S.items=[];selected.clear();render();};
-$('resetBtn').onclick=()=>{pushHistory();BUILTIN_PRESETS[0].apply();selected.clear();syncProjectInputs();render();};
+$('resetBtn').onclick=()=>{pushHistory();BUILTIN_PRESETS[0].apply();enrichPreset();selected.clear();syncProjectInputs();render();};
 $('clearBtn').onclick=()=>{pushHistory();S.items=[];selected.clear();render();};
 $('undoBtn').onclick=undo; $('redoBtn').onclick=redo;
 const doPng=()=>exportPng(c=>c.toBlob(b=>download(b,'popfacade-elevation.png'),'image/png'));
@@ -1179,7 +1212,7 @@ const COMMANDS=[
   ['Export BOQ CSV',()=>$('expBoq').click()],['Toggle grid',()=>{S.view.grid=!S.view.grid;render();}],
   ['Toggle dimensions',()=>{S.view.dims=!S.view.dims;render();}],['Toggle labels',()=>{S.view.labels=!S.view.labels;render();}],
   ['Measure tool',()=>{S.view.measure=!S.view.measure;render();}],['Fit view',()=>{S.view.zoom=1;S.view.panX=0;S.view.panY=0;render();}],
-  ['Proof preset',()=>{pushHistory();BUILTIN_PRESETS[0].apply();syncProjectInputs();render();}],
+  ['Proof preset',()=>{pushHistory();BUILTIN_PRESETS[0].apply();enrichPreset();syncProjectInputs();render();}],
   ['Colourway variants',openColourways],['Toggle Depth On/Off',()=>$('depthBtn').click()],['Export colourway sheet PNG',()=>exportColourwaySheet('png')],
   ['Save snapshot',()=>$('snapshotBtn').click()],['Undo',undo],['Redo',redo],
 ];
@@ -1209,7 +1242,7 @@ syncProjectInputs(); renderLibrary(); renderPresets(); render();
 window.__PF={ELEMENTS,byId,CATEGORIES,GEN_PRESETS,buildGeneratedPreset,applyGenerated,COLLECTIONS,
   getState:()=>S,select:i=>{selected=new Set([i]);render();}};
 const _qp=new URLSearchParams(location.search).get('preset');
-if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply(); selected.clear(); syncProjectInputs(); render(); }
+if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPreset(); selected.clear(); syncProjectInputs(); render(); }
 
 /* ---------- v1.2 iPad: bottom sheets + pinch zoom + SW ---------- */
 (function(){
