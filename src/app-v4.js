@@ -1,4 +1,4 @@
-/* PopFacade v4.2 — simple clean redesign in the Casa Bosques de la Huerta language.
+/* PopFacade v4.3 — simple clean redesign in the Casa Bosques de la Huerta language.
    Exactly 200 elements, exactly 10 presets. Watercolour cubic volumes, muted palette. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -81,15 +81,20 @@ const byName=n=>EL.find(e=>e.name===n);
 
 /* ---------- palettes (muted) ---------- */
 const PALETTES=[
- {name:'Casa Original',main:'#e6e1d6',beige:'#cdbb9e',grey:'#9aa0a3',timber:'#a96a3d',dark:'#2b2f33',stone:'#6e7a83'},
- {name:'Stone & Timber',main:'#ece9e2',beige:'#cfc4ae',grey:'#a9adb0',timber:'#a9764f',dark:'#33373b',stone:'#7e858d'},
+ {name:'Casa Original',main:'#e6e1d6',beige:'#cdbb9e',grey:'#9aa0a3',timber:'#b0825a',dark:'#2b2f33',stone:'#6e7a83'},
+ {name:'Stone & Timber',main:'#ece9e2',beige:'#cfc4ae',grey:'#a9adb0',timber:'#ac8464',dark:'#33373b',stone:'#7e858d'},
  {name:'Concrete Calm',main:'#e3e4e2',beige:'#d5d0c6',grey:'#9ea3a6',timber:'#b98a63',dark:'#2f3337',stone:'#878d93'},
  {name:'Warm Beige',main:'#f0ebe1',beige:'#dcc7a8',grey:'#bcb6aa',timber:'#c19168',dark:'#45403a',stone:'#9a958a'},
  {name:'Charcoal Contrast',main:'#e9eaea',beige:'#c9c9c4',grey:'#8f959a',timber:'#b07d55',dark:'#232629',stone:'#767d84'},
  {name:'Soft Greige',main:'#eae7e0',beige:'#d3c9b8',grey:'#b2aca0',timber:'#bd9068',dark:'#3d3a36',stone:'#8f8a80'}];
 let PAL=PALETTES[0];
 const INK='#1e2226', GLASS='#e8ecec', GLASS2='#c9d2d4';
-let CLIP=0, CLIPSEQ=0, DETAIL=1;
+let CLIP=0, CLIPSEQ=0, DETAIL=1, DEPTH=true, COL=null, FOL=null;
+function shade(hex,k){const n=parseInt(String(hex).replace('#',''),16);if(isNaN(n))return hex;
+ let r=n>>16&255,g=n>>8&255,b=n&255;const t=k>0?255:0,a=Math.abs(k);
+ r=Math.round(r+(t-r)*a);g=Math.round(g+(t-g)*a);b=Math.round(b+(t-b)*a);
+ return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');}
+function lum(hex){const n=parseInt(String(hex).replace('#',''),16);return isNaN(n)?.5:((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)/255;}
 /* seeded rng so every render is identical */
 function rng(seed){let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const f2=n=>Math.round(n*100)/100;
@@ -119,46 +124,48 @@ function lines(x,y,w,h,n,vert,col,op=.35,sw=.07){let s='';for(let i=1;i<n;i++){c
         :`<line x1="${x}" y1="${f2(y+h*p)}" x2="${x+w}" y2="${f2(y+h*p)}" stroke="${col}" stroke-width="${sw}" opacity="${op}"/>`;}return s;}
 
 /* ---- stacked stone: individual blue-grey stones, dark mortar ---- */
-function stoneTex(x,y,w,h,base,seed=31){const R=rng(seed),c=clipBox(x,y,w,h);
- let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#5d686f"/>`;
- const cols=['#9aa6ad','#85939c','#b2b8ba','#78868f','#c4c7c5','#939fa7','#6e7d87','#a9b1b4','#8a988e'];
+function stoneTex(x,y,w,h,base,seed=31){base=(COL&&COL.main)||base||PAL.stone;const R=rng(seed),c=clipBox(x,y,w,h);
+ let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${shade(base,-.28)}"/>`;
+ const cols=[.28,.12,.42,0,.52,.2,-.12,.34,.06].map(k=>shade(base,k));
  const rh=Math.max(.36,Math.min(.6,h/14));let yy=y;
  while(yy<y+h-.1){let xx=x-R()*1.4;const hh=Math.min(rh*(0.85+R()*.35),y+h-yy);
   while(xx<x+w){const ww=.45+R()*2.3;
    s+=`<rect x="${f2(xx+.05)}" y="${f2(yy+.05)}" width="${f2(ww-.1)}" height="${f2(hh-.1)}" rx=".035" fill="${cols[(R()*cols.length)|0]}"/>`
      +`<rect x="${f2(xx+.12)}" y="${f2(yy+.09)}" width="${f2(ww*.55)}" height="${f2(hh*.3)}" fill="#fff" opacity="${f2(.03+R()*.09)}"/>`
-     +`<rect x="${f2(xx+.05)}" y="${f2(yy+hh-.2)}" width="${f2(ww-.1)}" height=".13" fill="#232a30" opacity=".55"/>`;
+     +`<rect x="${f2(xx+.05)}" y="${f2(yy+hh-.2)}" width="${f2(ww-.1)}" height=".13" fill="#3a454d" opacity=".34"/>`;
    xx+=ww;}
   yy+=hh;}
- s+=washIn(x,y,w,h,['#3d4a52','#8d979d','#2e383f'],.1,seed+3,4)+speckle(x,y,w,h,seed+9,DETAIL?70:14,'#394047',.2);
+ s+=washIn(x,y,w,h,['#6d7c84','#c3c9ca','#55636b'],.09,seed+3,4)+speckle(x,y,w,h,seed+9,DETAIL?70:14,'#394047',.2);
  return s+'</g>'+inkRect(x,y,w,h,'none',.13,seed);}
 /* ---- timber: warm horizontal planks, grain, knots ---- */
-function timberTex(x,y,w,h,base,vert,seed=47){const R=rng(seed),c=clipBox(x,y,w,h);
- const cols=['#c58a58','#b67a49','#d09a67','#a96f42','#c9905c','#dda873','#b57f52','#cb905e'];
- let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#8f5a33"/>`;
+function timberTex(x,y,w,h,base,vert,seed=47){base=(COL&&COL.main)||base||PAL.timber;const R=rng(seed),c=clipBox(x,y,w,h);
+ const cols=[.14,0,.26,-.14,.06,.38,-.08,.18].map(k=>shade(base,k));
+ let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${shade(base,-.3)}"/>`;
  if(vert){const pw=Math.max(.7,Math.min(1.15,w/9));let xx=x;
   while(xx<x+w-.05){const ww=Math.min(pw*(0.85+R()*.3),x+w-xx);
    s+=`<rect x="${f2(xx)}" y="${y}" width="${f2(ww)}" height="${h}" fill="${cols[(R()*cols.length)|0]}"/>`;
    for(let g=0;g<3;g++){const gx=xx+ww*(.2+R()*.6);
-    s+=`<path d="M${f2(gx)} ${y} q${f2((R()-.5)*.5)} ${f2(h*.33)} ${f2((R()-.5)*.4)} ${f2(h*.66)} t${f2((R()-.5)*.4)} ${f2(h*.34)}" stroke="#6e3f1e" stroke-width=".07" fill="none" opacity=".55"/>`;}
-   s+=`<line x1="${f2(xx)}" y1="${y}" x2="${f2(xx)}" y2="${y+h}" stroke="#6e4526" stroke-width=".09" opacity=".75"/>`;xx+=ww;}
+    s+=`<path d="M${f2(gx)} ${y} q${f2((R()-.5)*.5)} ${f2(h*.33)} ${f2((R()-.5)*.4)} ${f2(h*.66)} t${f2((R()-.5)*.4)} ${f2(h*.34)}" stroke="${shade(base,-.42)}" stroke-width=".07" fill="none" opacity=".55"/>`;}
+   s+=`<line x1="${f2(xx)}" y1="${y}" x2="${f2(xx)}" y2="${y+h}" stroke="${shade(base,-.42)}" stroke-width=".09" opacity=".75"/>`;xx+=ww;}
  }else{const ph=Math.max(.42,Math.min(.72,h/26));let yy=y;
   while(yy<y+h-.05){const hh=Math.min(ph*(0.85+R()*.3),y+h-yy);
    s+=`<rect x="${x}" y="${f2(yy)}" width="${w}" height="${f2(hh)}" fill="${cols[(R()*cols.length)|0]}"/>`;
    for(let g=0;g<(DETAIL?4:2);g++){const gy=yy+hh*(.18+R()*.64);
     s+=`<path d="M${x} ${f2(gy)} q${f2(w*.3)} ${f2((R()-.5)*.35)} ${f2(w*.55)} ${f2((R()-.5)*.25)} t${f2(w*.45)} ${f2((R()-.5)*.3)}" stroke="${R()>.5?'#6e3f1e':'#eebd8d'}" stroke-width=".055" fill="none" opacity="${f2(.25+R()*.3)}"/>`;}
    if(R()>.62)s+=`<ellipse cx="${f2(x+w*(.12+R()*.76))}" cy="${f2(yy+hh/2)}" rx="${f2(.22+R()*.3)}" ry="${f2(hh*.2)}" fill="none" stroke="#7d4f2c" stroke-width=".07" opacity=".55"/>`;
-   s+=`<line x1="${x}" y1="${f2(yy)}" x2="${x+w}" y2="${f2(yy)}" stroke="#6e4526" stroke-width=".09" opacity=".8"/>`
+   s+=`<line x1="${x}" y1="${f2(yy)}" x2="${x+w}" y2="${f2(yy)}" stroke="${shade(base,-.42)}" stroke-width=".09" opacity=".8"/>`
      +`<line x1="${x}" y1="${f2(yy+.1)}" x2="${x+w}" y2="${f2(yy+.1)}" stroke="#f0d2ac" stroke-width=".05" opacity=".5"/>`;yy+=hh;}
  }
- s+=washIn(x,y,w,h,['#8a542e','#eec493','#9c683c'],.11,seed+5,5)+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" opacity=".04"/>`
-   +`<rect x="${x}" y="${y}" width="${f2(Math.min(1.6,w*.09))}" height="${h}" fill="#3a2110" opacity=".34"/>`
+ s+=washIn(x,y,w,h,[shade(base,-.2),shade(base,.45),shade(base,-.05)],.1,seed+5,5)+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" opacity=".04"/>`
+   +`<rect x="${x}" y="${y}" width="${f2(Math.min(1.6,w*.09))}" height="${h}" fill="#4a3420" opacity=".22"}/>`
    +`<rect x="${x}" y="${y}" width="${w}" height="${f2(Math.min(1.2,h*.07))}" fill="#3a2413" opacity=".25"/>`;
  return s+'</g>'+inkRect(x,y,w,h,'none',.13,seed+1);}
 /* ---- washed render / concrete / charcoal surfaces ---- */
-function surface(x,y,w,h,base,seed=61,dark=false){const c=clipBox(x,y,w,h);
+function surface(x,y,w,h,base,seed=61,dark=false,role='main'){
+ if(COL&&COL[role]){base=COL[role];dark=lum(base)<.42;}
+ const c=clipBox(x,y,w,h);
  let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${base}"/>`
-  +washIn(x,y,w,h,dark?['#22252a','#565b60','#33373c']:['#ffffff','#b9bcbe','#d8d2c4','#a9adb0'],dark?.16:.13,seed,6)
+  +washIn(x,y,w,h,dark?[shade(base,-.35),shade(base,.3),shade(base,-.12)]:['#ffffff',shade(base,-.14),shade(base,.18),shade(base,-.24)],dark?.12:.13,seed,6)
   +speckle(x,y,w,h,seed+4,DETAIL?46:10,dark?'#101215':'#7d8287',dark?.22:.13);
  const R=rng(seed+8);
  for(let i=0;i<(DETAIL?5:2);i++){const sx=x+w*R();
@@ -166,39 +173,59 @@ function surface(x,y,w,h,base,seed=61,dark=false){const c=clipBox(x,y,w,h);
  s+=`<rect x="${x}" y="${y+h-Math.min(1.4,h*.12)}" width="${w}" height="${f2(Math.min(1.4,h*.12))}" fill="#1e2226" opacity=".18"/>`;
  return s+'</g>'+inkRect(x,y,w,h,'none',.13,seed+2);}
 /* ---- glass: pale wash, diagonal shade like the pin ---- */
-function glassPane(x,y,w,h,seed=71,diag=true){const c=clipBox(x,y,w,h);let s=c.open
- +`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#eef0ee"/>`
- +washIn(x,y,w,h,['#aebcc0','#ffffff','#8fa2a8','#dfe5e4'],.42,seed,4);
- if(diag)s+=`<polygon points="${f2(x+w*.18)},${y} ${x+w},${y} ${x+w},${y+h} ${f2(x+w*.62)},${y+h}" fill="#46525a" opacity=".52"/>`
+function glassPane(x,y,w,h,seed=71,diag=true){const gb=(COL&&COL.glass)||'#f4f4ef';
+ const c=clipBox(x,y,w,h);let s=c.open
+ +`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${gb}"/>`
+ +washIn(x,y,w,h,[shade(gb,-.16),'#ffffff',shade(gb,-.3),shade(gb,.12)],.34,seed,4);
+ if(diag)s+=`<polygon points="${f2(x+w*.18)},${y} ${x+w},${y} ${x+w},${y+h} ${f2(x+w*.62)},${y+h}" fill="${shade(gb,-.55)}" opacity=".4"/>`
   +`<polygon points="${x},${y+h} ${f2(x+w*.34)},${y} ${f2(x+w*.52)},${y} ${f2(x+w*.14)},${y+h}" fill="#fff" opacity=".5"/>`;
  return s+'</g>';}
 /* ---- leafy shrubs / trees: hundreds of small leaves, never circles ---- */
-const GREENS=['#334f33','#425f3c','#526f45','#2a422c','#5f7a4b','#3a5638','#6b8552','#304a31','#778f57','#485f4a'];
+const GREENS=['#46573f','#55684c','#66755a','#3d4f3a','#75836a','#4e6046','#7d8a6e','#42543e','#8a9478','#5c6b58'];
 function leafCluster(cx,cy,rx,ry,seed,n,base=true,szMul=1){const R=rng(seed);let s='';
- if(base)s+=`<path d="${blobPath(cx,cy,rx,ry,seed+2,.42)}" fill="#243824" opacity=".34"/>`;
+ const greens=FOL?[-.25,-.1,.05,-.35,.18,-.18,.3,-.28,.42,-.05].map(k=>shade(FOL,k)):GREENS;
+ if(base)s+=`<path d="${blobPath(cx,cy,rx,ry,seed+2,.42)}" fill="#39493a" opacity=".11"/>`;
  for(let i=0;i<n;i++){const a=R()*Math.PI*2,k=Math.sqrt(R());
-  const lx=cx+Math.cos(a)*rx*k*(0.82+R()*.36),ly=cy+Math.sin(a)*ry*k*(0.82+R()*.36),sz=(.11+R()*.3)*szMul;
-  s+=`<ellipse cx="${f2(lx)}" cy="${f2(ly)}" rx="${f2(sz)}" ry="${f2(sz*.55)}" transform="rotate(${(R()*180)|0} ${f2(lx)} ${f2(ly)})" fill="${GREENS[(R()*GREENS.length)|0]}" opacity="${f2(.62+R()*.38)}"/>`;}
- for(let i=0;i<n/12;i++){const a=R()*Math.PI*2,k=Math.sqrt(R());
-  s+=`<circle cx="${f2(cx+Math.cos(a)*rx*k)}" cy="${f2(cy+Math.sin(a)*ry*k-ry*.15)}" r="${f2(.1+R()*.2)}" fill="${['#c6cf7d','#a9bd62','#e0df9a'][i%3]}" opacity=".92"/>`;}
+  const lx=cx+Math.cos(a)*rx*k*(0.78+R()*.48),ly=cy+Math.sin(a)*ry*k*(0.78+R()*.48),sz=(.1+R()*.3)*szMul;
+  s+=`<ellipse cx="${f2(lx)}" cy="${f2(ly)}" rx="${f2(sz)}" ry="${f2(sz*.55)}" transform="rotate(${(R()*180)|0} ${f2(lx)} ${f2(ly)})" fill="${greens[(R()*greens.length)|0]}" opacity="${f2(.62+R()*.38)}"/>`;}
+ for(let i=0;i<n/22;i++){const a=R()*Math.PI*2,k=Math.sqrt(R());
+  s+=`<circle cx="${f2(cx+Math.cos(a)*rx*k)}" cy="${f2(cy+Math.sin(a)*ry*k-ry*.15)}" r="${f2(.1+R()*.2)}" fill="${['#b9c29a','#9dab84','#d3d6b4'][i%3]}" opacity=".55"/>`;}
  return s;}
 function shrubs(x,y,w,h,seed=83){const R=rng(seed);let s='';
  const n=Math.max(3,Math.round(w/4.2));
  for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n+(R()-.5)*1.2,rx=w/n*(.5+R()*.3),ry=h*(.34+R()*.38),cy=y+h-ry;
-  s+=leafCluster(cx,cy,rx,ry,seed+i*23,DETAIL?150:34,true,1.25);}
+  s+=leafCluster(cx,cy,rx,ry,seed+i*23,DETAIL?240:48,true,1.35);}
  return s;}
 function treeDraw(x,y,w,h,back,seed=97){const R=rng(seed),cx=x+w/2;let s='';
- if(!back){s+=`<path d="M${f2(cx-.25)} ${y+h} q.1 ${f2(-h*.3)} ${f2(-.1)} ${f2(-h*.52)} M${f2(cx+.25)} ${y+h} q-.05 ${f2(-h*.3)} .15 ${f2(-h*.5)}" stroke="#4c443b" stroke-width=".34" fill="none"/>`;
-  for(let i=0;i<7;i++){const bx=cx+(R()-.5)*w*.16,by=y+h*(.42+R()*.2);
-   s+=`<path d="M${f2(bx)} ${f2(by)} q${f2((R()-.5)*w*.4)} ${f2(-h*.16)} ${f2((R()-.5)*w*.72)} ${f2(-h*(.2+R()*.22))}" stroke="#554b40" stroke-width="${f2(.1+R()*.14)}" fill="none"/>`;}}
- for(let i=0;i<6;i++){s+=`<path d="M${f2(cx+(R()-.5)*w*.2)} ${y+h} q${f2((R()-.5)*w*.3)} ${f2(-h*.4)} ${f2((R()-.5)*w*.65)} ${f2(-h*(.55+R()*.35))}" stroke="#2e332a" stroke-width="${f2(.12+R()*.16)}" fill="none" opacity=".55"/>`;}
- const blobs=[[.5,.2,.3,.22],[.3,.34,.24,.22],[.7,.32,.24,.22],[.4,.05,.2,.14],[.62,.06,.2,.13],[.52,.42,.27,.2],[.16,.2,.15,.15],[.85,.18,.15,.13],[.34,.56,.2,.17],[.68,.54,.2,.17],[.48,.72,.24,.18],[.5,.88,.2,.14]];
- blobs.forEach((b,i)=>{s+=leafCluster(x+w*b[0],y+h*b[1],w*b[2],h*b[3],seed+i*31,DETAIL?190:42,i<5,1.25);});
+ /* sparse ink branches first — canopy is broken, never a solid oval */
+ const nb=back?9:7;
+ for(let i=0;i<nb;i++){const bx=cx+(R()-.5)*w*.3,by=y+h*(back?.8+R()*.18:.62+R()*.3);
+  s+=`<path d="M${f2(bx)} ${f2(by)} q${f2((R()-.5)*w*.34)} ${f2(-h*.34)} ${f2((R()-.5)*w*.55)} ${f2(-h*(.5+R()*.44))}" stroke="#3a4038" stroke-width="${f2(.06+R()*.09)}" fill="none" opacity=".34"/>`;}
+ if(!back)s+=`<path d="M${f2(cx-.2)} ${y+h} q.35 ${f2(-h*.34)} .05 ${f2(-h*.58)} M${f2(cx+.28)} ${y+h} q-.1 ${f2(-h*.3)} .2 ${f2(-h*.52)}" stroke="#554b40" stroke-width=".3" fill="none"/>`;
+ /* irregular lobes: uneven heights/sizes, gaps between, spiky top edge */
+ const blobs=back
+  ?[[.22,.62,.17,.3],[.4,.38,.19,.34],[.58,.5,.2,.36],[.76,.3,.17,.3],[.9,.55,.13,.26],[.32,.16,.14,.2],[.55,.1,.15,.18],[.74,.14,.13,.17],[.12,.82,.12,.2],[.48,.78,.17,.24],[.84,.8,.12,.2]]
+  :[[.5,.16,.26,.17],[.28,.3,.2,.19],[.72,.27,.21,.18],[.4,.04,.17,.11],[.63,.05,.16,.1],[.14,.44,.15,.16],[.87,.42,.14,.14],[.34,.5,.2,.17],[.66,.5,.2,.16],[.5,.64,.22,.16],[.24,.66,.15,.13],[.76,.65,.15,.13],[.48,.82,.18,.13]];
+ blobs.forEach((b,i)=>{s+=leafCluster(x+w*b[0],y+h*b[1],w*b[2],h*b[3],seed+i*31,DETAIL?(back?280:240):48,true,1.15);});
  return s;}
 
-function drawEl(e,w,h){
+/* ---- true depth helpers: side/top faces, recessed reveals ---- */
+function sideTop(w,h,d=1.1,side='#5d646b',top='#e6e3da'){if(!DEPTH)return'';
+ return `<polygon class="depth-only" points="${w},0 ${f2(w+d)},${f2(-d*.68)} ${f2(w+d)},${f2(h-d*.68)} ${w},${h}" fill="${side}" opacity=".82"/>`
+ +`<polygon class="depth-only" points="0,0 ${f2(d)},${f2(-d*.68)} ${f2(w+d)},${f2(-d*.68)} ${w},0" fill="${top}" opacity=".92"/>`;}
+function reveal(w,h,d=.55){if(!DEPTH)return'';
+ return `<polygon class="depth-only" points="0,0 ${w},0 ${f2(w-d)},${d} ${d},${d}" fill="#101418" opacity=".42"/>`
+ +`<polygon class="depth-only" points="0,0 ${d},${d} ${d},${f2(h-d)} 0,${h}" fill="#101418" opacity=".3"/>`
+ +`<polygon class="depth-only" points="${w},0 ${w},${h} ${f2(w-d)},${f2(h-d)} ${f2(w-d)},${d}" fill="#ffffff" opacity=".16"/>`
+ +`<polygon class="depth-only" points="0,${h} ${d},${f2(h-d)} ${f2(w-d)},${f2(h-d)} ${w},${h}" fill="#ffffff" opacity=".2"/>`;}
+function castShadow(w,h,dx=1.1,dy=1.5,op=.26){if(!DEPTH)return'';
+ return `<polygon class="depth-only" points="${dx},${dy} ${f2(w+dx)},${dy} ${f2(w+dx*.4)},${f2(h+dy)} ${f2(dx*.4)},${f2(h+dy)}" fill="#14181c" opacity="${op}"/>`;}
+function drawEl(e,w,h,colors){
  const t=e.v.t||'';let s='';const seed=100+EL.indexOf(e)*13;
- const frame=t.includes('white')?'#f2f1ec':t==='timber'?'#8a5a36':INK;
+ COL=colors&&Object.keys(colors).length?colors:null;
+ FOL=COL?((e.kind==='bound'&&/planter|shrubs|shrubrow|hedge|cube/.test(t))?COL.accent:COL.main)||null:null;
+ const ACC=(COL&&COL.accent)||null, FRM=(COL&&COL.frame)||null;
+ const frame=FRM||(t.includes('white')?'#f2f1ec':t==='timber'?'#8a5a36':INK);
  if(e.kind==='win'){
   /* pin-style asymmetric panes for tall windows */
   if(t==='full'){s+=inkRect(0,0,w,h,frame,.14,seed)+glassPane(.3,.3,w-.6,h-.6,seed+1,true)
@@ -206,12 +233,13 @@ function drawEl(e,w,h){
   else if(['tall','pair','white','timber','asym'].includes(t)){
    s+=inkRect(0,0,w,h,frame,.14,seed);
    const ix=.3,iw=w-.6,topH=h*.52;
-   s+=`<rect x="${ix}" y=".3" width="${f2(iw*.46)}" height="${f2(topH-.3)}" fill="#f7f7f2"/>`
-     +`<rect x="${f2(ix+iw*.5)}" y=".3" width="${f2(iw*.5-.3)}" height="${f2(topH-.3)}" fill="#20252a"/>`
-     +`<rect x="${f2(ix+iw*.5)}" y=".3" width="${f2(iw*.16)}" height="${f2(topH-.3)}" fill="#4a565e" opacity=".65"/>`
-     +glassPane(ix,topH+.18,iw,h-topH-.48,seed+2,t==='full')+(t==='full'?`<rect x="${ix}" y="${f2(topH+.18)}" width="${f2(iw)}" height="${f2(h-topH-.48)}" fill="#7d868c" opacity=".34"/>`:'')
+   s+=`<rect x="${ix}" y=".3" width="${f2(iw*.62)}" height="${f2(topH-.3)}" fill="#f8f8f3"/>`
+     +`<rect x="${f2(ix+iw*.66)}" y=".3" width="${f2(iw*.34-.3)}" height="${f2(topH-.3)}" fill="${ACC||'#23282d'}"/>`
+     +`<rect x="${f2(ix+iw*.66)}" y=".3" width="${f2(iw*.1)}" height="${f2(topH-.3)}" fill="#5a646a" opacity=".55"/>`
+     +`<rect x="${ix}" y="${f2(topH+.18)}" width="${f2(iw)}" height="${f2(h-topH-.48)}" fill="#f6f6f0"/>`
+     +`<polygon points="${f2(ix+iw*.3)},${f2(topH+.18)} ${f2(ix+iw)},${f2(topH+.18)} ${f2(ix+iw)},${f2(h-.3)} ${f2(ix+iw*.68)},${f2(h-.3)}" fill="#9aa4a6" opacity=".34"/>`
      +`<rect x="${ix}" y="${f2(topH-.06)}" width="${f2(iw)}" height=".3" fill="${frame}"/>`
-     +`<rect x="${f2(ix+iw*.46)}" y=".3" width=".24" height="${f2(topH-.3)}" fill="${frame}"/>`;
+     +`<rect x="${f2(ix+iw*.62)}" y=".3" width=".24" height="${f2(topH-.3)}" fill="${frame}"/>`;
    if(t==='asym')s+=`<rect x="${ix}" y="${f2(h*.78)}" width="${f2(iw)}" height=".22" fill="${frame}"/>`;
   }else{
    s+=inkRect(0,0,w,h,frame,.14,seed)+glassPane(.3,.3,w-.6,h-.6,seed+1);
@@ -224,7 +252,10 @@ function drawEl(e,w,h){
    if(t==='band')s+=lines(0,0,w,h,4,true,frame,.9,.2);
    if(t==='ribbon')s+=lines(0,0,w,h,Math.max(2,Math.round(w/4)),true,frame,.85,.18);
   }
-  s+=inkRect(-.18,h,w+.36,.3,'#d8d6cf',.09,seed+5);
+  s+=reveal(w,h,.72);
+  s+=inkRect(-.18,h,w+.36,.3,ACC||'#d8d6cf',.09,seed+5);
+  if(DEPTH)s+=`<polygon class="depth-only" points="${f2(-.18)},${f2(h+.3)} ${f2(w+.18)},${f2(h+.3)} ${f2(w+.75)},${f2(h+.72)} ${f2(.35)},${f2(h+.72)}" fill="#a9a69d" opacity=".9"/>`
+   +`<rect class="depth-only" x=".3" y="${f2(h+.72)}" width="${f2(w+.2)}" height=".55" fill="#14181c" opacity=".22"/>`;
  } else if(e.kind==='door'){
   if(t==='portal'||t==='stone'||t==='conc'||t==='beige')
    s+=t==='stone'?stoneTex(0,0,w,h,PAL.stone,seed):surface(0,0,w,h,t==='beige'?PAL.beige:'#cfcfc9',seed);
@@ -244,7 +275,10 @@ function drawEl(e,w,h){
   if(t.startsWith('side')){s+=glassPane(t==='sideR'?w*.74:.18,.35,w*.15,h-.7,seed+3,false);
    if(t==='sideB')s+=glassPane(w*.74,.35,w*.15,h-.7,seed+4,false);}
   if(t==='transom')s+=glassPane(.25,.25,w-.5,h*.15,seed+3,false);
-  s+=`<line x1="${f2(dx+dw-.6)}" y1="${f2(dy+dh*.44)}" x2="${f2(dx+dw-.6)}" y2="${f2(dy+dh*.64)}" stroke="#cfd2d0" stroke-width=".17"/>`;
+  s+=`<line x1="${f2(dx+dw-.6)}" y1="${f2(dy+dh*.44)}" x2="${f2(dx+dw-.6)}" y2="${f2(dy+dh*.64)}" stroke="${ACC||'#cfd2d0'}" stroke-width=".17"/>`;
+  if(DEPTH)s+=`<g transform="translate(${dx} ${dy})">${reveal(dw,dh,.65)}</g>`;
+  if(DEPTH)s+=`<polygon class="depth-only" points="${f2(dx-.5)},${f2(dy+dh)} ${f2(dx+dw+.5)},${f2(dy+dh)} ${f2(dx+dw+1.15)},${f2(dy+dh+.65)} ${f2(dx+.15)},${f2(dy+dh+.65)}" fill="#c9c6bc" opacity=".95"/>`
+   +`<rect class="depth-only" x="${f2(dx+.1)}" y="${f2(dy+dh+.65)}" width="${f2(dw+.9)}" height=".5" fill="#14181c" opacity=".2"/>`;
   if(t==='recess')s+=`<rect width="${w}" height="${h}" fill="none" stroke="#101215" stroke-width=".9" opacity=".3"/>`
    +`<rect width="${w}" height="${f2(h*.16)}" fill="#101215" opacity=".35"/>`;
  } else if(e.kind==='gate'){
@@ -255,9 +289,11 @@ function drawEl(e,w,h){
    for(let i=1;i<panels;i++)s+=`<line x1="0" y1="${f2(h*i/panels)}" x2="${w}" y2="${f2(h*i/panels)}" stroke="#141619" stroke-width=".13" opacity=".85"/>`
     +`<line x1="0" y1="${f2(h*i/panels+.14)}" x2="${w}" y2="${f2(h*i/panels+.14)}" stroke="#fff" stroke-width=".05" opacity=".14"/>`;
    if(t==='secwin')for(let i=0;i<5;i++)
-    s+=inkRect(w*.055,h*(.07+i*.19),w*.125,h*.115,'#f2f3f1',.09,seed+i)
+    s+=inkRect(w*.055,h*(.07+i*.19),w*.125,h*.115,ACC||'#f2f3f1',.09,seed+i)
       +`<rect x="${f2(w*.055)}" y="${f2(h*(.07+i*.19))}" width="${f2(w*.125)}" height="${f2(h*.05)}" fill="#c9d2d4" opacity=".7"/>`;
    if(t==='secglass')s+=inkRect(w*.06,h*.1,w*.88,h*.24,INK,.12,seed)+glassPane(w*.06+.25,h*.1+.25,w*.88-.5,h*.24-.5,seed+1,false);
+   s+=reveal(w,h,.85);
+   if(DEPTH)s+=`<rect class="depth-only" x="0" y="0" width="${w}" height="1.1" fill="#0d1013" opacity=".4"/>`;
   } else if(t.includes('pillar')){
    const fill=t==='pillardark'?'#45494d':'#ddd6c8';
    if(t==='pillars')s+=surface(0,0,w*.36,h,fill,seed,t==='pillardark')+surface(w*.64,0,w*.36,h,fill,seed+2,t==='pillardark');
@@ -272,6 +308,7 @@ function drawEl(e,w,h){
    else if(!t.includes('timber'))s+=lines(0,0,w,h,Math.round(h/.9),false,'#141619',.45,.1);
   }
  } else if(e.kind==='panel'){
+  const panelDepth=sideTop(w,h,1.15);
   if(t.startsWith('timber')||t==='screen'||t==='bandtimber'||t==='strip'||t==='cornertimber')
    s=timberTex(0,0,w,h,PAL.timber,t==='timberV'||t==='screen'||t==='strip',seed);
   else if(t.startsWith('stone')||t==='bandstone'||t==='stripstone'||t==='cornerstone'||t==='plinth')
@@ -292,6 +329,11 @@ function drawEl(e,w,h){
      s+=`<rect x="${f2(.5+i*1.2)}" y="${f2(.5+j*1.2)}" width=".55" height=".55" fill="#33373b" opacity=".3"/>`;}
   }
   if(t.startsWith('corner'))s+=`<polygon points="${f2(w*.74)},0 ${w},0 ${w},${h} ${f2(w*.74)},${h}" fill="#22252a" opacity=".18" class="depth-only"/>`;
+  s=panelDepth+s;
+  if(DEPTH)s+=`<polygon class="depth-only" points="0,0 ${w},0 ${f2(w-.7)},.7 .7,.7" fill="#2a1c0e" opacity=".3"/>`
+   +`<polygon class="depth-only" points="0,0 .7,.7 .7,${f2(h-.7)} 0,${h}" fill="#2a1c0e" opacity=".22"/>`
+   +`<polygon class="depth-only" points="0,${h} .7,${f2(h-.7)} ${f2(w-.7)},${f2(h-.7)} ${w},${h}" fill="#fff2df" opacity=".35"/>`
+   +`<rect class="depth-only" x=".35" y=".35" width="${f2(w-.7)}" height="${f2(h-.7)}" fill="none" stroke="${ACC||'#3a2a18'}" stroke-width=".16" opacity=".55"/>`;
  } else if(e.kind==='roof'){
   if(t.includes('rail')){s=inkRect(0,h-.3,w,.3,'#c9c7bf',.08,seed);
    s+=t==='railglass'?glassPane(.15,.1,w-.3,h-.45,seed,false)+lines(0,0,w,h,5,true,INK,.85,.16)+`<rect width="${w}" height=".2" fill="${INK}"/>`
@@ -304,16 +346,23 @@ function drawEl(e,w,h){
   else if(t==='skylight')s=inkRect(0,0,w,h,INK,.12,seed)+glassPane(.25,.2,w-.5,h-.4,seed,false)+lines(0,0,w,h,4,true,INK,.85,.15);
   else{const fill=t==='capdark'||t==='canopydark'?'#2b2f33':t==='fascia'?PAL.grey:'#7e858b';
    s=t==='soffit'?timberTex(0,0,w,h,PAL.timber,true,seed):surface(0,0,w,h,fill,seed,t==='capdark'||t==='canopydark');
+   s=sideTop(w,h,1.5,ACC?shade(ACC,-.25):'#4c545c',ACC||(t==='canopydark'||t==='capdark'?'#565d63':'#dcdad2'))+s;
    s+=`<rect x="-.1" y="-.22" width="${f2(w+.2)}" height=".16" fill="#e3e2dc" opacity=".85"/>`
-     +`<rect y="${h}" width="${w}" height="${f2(Math.min(1.2,h*.75))}" fill="#22252a" opacity=".24" class="depth-only"/>`;
+     +`<rect class="depth-only" y="${h}" width="${w}" height="${f2(Math.min(1.7,h*.95))}" fill="#161a1e" opacity=".34"/>`;
    if(t==='shadowgap')s+=`<rect y="${f2(h*.7)}" width="${w}" height=".34" fill="#22252a"/>`;}
  } else if(e.kind==='bound'){
   if(t.includes('wall')){s=t==='stonewall'?stoneTex(0,0,w,h,PAL.stone,seed)
     :surface(0,0,w,h,{concwall:'#c9cbc6',beigewall:PAL.beige,darkwall:'#43474b',whitewall:'#f0eee6'}[t],seed,t==='darkwall');
-   s+=inkRect(-.22,-.4,w+.44,.45,'#dcdad2',.09,seed+3);}
+   s+=inkRect(-.22,-.4,w+.44,.45,ACC||'#dcdad2',.09,seed+3);
+   if(DEPTH)s+=`<polygon class="depth-only" points="-.22,-.4 ${f2(w+.22)},-.4 ${f2(w+1.35)},-1.15 ${f2(.9)},-1.15" fill="#e8e5dc" opacity=".95"/>`
+    +`<polygon class="depth-only" points="${f2(w+.22)},-.4 ${f2(w+1.35)},-1.15 ${f2(w+1.35)},${f2(h-1.15)} ${f2(w+.22)},${h}" fill="#5d646b" opacity=".8"/>`
+    +`<rect class="depth-only" x=".4" y="${f2(h-.9)}" width="${f2(w-.2)}" height=".9" fill="#14181c" opacity=".18"/>`; }
   else if(t.startsWith('planter')||t==='shrubs'||t==='cube'||t==='cubepair'){
    s=shrubs(0,0,w,h*.78,seed)
-    +(t==='planterstone'?stoneTex(0,h*.6,w,h*.4,PAL.stone,seed+2):surface(0,h*.6,w,h*.4,'#e6e3da',seed+2));}
+    +(t==='planterstone'?stoneTex(0,h*.6,w,h*.4,PAL.stone,seed+2):surface(0,h*.6,w,h*.4,'#e6e3da',seed+2,false,'main'));
+   if(DEPTH)s+=`<polygon class="depth-only" points="0,${f2(h*.6)} ${w},${f2(h*.6)} ${f2(w+.85)},${f2(h*.6-.6)} ${f2(.85)},${f2(h*.6-.6)}" fill="#4a4238" opacity=".85"/>`
+    +`<polygon class="depth-only" points="${w},${f2(h*.6)} ${f2(w+.85)},${f2(h*.6-.6)} ${f2(w+.85)},${f2(h-.6)} ${w},${h}" fill="#8f8c82" opacity=".85"/>`
+    +`<rect class="depth-only" x="0" y="${f2(h-.75)}" width="${w}" height=".75" fill="#14181c" opacity=".2"/>`; }
   else if(t==='shrubrow'||t==='hedge')s=shrubs(0,0,w,h,seed)+inkRect(0,h-.32,w,.32,'#dcdad2',.08,seed+2);
   else if(t==='tree'||t==='treeback')s=treeDraw(0,0,w,h,t==='treeback',seed);
   else if(t==='palm'){const cx=w/2,R=rng(seed);
@@ -330,7 +379,7 @@ function drawEl(e,w,h){
   else if(t==='fence'||t==='fencedark'){for(let i=0;i<Math.round(w/1.1);i++)
    s+=t==='fence'?timberTex(i*1.1,0,.68,h,PAL.timber,true,seed+i):surface(i*1.1,0,.68,h,'#43474b',seed+i,true);}
   else if(t==='bollards'){for(let i=0;i<5;i++){const x=w*(i+.5)/5;
-   s+=surface(x-.32,h*.25,.64,h*.75,'#43474b',seed+i,true)+`<circle cx="${f2(x)}" cy="${f2(h*.34)}" r=".27" fill="#f2d492"/>`;}}
+   s+=surface(x-.32,h*.25,.64,h*.75,'#43474b',seed+i,true)+`<circle cx="${f2(x)}" cy="${f2(h*.34)}" r=".27" fill="${ACC||'#f2d492'}"/>`;}}
   else if(t==='water')s=surface(0,0,w,h,'#b4c2c6',seed)
    +`<path d="M0 ${f2(h*.42)} Q${f2(w*.25)} ${f2(h*.24)} ${f2(w*.5)} ${f2(h*.42)} T${w} ${f2(h*.42)}" stroke="#fff" fill="none" stroke-width=".15" opacity=".85"/>`
    +washIn(0,0,w,h,['#7d929a','#e8eeee'],.3,seed+2,3);
@@ -339,22 +388,22 @@ function drawEl(e,w,h){
   else s=surface(0,0,w,h,'#dcd6c8',seed);
  } else { /* extras */
   if(t==='washer'||t==='light')s=surface(w*.3,0,w*.4,h,'#3a3e42',seed,true)
-   +`<polygon class="depth-only" points="${f2(w*.5)},${f2(h*.14)} ${f2(-w*.4)},${f2(-h*.55)} ${f2(w*1.4)},${f2(-h*.55)}" fill="#f2d492" opacity=".3"/>`
-   +`<polygon class="depth-only" points="${f2(w*.5)},${f2(h*.86)} ${f2(-w*.4)},${f2(h*1.55)} ${f2(w*1.4)},${f2(h*1.55)}" fill="#f2d492" opacity=".26"/>`;
+   +`<polygon class="depth-only" points="${f2(w*.5)},${f2(h*.14)} ${f2(-w*.4)},${f2(-h*.55)} ${f2(w*1.4)},${f2(-h*.55)}" fill="${ACC||'#f2d492'}" opacity=".3"/>`
+   +`<polygon class="depth-only" points="${f2(w*.5)},${f2(h*.86)} ${f2(-w*.4)},${f2(h*1.55)} ${f2(w*1.4)},${f2(h*1.55)}" fill="${ACC||'#f2d492'}" opacity=".26"/>`;
   else if(t==='downlights'){s=surface(0,0,w,.38,'#3a3e42',seed,true);
-   for(let i=0;i<5;i++){const x=w*(i+.5)/5;s+=`<circle cx="${f2(x)}" cy=".58" r=".3" fill="#f2d492"/><polygon class="depth-only" points="${f2(x)},.72 ${f2(x-1.15)},${h} ${f2(x+1.15)},${h}" fill="#f2d492" opacity=".2"/>`;}}
+   for(let i=0;i<5;i++){const x=w*(i+.5)/5;s+=`<circle cx="${f2(x)}" cy=".58" r=".3" fill="${ACC||'#f2d492'}"/><polygon class="depth-only" points="${f2(x)},.72 ${f2(x-1.15)},${h} ${f2(x+1.15)},${h}" fill="${ACC||'#f2d492'}" opacity=".2"/>`;}}
   else if(t.startsWith('name')||t==='sign'||t==='number')
    s=surface(0,0,w,h,t==='namebrass'?'#b08d57':t==='namestone'?PAL.stone:'#3a3e42',seed,t==='sign')
     +`<text x="${f2(w/2)}" y="${f2(h*.68)}" text-anchor="middle" font-size="${f2(Math.min(1.05,h*.52))}" fill="#fff" font-family="Georgia,serif" letter-spacing=".14">${t==='number'?'27':'RESIDENCE'}</text>`;
-  else if(t.startsWith('column'))s=t==='columntimber'?timberTex(0,0,w,h,PAL.timber,true,seed)
-   :surface(0,0,w,h,t==='columndark'?'#43474b':'#d5d3ca',seed,t==='columndark');
+  else if(t.startsWith('column'))s=sideTop(w,h,.8)+(t==='columntimber'?timberTex(0,0,w,h,PAL.timber,true,seed)
+   :surface(0,0,w,h,t==='columndark'?'#43474b':'#d5d3ca',seed,t==='columndark'));
   else if(t==='fin')s=lines(0,0,w,h,4,true,'#3a3e42',.95,.3)+inkRect(0,0,w,h,'none',.1,seed);
   else if(t==='louvre'||t==='acscreen')s=surface(0,0,w,h,'#9aa0a4',seed)+lines(0,0,w,h,Math.round(h/.6),false,'#33373b',.55,.12);
   else if(t==='car')s=`<path d="M${f2(w*.05)} ${f2(h*.78)} L${f2(w*.14)} ${f2(h*.45)} Q${f2(w*.3)} ${f2(h*.18)} ${f2(w*.52)} ${f2(h*.16)} L${f2(w*.78)} ${f2(h*.2)} Q${f2(w*.94)} ${f2(h*.34)} ${f2(w*.97)} ${f2(h*.78)} Z" fill="#64696e" stroke="${INK}" stroke-width=".12"/>`
    +glassPane(w*.3,h*.24,w*.4,h*.24,seed,false)
    +`<circle cx="${f2(w*.24)}" cy="${f2(h*.8)}" r="${f2(h*.17)}" fill="#22252a"/><circle cx="${f2(w*.78)}" cy="${f2(h*.8)}" r="${f2(h*.17)}" fill="#22252a"/>`;
   else if(t==='person')s=`<circle cx="${f2(w/2)}" cy="${f2(h*.1)}" r="${f2(w*.3)}" fill="#8a7a68"/><path d="M${f2(w/2)} ${f2(h*.2)} L${f2(w/2)} ${f2(h*.58)} M${f2(w/2)} ${f2(h*.58)} L${f2(w*.2)} ${h} M${f2(w/2)} ${f2(h*.58)} L${f2(w*.8)} ${h} M${f2(w/2)} ${f2(h*.32)} L${f2(w*.12)} ${f2(h*.55)} M${f2(w/2)} ${f2(h*.32)} L${f2(w*.88)} ${f2(h*.55)}" stroke="#43474b" stroke-width=".3" fill="none"/>`;
-  else if(t==='lamp')s=`<line x1="${f2(w/2)}" y1="${f2(h*.18)}" x2="${f2(w/2)}" y2="${h}" stroke="#2e3134" stroke-width=".3"/><circle cx="${f2(w/2)}" cy="${f2(h*.12)}" r="${f2(w*.34)}" fill="#f2d492" stroke="${INK}" stroke-width=".09"/>`;
+  else if(t==='lamp')s=`<line x1="${f2(w/2)}" y1="${f2(h*.18)}" x2="${f2(w/2)}" y2="${h}" stroke="#2e3134" stroke-width=".3"/><circle cx="${f2(w/2)}" cy="${f2(h*.12)}" r="${f2(w*.34)}" fill="${ACC||'#f2d492'}" stroke="${INK}" stroke-width=".09"/>`;
   else if(t==='balcplanter'||t==='winbox')s=shrubs(0,0,w,h*.82,seed)+surface(0,h*.62,w,h*.38,'#43474b',seed+2,true);
   else if(t==='bench')s=surface(0,0,w,h*.3,'#c9c7bf',seed)+surface(w*.1,h*.3,w*.14,h*.7,'#a9a79e',seed+2)+surface(w*.76,h*.3,w*.14,h*.7,'#a9a79e',seed+4);
   else if(t==='bike')s=`<circle cx="${f2(w*.22)}" cy="${f2(h*.72)}" r="${f2(h*.26)}" fill="none" stroke="${INK}" stroke-width=".16"/><circle cx="${f2(w*.78)}" cy="${f2(h*.72)}" r="${f2(h*.26)}" fill="none" stroke="${INK}" stroke-width=".16"/><path d="M${f2(w*.22)} ${f2(h*.72)} L${f2(w*.48)} ${f2(h*.34)} L${f2(w*.78)} ${f2(h*.72)} L${f2(w*.4)} ${f2(h*.72)} Z" fill="none" stroke="${INK}" stroke-width=".16"/>`;
@@ -369,15 +418,15 @@ function preset(name,desc,volumes,items){return{name,desc,volumes,
   return{el:e.id,x:a[1],y:a[2],w:a[3]||e.w,h:a[4]||e.h};})};}
 const PRESETS=[
 preset('01 · Casa Bosques — Pin Match','G+1 · timber centre · charcoal garage · stone wall',
- [{x:42,y:35,w:14,h:33,r:'beige'},{x:56,y:31,w:12,h:37,r:'grey'},{x:68,y:19,w:38,h:49,r:'main'}],
- [['Tree Behind Roof',20,18,24,44],['Tree Behind Roof',74,1,38,21],
-  ['Stacked Stone Wall',14,52,28,10],['Planter Shrubs',14,59,28,9],
-  ['Full Height Glass Window',45.2,39.5,8,23],['Fixed Pane Window',58.4,38,6,13],
-  ['Flat Parapet Slab',67.2,16.6,39.6,3.2],['Timber Slat Horizontal',77,22.2,22,22.2],
-  ['Tall Narrow Window',69.6,22.2,6.4,22.2],['Tall Narrow Window',100,22.2,6.4,22.2],
-  ['Horizontal Band Charcoal',68,45.4,38,2.1],['Charcoal Sectional Windows',69.6,49.4,35,18.6],
-  ['Recessed Dark Door',56.6,51,10.4,17],['Entrance Canopy Dark',55.2,49.6,13.2,1.4],
-  ['Deep Fascia Band',56,34.6,12,2.8],['Concrete Pillar',52.8,50,3.2,18],['Concrete Pillar',12.2,51,2.4,17]]),
+ [{x:36,y:32,w:15,h:36,r:'beige'},{x:51,y:28,w:12,h:40,r:'grey'},{x:63,y:16,w:40,h:52,r:'main'}],
+ [['Tree Behind Roof',11,18,20,36],['Tree Behind Roof',70,-1,34,17],
+  ['Stacked Stone Wall',4,50,32,11],['Planter Shrubs',4,58,32,10],
+  ['Full Height Glass Window',39.2,37,8.5,24],['Fixed Pane Window',53.4,35,6,14],
+  ['Flat Parapet Slab',62.2,13.6,41.6,3.2],['Timber Slat Horizontal',72,20,23,23],
+  ['Tall Narrow Window',64.6,20,6.6,23],['Tall Narrow Window',95.6,20,6.6,23],
+  ['Horizontal Band Charcoal',63,44,40,2.1],['Charcoal Sectional Windows',64.6,48,36.8,20],
+  ['Recessed Dark Door',51.6,49,10.4,19],['Entrance Canopy Dark',50,47.6,13.2,1.4],
+  ['Deep Fascia Band',51,31.6,12,2.8],['Concrete Pillar',47.8,48,3.2,20],['Concrete Pillar',2.2,49,2.4,19]]),
 preset('02 · Timber Cube G+1','G+1 · no garage · garden front',
  [{x:28,y:24,w:52,h:44,r:'main'},{x:80,y:32,w:18,h:36,r:'beige'}],
  [['Tree Canopy Large',6,20,13,24],['Flat Parapet Slab',27,21.6,54,3],
@@ -446,13 +495,13 @@ function loadPreset(i){const p=PRESETS[i];
  state={preset:i,name:p.name,volumes:JSON.parse(JSON.stringify(p.volumes)),
   items:p.items.map(a=>({uid:uid++,...a,flip:false})),pal:0,depth:true};
  sel=null;save();render();}
-function save(){try{localStorage.setItem('popfacade-v42',JSON.stringify(state));$('#saveState').textContent='Autosaved';}catch(e){}}
+function save(){try{localStorage.setItem('popfacade-v43',JSON.stringify(state));$('#saveState').textContent='Autosaved';}catch(e){}}
 function snapshot(){undoStack.push(JSON.stringify(state));if(undoStack.length>60)undoStack.shift();redoStack=[];}
 
 /* ---------- scene SVG ---------- */
 function sceneSVG(forExport){
- const pal=PALETTES[state.pal];PAL=pal;CLIP=0;CLIPSEQ++;DETAIL=1;
- let s=`<svg id="scene" viewBox="-8 -17 136 114" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Elevation">`;
+ const pal=PALETTES[state.pal];PAL=pal;CLIP=0;CLIPSEQ++;DETAIL=1;DEPTH=state.depth;
+ let s=`<svg id="scene" viewBox="-4 -7 128 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Elevation">`;
  s+=`<defs>
   <filter id="inkw" x="-3%" y="-3%" width="106%" height="106%">
    <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="7" result="n"/>
@@ -461,17 +510,17 @@ function sceneSVG(forExport){
   <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
    <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.46  0 0 0 0 0.45  0 0 0 0.05 0"/></filter>
  </defs>`;
- s+=`<rect x="-8" y="-17" width="136" height="114" fill="#fdfcfa"/><rect x="-8" y="-17" width="136" height="114" filter="url(#paper)"/>`;
+ s+=`<rect x="-4" y="-7" width="128" height="100" fill="#fdfcfa"/><rect x="-4" y="-7" width="128" height="100" filter="url(#paper)"/>`;
  /* grey watercolour washes behind the building + splatter, like the pin */
  s+=`<g filter="url(#washblur)">`
-  +`<path d="${blobPath(60,17,27,10,11,.55)}" fill="#c3c7c9" opacity=".26"/>`
+  +`<path d="${blobPath(56,14,28,10,11,.55)}" fill="#c3c7c9" opacity=".26"/>`
   +`<path d="${blobPath(42,13,19,8,23,.55)}" fill="#d2d5d6" opacity=".4"/>`
   +`<path d="${blobPath(78,15,17,8,37,.55)}" fill="#bcc2c0" opacity=".3"/>`
-  +`<path d="${blobPath(18,36,10,8,41,.65)}" fill="#ccd0d1" opacity=".38"/>`
+  +`<path d="${blobPath(14,32,10,8,41,.65)}" fill="#ccd0d1" opacity=".38"/>`
   +`<path d="${blobPath(103,30,13,9,53,.6)}" fill="#d4d7d5" opacity=".34"/>`
   +`<path d="${blobPath(24,47,10,6,67,.6)}" fill="#c9cdce" opacity=".45"/>`
   +`<path d="${blobPath(66,10,7,3.6,71,.6)}" fill="#9db3ad" opacity=".35"/>`+`<path d="${blobPath(38,24,15,8,79,.65)}" fill="#b4b9bb" opacity=".4"/>`+`<path d="${blobPath(70,26,14,7,83,.65)}" fill="#c9cccb" opacity=".45"/>`+`<path d="${blobPath(20,28,8,6,89,.65)}" fill="#d8dbda" opacity=".55"/></g>`;
- {const R=rng(99);let sp='';for(let i=0;i<34;i++){const a=R()*Math.PI*2;sp+=`<path d="${blobPath(57+Math.cos(a)*(24+R()*16),19+Math.sin(a)*(8+R()*7),3+R()*7,2+R()*4,600+i*11,.65)}" fill="#b9bdbc" opacity="${f2(.05+R()*.1)}"/>`;}
+ {const R=rng(99);let sp='';for(let i=0;i<34;i++){const a=R()*Math.PI*2;sp+=`<path d="${blobPath(54+Math.cos(a)*(24+R()*16),16+Math.sin(a)*(8+R()*7),3+R()*7,2+R()*4,600+i*11,.65)}" fill="#b9bdbc" opacity="${f2(.05+R()*.1)}"/>`;}
   for(let i=0;i<70;i++){const left=R()>.35;
    const cx=left?2+R()*26:88+R()*30, cy=30+R()*34;
    sp+=`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(.08+R()*.34)}" fill="#8b9297" opacity="${f2(.25+R()*.5)}"/>`;}
@@ -480,37 +529,39 @@ function sceneSVG(forExport){
  /* trees behind volumes */
  state.items.filter(it=>{const e=byId(it.el);return e&&e.kind==='bound'&&/tree/.test(e.v.t||'');})
   .forEach(it=>{const e=byId(it.el);
-   s+=`<g class="el" data-uid="${it.uid}" transform="translate(${it.x} ${it.y})">${drawEl(e,it.w,it.h)}</g>`;});
+   s+=`<g class="el" data-uid="${it.uid}" opacity=".88" transform="translate(${it.x} ${it.y})">${drawEl(e,it.w,it.h,it.colors)}</g>`;});
  /* pop: strong contact shadow so building lifts off paper */
  if(state.depth)s+=`<g class="depth-only"><path d="${blobPath(60,69.2,52,2.6,901,.35)}" fill="#20262b" opacity=".34"/><path d="${blobPath(60,68.4,44,1.7,917,.35)}" fill="#14181c" opacity=".3"/></g>`;
  /* volumes: washed render, shaded side face, ink edge */
  state.volumes.forEach((v,vi)=>{const fill={main:pal.main,beige:pal.beige,grey:pal.grey}[v.r]||pal.main;
-  if(state.depth)s+=`<polygon class="depth-only" points="${v.x+v.w},${v.y} ${f2(v.x+v.w+2.4)},${f2(v.y-1.7)} ${f2(v.x+v.w+2.4)},${f2(v.y+v.h-1.7)} ${v.x+v.w},${v.y+v.h}" fill="#596168" opacity=".78"/>`
-   +`<polygon class="depth-only" points="${v.x},${v.y} ${f2(v.x+2.4)},${f2(v.y-1.7)} ${f2(v.x+v.w+2.4)},${f2(v.y-1.7)} ${v.x+v.w},${v.y}" fill="#e8e6df" opacity=".9"/>`;
+  if(state.depth)s+=`<polygon class="depth-only" points="${v.x+v.w},${v.y} ${f2(v.x+v.w+3.4)},${f2(v.y-2.3)} ${f2(v.x+v.w+3.4)},${f2(v.y+v.h-2.3)} ${v.x+v.w},${v.y+v.h}" fill="#525a61" opacity=".88"/>`
+   +`<polygon class="depth-only" points="${v.x},${v.y} ${f2(v.x+3.4)},${f2(v.y-2.3)} ${f2(v.x+v.w+3.4)},${f2(v.y-2.3)} ${v.x+v.w},${v.y}" fill="#e2dfd5" opacity=".95"/>`
+   +`<polygon class="depth-only" points="${v.x+v.w},${v.y} ${f2(v.x+v.w+3.4)},${f2(v.y-2.3)} ${f2(v.x+v.w+3.4)},${f2(v.y+v.h-2.3)} ${v.x+v.w},${v.y+v.h}" fill="none" stroke="#1e2226" stroke-width=".12"/>`;
   s+=surface(v.x,v.y,v.w,v.h,fill,200+vi*17);
   s+=`<rect x="${v.x}" y="${v.y}" width="${f2(Math.min(2.2,v.w*.08))}" height="${v.h}" fill="#1e2226" opacity=".2"/>`;});
  /* items */
  state.items.forEach(it=>{const e=byId(it.el);if(!e||(e.kind==='bound'&&/tree/.test(e.v.t||'')))return;
   s+=`<g class="el${sel===it.uid&&!forExport?' sel':''}" data-uid="${it.uid}" transform="translate(${it.x} ${it.y})${it.flip?` translate(${it.w} 0) scale(-1 1)`:''}">`;
-  if(state.depth&&['win','door','gate','panel','roof'].includes(e.kind))
-   s+=`<rect class="depth-only" x=".8" y="1.05" width="${it.w}" height="${it.h}" fill="#14181c" opacity=".3"/>`;
-  s+=drawEl(e,it.w,it.h);
+  if(state.depth&&['win','door','gate','panel','roof','bound','extra'].includes(e.kind))
+   s+=castShadow(it.w,it.h,e.kind==='roof'?1.7:1.15,e.kind==='roof'?2.1:1.5,e.kind==='roof'?.3:.24);
+  s+=drawEl(e,it.w,it.h,it.colors);
   s+=`</g>`;});
  /* diagonal sun shadows like pin (stone/beige/entrance) */
- if(state.depth)s+=`<g class="depth-only" opacity=".42"><polygon points="34,52 44,52 42,68 28,68" fill="#2c343a"/><polygon points="45,39 53,39 49,62 43,62" fill="#2c343a" opacity=".55"/><polygon points="68,19 72,19 70,68 68,68" fill="#2c343a" opacity=".5"/></g>`;
+ if(state.depth)s+=`<g class="depth-only" opacity=".3"><polygon points="26,50 36,50 33,68 18,68" fill="#2c343a"/><polygon points="42,36 49,36 45,62 38,62" fill="#2c343a" opacity=".5"/><polygon points="63,16 66.5,16 65,68 63,68" fill="#2c343a" opacity=".45"/></g>`;
  /* pavement + ground ink line */
  s+=`<rect x="5" y="68" width="110" height="5.2" fill="#d6d3cb"/>`
   +washIn(5,68,110,5.2,['#b9bcba','#ffffff','#9aa0a2'],.3,301,7);
  for(let i=0;i<7;i++){const jx=6+i*17;
   s+=`<line x1="${jx}" y1="73.2" x2="${jx+4.6}" y2="68.2" stroke="#7d8280" stroke-width=".13" opacity=".85"/>`;}
- s+=`<line x1="5" y1="68" x2="115" y2="68" stroke="${INK}" stroke-width=".2"/>`
+ s+=`<rect x="5" y="73.2" width="110" height="1.7" fill="#b3b0a6"/>`
+  +`<line x1="5" y1="68" x2="115" y2="68" stroke="${INK}" stroke-width=".2"/>`
   +`<line x1="5" y1="73.2" x2="115" y2="73.2" stroke="${INK}" stroke-width=".16"/>`;
  s+=`</g>`;
  /* reflection wash below pavement — the pin's signature puddle of grey */
  s+=`<g filter="url(#washblur)">`
-  +`<path d="${blobPath(58,78.5,52,4.6,401,.58)}" fill="#b7bbbc" opacity=".6"/>`
-  +`<path d="${blobPath(34,79.5,26,3.8,419,.5)}" fill="#c9cccb" opacity=".65"/>`
-  +`<path d="${blobPath(86,79,24,3.6,433,.5)}" fill="#aeb4b5" opacity=".5"/>`
+  +`<path d="${blobPath(56,78.5,50,4.4,401,.58)}" fill="#b7bbbc" opacity=".42"/>`
+  +`<path d="${blobPath(32,79.5,25,3.6,419,.5)}" fill="#c9cccb" opacity=".45"/>`
+  +`<path d="${blobPath(84,79,23,3.4,433,.5)}" fill="#aeb4b5" opacity=".36"/>`
   +`<path d="${blobPath(58,76.2,44,2.2,449,.5)}" fill="#d4d7d6" opacity=".7"/></g>`;
  {const R=rng(461);let dr='';
   for(let i=0;i<14;i++){dr+=`<path d="${blobPath(14+R()*92,77.5+R()*3.4,7+R()*13,1.8+R()*1.8,500+i*13,.6)}" fill="#9aa0a2" opacity="${f2(.16+R()*.26)}"/>`;}
@@ -520,7 +571,7 @@ function sceneSVG(forExport){
  const sit=state.items.find(i=>i.uid===sel);
  if(sit&&!forExport)s+=`<g transform="translate(${sit.x} ${sit.y})"><rect class="sel-frame" x="-.7" y="-.7" width="${f2(sit.w+1.4)}" height="${f2(sit.h+1.4)}"/>
   <g class="grip" data-grip="se"><circle cx="${f2(sit.w+.7)}" cy="${f2(sit.h+.7)}" r="2.8" fill="transparent"/><circle cx="${f2(sit.w+.7)}" cy="${f2(sit.h+.7)}" r="1.1" fill="#fff" stroke="#1D4ED8" stroke-width=".3"/></g></g>`;
- if(!state.depth)s=s.replace(/class="depth-only"[^>]*?\/>/g,m=>m.replace('/>',' opacity="0"/>'));
+ if(!state.depth)s=s.replace(/<[^>]*class="depth-only"[^>]*\/>/g,'');
  return s+'</svg>';
 }
 function render(){$('#stage').innerHTML=sceneSVG(false);
@@ -530,7 +581,7 @@ function render(){$('#stage').innerHTML=sceneSVG(false);
  renderLayers();renderInspector();bindStage();}
 
 /* ---------- library / presets / layers / inspector ---------- */
-function thumb(e){PAL=PALETTES[state?state.pal:0];DETAIL=0;CLIP=0;CLIPSEQ++;const out=(()=>{
+function thumb(e){PAL=PALETTES[state?state.pal:0];DETAIL=0;DEPTH=true;CLIP=0;CLIPSEQ++;const out=(()=>{
  const vb=`-1 -1 ${e.w+2} ${e.h+2}`;
  return `<svg class="lib-thumb" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><rect x="-1" y="-1" width="${e.w+2}" height="${e.h+2}" fill="#fdfcfa"/>${drawEl(e,e.w,e.h)}</svg>`;})();DETAIL=1;return out;}
 function renderLibrary(filter=''){
@@ -554,6 +605,19 @@ function renderLayers(){
   return `<button class="layer-item${sel===it.uid?' sel':''}" data-layer="${it.uid}"><span>${esc(e?e.name:it.el)}</span></button>`;}).join('')||'<p class="hint">No elements yet.</p>';
  $$('#layerList [data-layer]').forEach(b=>b.onclick=()=>{sel=+b.dataset.layer;render();});}
 function cur(){return state.items.find(i=>i.uid===sel);}
+const SWATCHES=['#f4f1ea','#e6e1d6','#cdbb9e','#b0825a','#8a5a36','#9aa0a3','#6e7a83','#2b2f33','#55684c','#7d8a6e','#a8574a','#44586e','#c2a15a','#ffffff','#20252a','#d9c7a7'];
+function partsFor(e){const t=e.v.t||'',P=PALETTES[state?state.pal:0];
+ const main={win:'Sill',door:'Door leaf',gate:'Gate / garage',panel:'Panel',roof:'Slab / roof',bound:'Wall / foliage',extra:'Main'}[e.kind];
+ const parts=[{key:'main',label:main,def:e.kind==='win'?'#d8d6cf':/timber|screen|strip/.test(t)?P.timber:/stone/.test(t)?P.stone:/tree|shrub|hedge|grass|palm/.test(t)?'#55684c':e.kind==='door'||e.kind==='gate'?P.dark:P.main}];
+ if(e.kind==='win')parts.push({key:'frame',label:'Frame',def:'#1e2226'},{key:'glass',label:'Glass',def:'#eef0ee'},{key:'accent',label:'Accent pane',def:'#23282d'});
+ else if(e.kind==='door')parts.push({key:'frame',label:'Frame',def:'#1e2226'},{key:'glass',label:'Glass',def:'#eef0ee'},{key:'accent',label:'Handle / accent',def:'#cfd2d0'});
+ else if(e.kind==='gate')parts.push({key:'accent',label:'Windows / accent',def:'#f2f3f1'},{key:'glass',label:'Glass',def:'#eef0ee'});
+ else if(e.kind==='panel'){parts.push({key:'accent',label:'Bevel / accent',def:'#3a2a18'});if(t==='glass'||t==='frost')parts.push({key:'glass',label:'Glass',def:'#eef0ee'},{key:'frame',label:'Frame',def:'#1e2226'});}
+ else if(e.kind==='roof'){parts.push({key:'accent',label:'Cap / side face',def:'#dcdad2'});if(/rail|skylight/.test(t))parts.push({key:'glass',label:'Glass',def:'#eef0ee'},{key:'frame',label:'Frame',def:'#1e2226'});}
+ else if(e.kind==='bound')parts.push({key:'accent',label:/planter|shrubs|cube/.test(t)?'Foliage':'Cap / accent',def:/planter|shrubs|cube/.test(t)?'#55684c':'#dcdad2'});
+ else parts.push({key:'accent',label:'Glow / accent',def:'#f2d492'});
+ return parts;}
+function renderStageOnly(){$('#stage').innerHTML=sceneSVG(false);bindStage();}
 function renderInspector(){const it=cur(),box=$('#inspBody');
  if(!it){box.innerHTML='<p class="hint">Tap an element on the elevation, or add one from Elements · 200. Drag to move, drag the blue grip to resize.</p>';return;}
  const e=byId(it.el);
@@ -561,20 +625,42 @@ function renderInspector(){const it=cur(),box=$('#inspBody');
   <label>Width ft <span class="val">${it.w.toFixed(1)}</span><input id="insW" type="range" min="1" max="60" step="0.5" value="${it.w}"></label>
   <label>Height ft <span class="val">${it.h.toFixed(1)}</span><input id="insH" type="range" min="0.8" max="40" step="0.5" value="${it.h}"></label>
   <div class="row"><button id="flipBtn">⇋ Flip</button><button id="dupBtn">Duplicate</button></div>
-  <div class="row"><button id="frontBtn">Bring front</button><button id="delBtn">Delete</button></div>`;
+  <div class="row"><button id="frontBtn">Bring front</button><button id="delBtn">Delete</button></div>
+  <div class="col-head"><strong>Colours</strong><button id="colReset">Reset all</button></div>
+  <p class="hint">Per-part colour — tap a swatch, pick, or type hex. Custom colours stay when colourways change.</p>
+  ${partsFor(e).map(pt=>{const val=(it.colors&&it.colors[pt.key])||pt.def;return `
+   <div class="col-row" data-part="${pt.key}">
+    <label>${pt.label}</label>
+    <input type="color" class="col-pick" data-col="${pt.key}" value="${val}" aria-label="${pt.label} colour">
+    <input type="text" class="col-hex" data-hex="${pt.key}" value="${val}" maxlength="7" spellcheck="false" aria-label="${pt.label} hex">
+    <button class="col-clear" data-clear="${pt.key}" title="Reset ${pt.label}">↺</button>
+    <div class="swatches">${SWATCHES.map(c=>`<button class="sw${c===val?' sel':''}" data-sw="${pt.key}:${c}" style="background:${c}" title="${c}" aria-label="Use ${c}"></button>`).join('')}</div>
+   </div>`;}).join('')}`;
  $('#insW').oninput=ev=>{it.w=+ev.target.value;save();render();};
  $('#insH').oninput=ev=>{it.h=+ev.target.value;save();render();};
  $('#flipBtn').onclick=()=>{snapshot();it.flip=!it.flip;save();render();};
- $('#dupBtn').onclick=()=>{snapshot();const c={...it,uid:uid++,x:it.x+2,y:it.y+2};state.items.push(c);sel=c.uid;save();render();};
+ $('#dupBtn').onclick=()=>{snapshot();const c={...it,uid:uid++,x:it.x+2,y:it.y+2,colors:it.colors?{...it.colors}:undefined};state.items.push(c);sel=c.uid;save();render();};
  $('#frontBtn').onclick=()=>{snapshot();state.items=state.items.filter(i=>i!==it);state.items.push(it);save();render();};
- $('#delBtn').onclick=()=>{snapshot();state.items=state.items.filter(i=>i!==it);sel=null;save();render();};}
+ $('#delBtn').onclick=()=>{snapshot();state.items=state.items.filter(i=>i!==it);sel=null;save();render();};
+ const setCol=(key,val)=>{it.colors=it.colors||{};it.colors[key]=val;save();renderStageOnly();
+  const hx=$(`[data-hex="${key}"]`),pk=$(`[data-col="${key}"]`);
+  if(hx)hx.value=val;if(pk)pk.value=val;
+  $$(`[data-sw^="${key}:"]`).forEach(b=>b.classList.toggle('sel',b.dataset.sw===key+':'+val));};
+ $$('.col-pick').forEach(inp=>{inp.onfocus=()=>snapshot();
+  inp.oninput=()=>setCol(inp.dataset.col,inp.value);});
+ $$('.col-hex').forEach(inp=>{inp.onfocus=()=>snapshot();
+  inp.onchange=()=>{let v=inp.value.trim();if(v[0]!=='#')v='#'+v;
+   if(/^#[0-9a-fA-F]{6}$/.test(v))setCol(inp.dataset.hex,v.toLowerCase());else inp.value=(it.colors&&it.colors[inp.dataset.hex])||'#000000';};});
+ $$('.sw').forEach(b=>b.onclick=()=>{snapshot();const [k,v]=b.dataset.sw.split(':');setCol(k,v);});
+ $$('.col-clear').forEach(b=>b.onclick=()=>{snapshot();if(it.colors)delete it.colors[b.dataset.clear];save();render();});
+ const cr=$('#colReset');if(cr)cr.onclick=()=>{snapshot();it.colors={};save();render();};}
 function addElement(id){const e=byId(id);snapshot();
  const it={uid:uid++,el:id,x:52-e.w/2,y:44-e.h/2,w:e.w,h:e.h,flip:false};
  state.items.push(it);sel=it.uid;save();render();closeSheets();}
 
 /* ---------- drag + grip ---------- */
 function svgPoint(ev){const svg=$('#scene'),r=svg.getBoundingClientRect();
- return{x:-8+(ev.clientX-r.left)/r.width*136,y:-17+(ev.clientY-r.top)/r.height*114};}
+ return{x:-4+(ev.clientX-r.left)/r.width*128,y:-7+(ev.clientY-r.top)/r.height*100};}
 function bindStage(){const svg=$('#scene');if(!svg)return;
  svg.addEventListener('pointerdown',ev=>{
   const grip=ev.target.closest('[data-grip]'),g=ev.target.closest('g.el');
@@ -599,15 +685,15 @@ function openColourways(){const keep=state.pal;
  state.pal=keep;$('#colourwayModal').hidden=false;
  $$('#cwGrid [data-cw]').forEach(b=>b.onclick=()=>{snapshot();state.pal=+b.dataset.cw;
   $('#colourwayModal').hidden=true;save();render();});}
-function exportPNG(){const svg=sceneSVG(true).replace('<svg ','<svg width="1920" height="1608" ');
- const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1608;
-  c.getContext('2d').drawImage(img,0,0,1920,1608);
-  const a=document.createElement('a');a.download='popfacade-v42-elevation.png';a.href=c.toDataURL('image/png');a.click();};
+function exportPNG(){const svg=sceneSVG(true).replace('<svg ','<svg width="1920" height="1500" ');
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1500;
+  c.getContext('2d').drawImage(img,0,0,1920,1500);
+  const a=document.createElement('a');a.download='popfacade-v43-elevation.png';a.href=c.toDataURL('image/png');a.click();};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 
 /* ---------- init ---------- */
 function init(){
- let restored=null;try{restored=JSON.parse(localStorage.getItem('popfacade-v42'));}catch(e){}
+ let restored=null;try{restored=JSON.parse(localStorage.getItem('popfacade-v43'));}catch(e){}
  if(restored&&restored.items&&restored.volumes){state=restored;uid=Math.max(1,...state.items.map(i=>i.uid+1));}
  else loadPreset(0);
  renderPresets();renderLibrary();render();
@@ -631,7 +717,7 @@ function init(){
   volumes:[{x:34,y:22,w:52,h:46,r:'main'}],items:[],pal:0,depth:true};sel=null;save();render();closeSheets();};
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z')$('#undoBtn').click();
   if((e.key==='Delete'||e.key==='Backspace')&&cur()&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))$('#delBtn')?.click();});
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=4.2').catch(()=>{});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=4.3').catch(()=>{});
  window.__pop={EL,PRESETS,get state(){return state},loadPreset};
 }
 document.addEventListener('DOMContentLoaded',init);
