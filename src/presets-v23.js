@@ -1,4 +1,4 @@
-// PopFacade v3.5 — ALL 524 presets revised with the new design elements.
+// PopFacade v3.6 — ALL 524 presets revised with the new design elements.
 // v3.5 audit (qa-v35/audit-before.json): presets used only 82 of 5,000
 // elements (1.6%), every one an Original — ZERO from hand-drawn
 // Batches 1-11. The same slab/portal/washer/planter/hedge repeated in
@@ -17,7 +17,7 @@
 // Curated presets keep their hero element on the top floor / ground and
 // draw every other floor/role from the new catalogue. Names/order/seeds
 // of the 500 generated presets unchanged; compositions changed honestly.
-import {ELEMENTS} from './elements/registry.js?v=3.5';
+import {ELEMENTS} from './elements/registry.js?v=3.6';
 
 export const GROUND_Y=28.7;
 // Must match building() in app.js.
