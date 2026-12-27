@@ -1,0 +1,163 @@
+{
+ "version": "v3.5",
+ "elements": 5000,
+ "hand": 5000,
+ "param": 0,
+ "presets": 524,
+ "uniqueNames": 524,
+ "uniqueHashes": 524,
+ "uniqueElementsUsed": 3503,
+ "usagePct": 70.1,
+ "totalPlacements": 15137,
+ "unknown": 0,
+ "variant": 0,
+ "grassNamedPlacements": 0,
+ "perCatPlacements": {
+  "Signature": 860,
+  "Extras": 2109,
+  "Structural & Projections": 2272,
+  "Railings & Parapet": 1706,
+  "Windows": 2645,
+  "Cladding & Panels": 2659,
+  "Gates & Compound": 633,
+  "Roof & Terrace": 582,
+  "Balconies": 1291,
+  "Doors": 380
+ },
+ "perCatUnique": {
+  "Signature": 319,
+  "Extras": 278,
+  "Structural & Projections": 237,
+  "Railings & Parapet": 291,
+  "Windows": 626,
+  "Cladding & Panels": 524,
+  "Gates & Compound": 244,
+  "Roof & Terrace": 231,
+  "Balconies": 556,
+  "Doors": 197
+ },
+ "perBatchPlacements": {
+  "Original": 1970,
+  "Batch 3": 1313,
+  "Batch 10": 1295,
+  "Batch 5": 1498,
+  "Batch 8": 1116,
+  "Batch 9": 1144,
+  "Batch 6": 1243,
+  "Batch 2": 1604,
+  "Batch 7": 1072,
+  "Batch 1": 769,
+  "Batch 4": 1339,
+  "Batch 11": 774
+ },
+ "perBatchUnique": {
+  "Original": 67,
+  "Batch 3": 338,
+  "Batch 10": 328,
+  "Batch 5": 358,
+  "Batch 8": 338,
+  "Batch 9": 306,
+  "Batch 6": 341,
+  "Batch 2": 384,
+  "Batch 7": 310,
+  "Batch 1": 176,
+  "Batch 4": 335,
+  "Batch 11": 222
+ },
+ "topRepeats": [
+  [
+   "floating-slab-brow",
+   1299
+  ],
+  [
+   "parapet-cap-light-slot",
+   407
+  ],
+  [
+   "pergola-raft",
+   40
+  ],
+  [
+   "solar-panel-array",
+   39
+  ],
+  [
+   "arched-navy-tile-panel",
+   30
+  ],
+  [
+   "sculpted-wave-parapet",
+   28
+  ],
+  [
+   "porthole-louver-vent",
+   25
+  ],
+  [
+   "air-brick-vent-cluster",
+   23
+  ],
+  [
+   "perforated-vent-drum",
+   21
+  ],
+  [
+   "pixel-dot-matrix-light-panel",
+   19
+  ],
+  [
+   "perforated-brass-screen-window",
+   19
+  ],
+  [
+   "laser-cut-arabesque-panel",
+   18
+  ],
+  [
+   "keypad-entry-panel-post",
+   18
+  ],
+  [
+   "ajanta-fresco-panels",
+   18
+  ],
+  [
+   "branching-steel-column",
+   18
+  ]
+ ],
+ "curated": {
+  "n": 24,
+  "min": 16,
+  "avg": 25.1,
+  "max": 41,
+  "avgUniq": 24,
+  "overlapPresets": 0,
+  "overlapPairs": 0,
+  "distort": 0,
+  "oob": 0,
+  "noRoof": 0,
+  "noGround": 0,
+  "maxColours": 7,
+  "avgColours": 6.2
+ },
+ "generated": {
+  "n": 500,
+  "min": 16,
+  "avg": 29.1,
+  "max": 42,
+  "avgUniq": 27.5,
+  "overlapPresets": 0,
+  "overlapPairs": 0,
+  "distort": 0,
+  "oob": 0,
+  "noRoof": 0,
+  "noGround": 0,
+  "maxColours": 8,
+  "avgColours": 6.4
+ },
+ "worstOverlap": [],
+ "worstDistort": [],
+ "overlapPairTypes": [],
+ "distortTypes": []
+}
