@@ -141,7 +141,7 @@ aside select optgroup{background:#1e1e28;color:#ff7ab8}
 #catChips .chip{flex:0 0 auto;min-height:40px;padding:7px 12px;font-size:12px;background:#1e1e28;color:#fff;border:1px solid #333344}
 #catChips .chip.new{border-color:#7a2e5a;color:#ffd1e6}
 #catChips .chip.on{background:#ff2e88;color:#fff;border-color:#ff2e88}
-/* v2.1 library organisation — Facade Studio tabs + category accordion */
+/* v2.2 library organisation — Facade Studio tabs + category accordion */
 #leftTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;position:sticky;top:-14px;z-index:5;background:#111116;padding:8px 0}
 #leftTabs button{min-height:48px;background:#1e1e28;color:#fff;border:1px solid #333344;font-size:13px}
 #leftTabs button.on{background:#ff2e88;border-color:#ff2e88;color:#fff}
@@ -151,6 +151,13 @@ aside select optgroup{background:#1e1e28;color:#ff7ab8}
 #libControls button.on{background:#3a2a12;border-color:#c9a86a;color:#ffd9a0}
 .lib-cat{border:1px solid #333344;border-radius:12px;overflow:hidden;margin:8px 0;background:#17171f}
 .lib-cat.collection{border-color:#4a2440}
+.lib-cat.essentials{border:2px solid #ff2e88;box-shadow:0 0 0 1px #ffd1e6 inset}
+.lib-cat.essentials .lib-cat-head{background:linear-gradient(90deg,#3a1024,#2a1622);min-height:56px}
+.lib-cat.essentials .lib-cat-label{color:#ffd1e6}
+.lib-ess-note{margin:0;padding:10px 12px 2px;font-size:12px;line-height:1.55;color:#c9c2d4}
+.lib-subhead{display:flex;align-items:center;gap:8px;padding:10px 12px 0;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#ff7ab8}
+.lib-subhead span{font-family:ui-monospace,monospace;font-size:11px;color:#ffd1e6;background:#111116;border:1px solid #4a2440;border-radius:999px;padding:1px 8px}
+.lib-why{font-size:10.5px;font-weight:700;line-height:1.35;color:#ffd9a0;background:#2c2113;border:1px solid #6a5320;border-radius:8px;padding:3px 7px}
 .lib-cat-head{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;text-align:left;background:#1e1e28;color:#fff;border:none;border-radius:0;padding:10px 12px;font-size:14px}
 .lib-cat-head:hover{background:#2a1622;transform:none}
 .lib-chev{color:#ff7ab8;font-size:16px;flex:0 0 auto}
