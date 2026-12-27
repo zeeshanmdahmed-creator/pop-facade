@@ -23,7 +23,7 @@
 //  - Items are placed in FINAL sheet coordinates (no vertical squash).
 // Names/IDs of the 500 generated presets are unchanged; compositions (and
 // therefore hashes) changed honestly in v2.3.
-import {ELEMENTS} from './elements/registry.js?v=3.3';
+import {ELEMENTS} from './elements/registry.js?v=3.4';
 
 export const GROUND_Y=28.7;
 // Must match building() in app.js.
