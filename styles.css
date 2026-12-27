@@ -136,3 +136,8 @@ button,.toolbar select,aside input,aside select{touch-action:manipulation}
 #libCount,#presetCount{margin:6px 0;line-height:1.5}
 #libMore,#presetMore{justify-content:center;color:#ff7ab8;font-weight:800}
 aside select optgroup{background:#1e1e28;color:#ff7ab8}
+/* v2.0 category chips — core + approved new, bottom-sheet friendly */
+#catChips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 0 4px;scrollbar-width:thin}
+#catChips .chip{flex:0 0 auto;min-height:40px;padding:7px 12px;font-size:12px;background:#1e1e28;color:#fff;border:1px solid #333344}
+#catChips .chip.new{border-color:#7a2e5a;color:#ffd1e6}
+#catChips .chip.on{background:#ff2e88;color:#fff;border-color:#ff2e88}
