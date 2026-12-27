@@ -1,0 +1,2 @@
+# PopFacade v3.4 QA — FINAL Batch 11 hand-drawn (333) = 5,000/5,000
+Hand-drawn 5,000/5,000 (100%), parametric 0. UI: "Parametric: None left", progress "all 5,000 are hand-drawn". Final max near-dup 0.636, unique geometry, no grass/green in new batches, Grass Off default. Presets/Essentials hand-drawn only, browser QA 0 errors iPad portrait/landscape no overflow. Contact contact-batch11.svg. Headless only — not Zeeshan device verdict.
