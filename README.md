@@ -1,3 +1,15 @@
+# PopFacade v3.5 — ALL 524 presets revised with new design elements
+Before: presets used only 82/5,000 elements (1.6%), all Originals, zero
+from Batches 1-11, grass-named placements 1,293. After: **3,503 distinct
+elements (70.1%)** across presets, all 10 categories, Original + Batches
+1-11, every role (frame/balcony/window/clad/tie/railing/vent/roof/gate/
+door/shutter/washer/lantern/totem) drawn from the new hand-drawn
+catalogue by deterministic stratified picking; curated heroes pinned top
+floor/ground. 524 unique compositions, min 16 elements, overlap 0,
+distortion 0, out-of-bounds 0, grass-named 0, Grass Off default.
+QA + before/after contact sheets: qa-v35/. Headless only; Zeeshan iPad
+verdict pending — not claimed premium/device-approved.
+
 # PopFacade v2.4 — Batch 1 hand-drawn (240) + Grass toggle
 Zeeshan rejected parametric elements. Batch 1: 240 individually authored
 hand-drawn elements (no grass), hand-drawn total 347/5,000 (6.9%),
