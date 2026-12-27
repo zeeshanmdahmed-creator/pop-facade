@@ -191,3 +191,143 @@ aside select optgroup{background:#1e1e28;color:#ff7ab8}
 
 @media(max-width:1180px){#leftTabs{grid-template-columns:repeat(4,1fr)}#leftTabs button{font-size:13px;padding:8px 4px}}
 @media(max-width:640px){#leftTabs{grid-template-columns:1fr 1fr}}
+
+/* v3.6 — Facade Studio Pro design language (theme only; Pop elements unique)
+   Tokens matched from Facade src: bg #E9ECF1, white panels, slate-200 borders,
+   primary #1D4ED8 / hover #1E40AF, slate text, Plus Jakarta Sans + IBM Plex Mono,
+   rounded-md (6px) controls, 11px uppercase section headings, subtle shadows. */
+:root{--fs-bg:#E9ECF1;--fs-panel:#fff;--fs-border:#e2e8f0;--fs-border2:#cbd5e1;
+--fs-ink:#0f172a;--fs-text:#334155;--fs-muted:#64748b;--fs-faint:#94a3b8;
+--fs-blue:#1D4ED8;--fs-blue-d:#1E40AF;--fs-soft:#f8fafc;--fs-soft2:#f1f5f9;
+--fs-shadow:0 1px 2px rgba(15,23,42,.03)}
+body{font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--fs-bg);color:var(--fs-ink)}
+header{background:#fff;color:var(--fs-ink);border-bottom:1px solid var(--fs-border);box-shadow:var(--fs-shadow);padding:6px 12px;min-height:44px}
+.logo{gap:8px}.mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(180deg,#1D4ED8 0 26%,#fff 26% 38%,#334155 38% 62%,#fff 62% 74%,#94a3b8 74%);box-shadow:inset 0 0 0 1px var(--fs-border2)}
+h1{font-size:13px;font-weight:600;letter-spacing:-.01em;color:var(--fs-ink)}h1 span{color:var(--fs-blue)}
+.logo p{font-size:10px;letter-spacing:.02em;color:var(--fs-faint);font-weight:500;text-transform:none}
+.save{color:#059669;font-size:11px;font-weight:600}
+button{border:1px solid var(--fs-border);background:#fff;color:var(--fs-text);font-weight:500;border-radius:6px;padding:6px 10px;font-size:12px;font-family:inherit;transition:background .15s,border-color .15s,color .15s}
+button:hover{transform:none;background:var(--fs-soft2);color:var(--fs-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(29,78,216,.35);border-color:var(--fs-blue)}
+button.pink{background:var(--fs-blue);color:#fff;border-color:var(--fs-blue);font-weight:600}
+button.pink:hover{background:var(--fs-blue-d);color:#fff}
+button.ghost{background:#fff;color:var(--fs-text);border-color:var(--fs-border)}
+button.ghost:hover{background:var(--fs-soft2)}
+button.on{background:var(--fs-blue)!important;color:#fff!important;border-color:var(--fs-blue)}
+main{gap:0;padding:0;max-width:none;grid-template-columns:288px minmax(0,1fr) 288px}
+aside{background:#fff;color:var(--fs-text);border-radius:0;padding:12px;top:45px;max-height:calc(100vh - 45px);border-right:1px solid var(--fs-border)}
+aside#right{border-right:none;border-left:1px solid var(--fs-border)}
+aside section{border-bottom:1px solid var(--fs-soft2);padding:4px 0 14px}
+aside h2{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#475569;margin:4px 0 8px}
+.hint{color:var(--fs-muted)}
+aside label{font-size:12px;font-weight:500;color:var(--fs-text)}
+aside input[type=text],aside input[type=number],aside input[type=search],aside select{padding:7px 10px;border-radius:6px;border:1px solid var(--fs-border2);background:#fff;color:var(--fs-ink);font-size:12px;font-family:inherit}
+aside input::placeholder{color:var(--fs-faint)}
+aside input[type=range]{accent-color:var(--fs-blue);height:4px}
+aside input[type=color]{border:1px solid var(--fs-border);border-radius:6px;background:#fff}
+aside input[type=file]{color:var(--fs-muted)}
+.check input{accent-color:var(--fs-blue)}
+.cat{color:var(--fs-muted);letter-spacing:.04em}
+.lib-item{background:#fff;color:var(--fs-text);border:1px solid var(--fs-border);border-radius:6px;font-weight:500}
+.lib-item small{color:var(--fs-muted)}
+.lib-item:hover{border-color:var(--fs-border2);background:var(--fs-soft)}
+.fav-btn{background:#fff;color:var(--fs-faint);border:1px solid var(--fs-border);border-radius:6px}
+.preset-item,.layer-item,.snap-item{background:#fff;color:var(--fs-text);border:1px solid var(--fs-border);border-radius:6px}
+.preset-item:hover,.layer-item:hover{background:var(--fs-soft)}
+.layer-item.sel{border-color:var(--fs-blue);background:#eff6ff}
+#stageWrap{background:transparent;border:none;border-radius:0;box-shadow:none;padding:12px}
+.stage-head strong{font-size:13px;font-weight:600;color:var(--fs-ink)}
+.stage-head span,.foot{color:var(--fs-muted)}
+.toolbar{gap:4px;background:transparent}
+.toolbar button,.toolbar select{padding:6px 10px;font-size:12px;border-radius:6px;border:1px solid var(--fs-border);background:#fff;font-weight:500;color:var(--fs-text);font-family:inherit}
+.toolbar button:hover{background:var(--fs-soft2)}
+.toolbar button.on{border-color:var(--fs-blue)}
+.toolbar button.pink{background:var(--fs-blue);color:#fff;border-color:var(--fs-blue)}
+#stage{border-radius:8px;background:#fff;border:1px solid var(--fs-border);box-shadow:var(--fs-shadow)}
+.val{color:var(--fs-blue);font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600}
+.insp-name{font-size:14px;font-weight:600;color:var(--fs-ink)}.insp-cat{color:var(--fs-muted)}
+.swatch{border-radius:6px;border:1px solid var(--fs-border2)}
+#cmdModal,#colourwayModal{background:rgba(15,23,42,.45)}
+.cmd-box,.cw-box{background:#fff;color:var(--fs-ink);border:1px solid var(--fs-border);border-radius:12px;box-shadow:0 20px 50px rgba(15,23,42,.18)}
+.cmd-box input{border-radius:6px;border:1px solid var(--fs-border2);background:#fff;color:var(--fs-ink)}
+.cmd-item{background:#fff;color:var(--fs-text);border-color:var(--fs-border)}
+.cw-head h2{color:var(--fs-ink);font-size:15px}.cw-head p{color:var(--fs-muted)}
+.cw-card{background:#fff;border:1px solid var(--fs-border);border-radius:8px;color:var(--fs-ink)}
+.cw-card:hover{border-color:var(--fs-blue);background:var(--fs-soft)}
+.cw-card svg{border-radius:6px}
+.cw-apply{color:var(--fs-blue)}
+/* selection + grips: Facade blue */
+#stage g.el.sel .selbox{stroke:var(--fs-blue)}
+#stage .sel-frame{stroke:var(--fs-blue)}#stage .sel-rotline{stroke:var(--fs-blue)}
+#stage .handle-dot{stroke:var(--fs-blue)}#stage .handle:hover .handle-dot,#stage .handle:active .handle-dot{fill:var(--fs-blue)}
+#stage .rot-dot{fill:var(--fs-ink)}
+#stage .size-pill{fill:var(--fs-ink);stroke:var(--fs-blue)}
+#stage .size-label,#stage .grip-label{font-family:"IBM Plex Mono",monospace}
+#stage .grip-shape{fill:var(--fs-blue)}
+#stage .dyn-grip:hover .grip-shape,#stage .dyn-grip:active .grip-shape{fill:var(--fs-blue-d)}
+#stage .grip-label{fill:var(--fs-blue-d)}
+.dyn-box{border:1px solid var(--fs-border);border-radius:8px;background:var(--fs-soft)}
+.dyn-title{color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+/* library: Facade tabs / accordion / cards */
+#leftTabs{background:#fff;top:-12px;gap:4px;padding:6px 0}
+#leftTabs button{background:var(--fs-soft2);color:var(--fs-muted);border:1px solid var(--fs-border);border-radius:6px;font-size:12px;font-weight:500;min-height:36px}
+#leftTabs button:hover{background:#fff;color:var(--fs-ink)}
+#leftTabs button.on{background:#fff;border-color:var(--fs-border2);color:var(--fs-ink);font-weight:600;box-shadow:var(--fs-shadow)}
+#libControls button{background:#fff;color:var(--fs-text);border:1px solid var(--fs-border);min-height:36px}
+#libControls button.on{background:#eff6ff;border-color:#bfdbfe;color:var(--fs-blue-d)}
+#libMore,#presetMore{color:var(--fs-blue)}
+aside select optgroup{background:#fff;color:var(--fs-muted)}
+#catChips .chip{background:#fff;color:var(--fs-text);border:1px solid var(--fs-border);border-radius:999px;min-height:32px}
+#catChips .chip.new{border-color:var(--fs-border);color:var(--fs-text)}
+#catChips .chip.on{background:var(--fs-blue);color:#fff;border-color:var(--fs-blue)}
+.lib-cat{border:1px solid var(--fs-border);border-radius:6px;background:#fff;margin:6px 0}
+.lib-cat.collection{border-color:var(--fs-border)}
+.lib-cat.essentials{border:1px solid var(--fs-blue);box-shadow:0 0 0 1px rgba(29,78,216,.15)}
+.lib-cat.essentials .lib-cat-head{background:#eff6ff;min-height:44px}
+.lib-cat.essentials .lib-cat-label{color:var(--fs-blue-d)}
+.lib-ess-note{color:var(--fs-muted)}
+.lib-subhead{color:#475569;font-size:11px;letter-spacing:.04em}
+.lib-subhead span{font-family:"IBM Plex Mono",monospace;color:var(--fs-muted);background:var(--fs-soft2);border:none}
+.lib-why{color:#475569;background:var(--fs-soft);border:1px solid var(--fs-border);font-weight:500}
+.lib-cat-head{background:var(--fs-soft);color:var(--fs-ink);min-height:40px;padding:8px 10px;font-size:13px;border-radius:0}
+.lib-cat-head:hover{background:var(--fs-soft2)}
+.lib-chev{color:var(--fs-faint);font-size:13px}
+.lib-cat-label{font-weight:600}
+.lib-cat-count{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;color:var(--fs-muted);background:var(--fs-soft2);border:none;padding:2px 8px}
+.lib-grid{gap:8px}
+.lib-card{border:1px solid var(--fs-border);border-radius:6px;background:#fff}
+.lib-card .lib-item{color:var(--fs-text)}
+.lib-card .lib-item:hover{background:var(--fs-soft)}
+.lib-thumb{border-radius:4px}
+.lib-name{font-weight:500;color:var(--fs-ink)}
+.lib-size{font-family:"IBM Plex Mono",monospace;color:var(--fs-faint)}
+.lib-badge.hand{background:#eff6ff;color:var(--fs-blue-d);border:1px solid #bfdbfe}
+.lib-badge.var{background:var(--fs-soft2);color:var(--fs-muted);border:1px solid var(--fs-border)}
+.lib-card .fav-btn{border-top:1px solid var(--fs-soft2);color:var(--fs-faint);min-height:36px}
+.lib-card .fav-btn.on{color:#d97706}
+.lib-showing{color:var(--fs-muted);font-weight:500}
+.lib-more{background:var(--fs-blue);color:#fff;border-color:var(--fs-blue);min-height:44px;font-size:13px;border-radius:6px}
+.lib-more:hover{background:var(--fs-blue-d);color:#fff}
+.lib-end{color:#059669}
+.lib-divider{color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.lib-divider small{color:var(--fs-muted);text-transform:none;letter-spacing:0}
+aside::-webkit-scrollbar{width:6px;height:6px}
+aside::-webkit-scrollbar-thumb{background:var(--fs-border2);border-radius:9999px}
+aside::-webkit-scrollbar-thumb:hover{background:var(--fs-faint)}
+#sheetBackdrop{background:rgba(15,23,42,.45)}
+@media(pointer:coarse){button,.toolbar button,.toolbar select{min-height:44px}.lib-card .fav-btn{min-height:44px}#leftTabs button{min-height:44px}}
+@media(max-width:1400px){main{grid-template-columns:272px minmax(0,1fr) 272px}header{padding:6px 10px}}
+@media(max-width:1180px){
+  main{grid-template-columns:minmax(0,1fr)}
+  #stageWrap{padding:10px}
+  .sheet-close{background:var(--fs-blue);color:#fff;min-height:44px}
+  aside#left,aside#right{border-radius:12px 12px 0 0;box-shadow:0 -12px 44px rgba(15,23,42,.25);border-top:1px solid var(--fs-border)}
+  .toolbar{top:45px;background:var(--fs-bg);padding:6px 0}
+  .lib-cat-head{min-height:52px;font-size:14px}
+  #leftTabs button{min-height:48px;font-size:13px}
+}
+@media(max-width:760px){main{padding:0}h1{font-size:13px}}
+
+/* v3.6 fix: Facade segmented tab active = white, not filled blue */
+#leftTabs button.on{background:#fff!important;color:#0f172a!important;border-color:#cbd5e1!important}
+#delBtn{background:#fff;color:#b91c1c;border-color:#fecaca}#delBtn:hover{background:#fef2f2;color:#991b1b}
