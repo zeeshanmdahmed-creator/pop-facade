@@ -1,4 +1,4 @@
-/* PopFacade v4.0 — simple clean redesign in the Casa Bosques de la Huerta language.
+/* PopFacade v4.1 — simple clean redesign in the Casa Bosques de la Huerta language.
    Exactly 200 elements, exactly 10 presets. Watercolour cubic volumes, muted palette. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -81,155 +81,282 @@ const byName=n=>EL.find(e=>e.name===n);
 
 /* ---------- palettes (muted) ---------- */
 const PALETTES=[
- {name:'Casa Original',main:'#e8e6e1',beige:'#d8cfc0',grey:'#b9bcbe',timber:'#c08a5e',dark:'#3a3d40',stone:'#8d9299'},
+ {name:'Casa Original',main:'#e0ddd5',beige:'#d8cfc0',grey:'#b9bcbe',timber:'#c08a5e',dark:'#45494d',stone:'#8d9299'},
  {name:'Stone & Timber',main:'#ece9e2',beige:'#cfc4ae',grey:'#a9adb0',timber:'#a9764f',dark:'#33373b',stone:'#7e858d'},
  {name:'Concrete Calm',main:'#e3e4e2',beige:'#d5d0c6',grey:'#9ea3a6',timber:'#b98a63',dark:'#2f3337',stone:'#878d93'},
  {name:'Warm Beige',main:'#f0ebe1',beige:'#dcc7a8',grey:'#bcb6aa',timber:'#c19168',dark:'#45403a',stone:'#9a958a'},
  {name:'Charcoal Contrast',main:'#e9eaea',beige:'#c9c9c4',grey:'#8f959a',timber:'#b07d55',dark:'#232629',stone:'#767d84'},
  {name:'Soft Greige',main:'#eae7e0',beige:'#d3c9b8',grey:'#b2aca0',timber:'#bd9068',dark:'#3d3a36',stone:'#8f8a80'}];
 let PAL=PALETTES[0];
-const INK='#3c4043', GLASS='#dfe7ea', GLASS2='#c3d0d6';
+const INK='#33373b', GLASS='#e8ecec', GLASS2='#c9d2d4';
+let CLIP=0, CLIPSEQ=0, DETAIL=1;
+/* seeded rng so every render is identical */
+function rng(seed){let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const f2=n=>Math.round(n*100)/100;
+function blobPath(cx,cy,rx,ry,seed,irr=.32){const R=rng(seed),n=14;let pts=[];
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=1-irr/2+R()*irr;
+  pts.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k]);}
+ let d=`M${f2((pts[0][0]+pts[n-1][0])/2)} ${f2((pts[0][1]+pts[n-1][1])/2)}`;
+ for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];
+  d+=` Q${f2(p[0])} ${f2(p[1])} ${f2((p[0]+q[0])/2)} ${f2((p[1]+q[1])/2)}`;}
+ return d+'Z';}
+/* translucent watercolour wash blobs inside a box */
+function washIn(x,y,w,h,cols,op,seed,n=5){const R=rng(seed);let s='';
+ for(let i=0;i<n;i++){const cx=x+w*(.15+R()*.7),cy=y+h*(.15+R()*.7);
+  s+=`<path d="${blobPath(cx,cy,w*(.22+R()*.3),h*(.2+R()*.32),seed+i*17,.45)}" fill="${cols[i%cols.length]}" opacity="${op*(0.6+R()*0.7)}"/>`;}
+ return s;}
+function speckle(x,y,w,h,seed,n,col,op=.16){const R=rng(seed);let s='';
+ for(let i=0;i<n;i++)s+=`<circle cx="${f2(x+R()*w)}" cy="${f2(y+R()*h)}" r="${f2(.05+R()*.13)}" fill="${col}" opacity="${op*(0.5+R())}"/>`;
+ return s;}
+/* hand-inked rectangle: slight wobble on every edge */
+function inkRect(x,y,w,h,fill,sw=.13,seed=7,extra=''){const R=rng(seed),j=()=> (R()-.5)*.14;
+ const p=[[x+j(),y+j()],[x+w/2+j(),y+j()],[x+w+j(),y+j()],[x+w+j(),y+h/2+j()],[x+w+j(),y+h+j()],[x+w/2+j(),y+h+j()],[x+j(),y+h+j()],[x+j(),y+h/2+j()]];
+ return `<path d="M${p.map(q=>f2(q[0])+' '+f2(q[1])).join(' L')}Z" fill="${fill}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round" ${extra}/>`;}
+function clipBox(x,y,w,h){const id='c'+CLIPSEQ+'_'+(++CLIP);
+ return{id,open:`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id})">`};}
+function lines(x,y,w,h,n,vert,col,op=.35,sw=.07){let s='';for(let i=1;i<n;i++){const p=i/n;
+ s+=vert?`<line x1="${f2(x+w*p)}" y1="${y}" x2="${f2(x+w*p)}" y2="${y+h}" stroke="${col}" stroke-width="${sw}" opacity="${op}"/>`
+        :`<line x1="${x}" y1="${f2(y+h*p)}" x2="${x+w}" y2="${f2(y+h*p)}" stroke="${col}" stroke-width="${sw}" opacity="${op}"/>`;}return s;}
 
-/* ---------- element drawing (unit box w x h, origin top-left) ---------- */
-function lines(x,y,w,h,n,vert,col,op=.35){let s='';for(let i=1;i<n;i++){const p=i/n;
- s+=vert?`<line x1="${x+w*p}" y1="${y}" x2="${x+w*p}" y2="${y+h}" stroke="${col}" stroke-width=".07" opacity="${op}"/>`
-        :`<line x1="${x}" y1="${y+h*p}" x2="${x+w}" y2="${y+h*p}" stroke="${col}" stroke-width=".07" opacity="${op}"/>`;}return s;}
-function stoneTex(x,y,w,h,base){let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${base}"/>`;
- const rows=Math.max(3,Math.round(h/0.85));
- for(let r=0;r<rows;r++){const yy=y+h*r/rows,hh=h/rows;let xx=x-((r%2)*1.1);
-  while(xx<x+w){const ww=1.6+((r*7+Math.round(xx*3))%3)*0.55;
-   s+=`<rect x="${Math.max(x,xx)}" y="${yy+.05}" width="${Math.min(ww,x+w-Math.max(x,xx))}" height="${hh-.1}" fill="${['#9aa0a6','#878e96','#a8adb2','#7d848d'][(r+Math.round(xx))%4]}" opacity=".75"/>`;xx+=ww+.12;}}
- return s+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width=".09"/>`;}
-function timberTex(x,y,w,h,base,vert){let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${base}"/>`;
- const n=vert?Math.round(w/.55):Math.round(h/.55);
- for(let i=0;i<n;i++){const p=i/n;s+=vert
-  ?`<rect x="${x+w*p}" y="${y}" width="${w/n*.55}" height="${h}" fill="#000" opacity="${.05+(i%3)*.04}"/>`
-  :`<rect x="${x}" y="${y+h*p}" width="${w}" height="${h/n*.5}" fill="#7a4f30" opacity="${.10+(i%3)*.06}"/>`;}
- return s+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width=".09"/>`;}
-function glassPane(x,y,w,h){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${GLASS}"/>
- <polygon points="${x},${y+h} ${x+w*.55},${y} ${x+w},${y} ${x+w*.35},${y+h}" fill="#fff" opacity=".45"/>
- <polygon points="${x+w*.15},${y+h} ${x+w*.75},${y} ${x+w*.9},${y} ${x+w*.3},${y+h}" fill="${GLASS2}" opacity=".5"/>`;}
-function shrubs(x,y,w,h){let s='';const n=Math.max(3,Math.round(w/2.2));
- for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n,r=Math.min(h*.88,w/n*.72);
-  s+=`<circle cx="${cx}" cy="${y+h-r*.55}" r="${r}" fill="${['#6f7f63','#7d8c6e','#5d6e55','#8a9678'][i%4]}" opacity=".92"/>
-      <circle cx="${cx-r*.3}" cy="${y+h-r*.95}" r="${r*.55}" fill="#93a184" opacity=".8"/>`;}return s;}
-function treeDraw(x,y,w,h,back){const cx=x+w/2;let s=back?'':`<path d="M${cx} ${y+h} L${cx-.18} ${y+h*.45} M${cx} ${y+h*.62} L${cx-w*.22} ${y+h*.34} M${cx} ${y+h*.58} L${cx+w*.24} ${y+h*.3}" stroke="#5a5148" stroke-width=".28" fill="none"/>`;
- const blobs=[[.5,.3,.34],[.28,.42,.26],[.72,.4,.27],[.42,.16,.24],[.64,.18,.22],[.5,.48,.28]];
- blobs.forEach((b,i)=>{s+=`<circle cx="${x+w*b[0]}" cy="${y+h*b[1]}" r="${w*b[2]*.62}" fill="${['#71806a','#7f8f74','#62735c','#8b9a80'][i%4]}" opacity=".9"/>`;});
+/* ---- stacked stone: individual blue-grey stones, dark mortar ---- */
+function stoneTex(x,y,w,h,base,seed=31){const R=rng(seed),c=clipBox(x,y,w,h);
+ let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#7c848c"/>`;
+ const cols=['#a7aeb4','#959ea6','#b6babd','#8b949d','#bfc2c4','#9fa7ad','#939ca4','#adb2b6'];
+ const rh=Math.max(.4,Math.min(.68,h/13));let yy=y;
+ while(yy<y+h-.1){let xx=x-R()*1.4;const hh=Math.min(rh*(0.85+R()*.35),y+h-yy);
+  while(xx<x+w){const ww=.8+R()*1.7;
+   s+=`<rect x="${f2(xx+.05)}" y="${f2(yy+.05)}" width="${f2(ww-.1)}" height="${f2(hh-.1)}" rx=".09" fill="${cols[(R()*cols.length)|0]}"/>`
+     +`<rect x="${f2(xx+.12)}" y="${f2(yy+.09)}" width="${f2(ww*.55)}" height="${f2(hh*.3)}" fill="#fff" opacity="${f2(.05+R()*.13)}"/>`
+     +`<rect x="${f2(xx+.05)}" y="${f2(yy+hh-.2)}" width="${f2(ww-.1)}" height=".13" fill="#2f353b" opacity=".35"/>`;
+   xx+=ww;}
+  yy+=hh;}
+ s+=washIn(x,y,w,h,['#5d6a72','#aeb4b8','#48525a'],.14,seed+3,4)+speckle(x,y,w,h,seed+9,DETAIL?70:14,'#394047',.2);
+ return s+'</g>'+inkRect(x,y,w,h,'none',.13,seed);}
+/* ---- timber: warm horizontal planks, grain, knots ---- */
+function timberTex(x,y,w,h,base,vert,seed=47){const R=rng(seed),c=clipBox(x,y,w,h);
+ const cols=['#d8b08c','#caa27c','#e2bc98','#c69c74','#dab28e','#e8c6a4','#cfa87f','#dfb995'];
+ let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#b98a63"/>`;
+ if(vert){const pw=Math.max(.7,Math.min(1.15,w/9));let xx=x;
+  while(xx<x+w-.05){const ww=Math.min(pw*(0.85+R()*.3),x+w-xx);
+   s+=`<rect x="${f2(xx)}" y="${y}" width="${f2(ww)}" height="${h}" fill="${cols[(R()*cols.length)|0]}"/>`;
+   for(let g=0;g<3;g++){const gx=xx+ww*(.2+R()*.6);
+    s+=`<path d="M${f2(gx)} ${y} q${f2((R()-.5)*.5)} ${f2(h*.33)} ${f2((R()-.5)*.4)} ${f2(h*.66)} t${f2((R()-.5)*.4)} ${f2(h*.34)}" stroke="#8a5a36" stroke-width=".06" fill="none" opacity=".4"/>`;}
+   s+=`<line x1="${f2(xx)}" y1="${y}" x2="${f2(xx)}" y2="${y+h}" stroke="#6e4526" stroke-width=".09" opacity=".75"/>`;xx+=ww;}
+ }else{const ph=Math.max(.42,Math.min(.72,h/26));let yy=y;
+  while(yy<y+h-.05){const hh=Math.min(ph*(0.85+R()*.3),y+h-yy);
+   s+=`<rect x="${x}" y="${f2(yy)}" width="${w}" height="${f2(hh)}" fill="${cols[(R()*cols.length)|0]}"/>`;
+   for(let g=0;g<(DETAIL?4:2);g++){const gy=yy+hh*(.18+R()*.64);
+    s+=`<path d="M${x} ${f2(gy)} q${f2(w*.3)} ${f2((R()-.5)*.35)} ${f2(w*.55)} ${f2((R()-.5)*.25)} t${f2(w*.45)} ${f2((R()-.5)*.3)}" stroke="${R()>.5?'#8a5a36':'#e8c39a'}" stroke-width=".055" fill="none" opacity="${f2(.25+R()*.3)}"/>`;}
+   if(R()>.62)s+=`<ellipse cx="${f2(x+w*(.12+R()*.76))}" cy="${f2(yy+hh/2)}" rx="${f2(.22+R()*.3)}" ry="${f2(hh*.2)}" fill="none" stroke="#7d4f2c" stroke-width=".07" opacity=".55"/>`;
+   s+=`<line x1="${x}" y1="${f2(yy)}" x2="${x+w}" y2="${f2(yy)}" stroke="#6e4526" stroke-width=".09" opacity=".8"/>`
+     +`<line x1="${x}" y1="${f2(yy+.1)}" x2="${x+w}" y2="${f2(yy+.1)}" stroke="#f0d2ac" stroke-width=".05" opacity=".5"/>`;yy+=hh;}
+ }
+ s+=washIn(x,y,w,h,['#a87c58','#f0d8ba','#b98f68'],.16,seed+5,5)+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" opacity=".1"/>`
+   +`<rect x="${x}" y="${y}" width="${f2(Math.min(1.6,w*.09))}" height="${h}" fill="#4a2f1a" opacity=".22"/>`
+   +`<rect x="${x}" y="${y}" width="${w}" height="${f2(Math.min(1.2,h*.07))}" fill="#3a2413" opacity=".25"/>`;
+ return s+'</g>'+inkRect(x,y,w,h,'none',.13,seed+1);}
+/* ---- washed render / concrete / charcoal surfaces ---- */
+function surface(x,y,w,h,base,seed=61,dark=false){const c=clipBox(x,y,w,h);
+ let s=c.open+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${base}"/>`
+  +washIn(x,y,w,h,dark?['#22252a','#565b60','#33373c']:['#ffffff','#b9bcbe','#d8d2c4','#a9adb0'],dark?.11:.09,seed,6)
+  +speckle(x,y,w,h,seed+4,DETAIL?46:10,dark?'#101215':'#7d8287',dark?.22:.13);
+ const R=rng(seed+8);
+ for(let i=0;i<(DETAIL?5:2);i++){const sx=x+w*R();
+  s+=`<rect x="${f2(sx)}" y="${y}" width="${f2(.3+R()*.9)}" height="${h}" fill="${dark?'#000':'#8b9094'}" opacity="${f2(.03+R()*.05)}"/>`;}
+ s+=`<rect x="${x}" y="${y+h-Math.min(1.4,h*.12)}" width="${w}" height="${f2(Math.min(1.4,h*.12))}" fill="#33373b" opacity=".10"/>`;
+ return s+'</g>'+inkRect(x,y,w,h,'none',.13,seed+2);}
+/* ---- glass: pale wash, diagonal shade like the pin ---- */
+function glassPane(x,y,w,h,seed=71,diag=true){const c=clipBox(x,y,w,h);let s=c.open
+ +`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#eef0ee"/>`
+ +washIn(x,y,w,h,['#c9d2d4','#ffffff','#aebbc0','#dfe5e4'],.35,seed,4);
+ if(diag)s+=`<polygon points="${f2(x+w*.18)},${y} ${x+w},${y} ${x+w},${y+h} ${f2(x+w*.62)},${y+h}" fill="#6d767c" opacity=".38"/>`
+  +`<polygon points="${x},${y+h} ${f2(x+w*.34)},${y} ${f2(x+w*.52)},${y} ${f2(x+w*.14)},${y+h}" fill="#fff" opacity=".5"/>`;
+ return s+'</g>';}
+/* ---- leafy shrubs / trees: hundreds of small leaves, never circles ---- */
+const GREENS=['#5f7057','#6f8064','#7d8c6e','#4f6049','#8a9678','#67785e','#93a184','#55684f','#a3ae97'];
+function leafCluster(cx,cy,rx,ry,seed,n,base=true,szMul=1){const R=rng(seed);let s='';
+ if(base)s+=`<path d="${blobPath(cx,cy,rx,ry,seed+2,.42)}" fill="#4f6049" opacity=".3"/>`;
+ for(let i=0;i<n;i++){const a=R()*Math.PI*2,k=Math.sqrt(R());
+  const lx=cx+Math.cos(a)*rx*k,ly=cy+Math.sin(a)*ry*k,sz=(.16+R()*.4)*szMul;
+  s+=`<ellipse cx="${f2(lx)}" cy="${f2(ly)}" rx="${f2(sz)}" ry="${f2(sz*.55)}" transform="rotate(${(R()*180)|0} ${f2(lx)} ${f2(ly)})" fill="${GREENS[(R()*GREENS.length)|0]}" opacity="${f2(.45+R()*.5)}"/>`;}
+ for(let i=0;i<n/7;i++){const a=R()*Math.PI*2,k=Math.sqrt(R());
+  s+=`<circle cx="${f2(cx+Math.cos(a)*rx*k)}" cy="${f2(cy+Math.sin(a)*ry*k-ry*.15)}" r="${f2(.1+R()*.2)}" fill="#b7c29a" opacity=".8"/>`;}
+ return s;}
+function shrubs(x,y,w,h,seed=83){const R=rng(seed);let s='';
+ const n=Math.max(3,Math.round(w/4.2));
+ for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n,rx=w/n*.62,ry=h*(.42+R()*.2),cy=y+h-ry;
+  s+=leafCluster(cx,cy,rx,ry,seed+i*23,DETAIL?150:34,true,1.25);}
+ return s;}
+function treeDraw(x,y,w,h,back,seed=97){const R=rng(seed),cx=x+w/2;let s='';
+ if(!back){s+=`<path d="M${f2(cx-.25)} ${y+h} q.1 ${f2(-h*.3)} ${f2(-.1)} ${f2(-h*.52)} M${f2(cx+.25)} ${y+h} q-.05 ${f2(-h*.3)} .15 ${f2(-h*.5)}" stroke="#4c443b" stroke-width=".34" fill="none"/>`;
+  for(let i=0;i<7;i++){const bx=cx+(R()-.5)*w*.16,by=y+h*(.42+R()*.2);
+   s+=`<path d="M${f2(bx)} ${f2(by)} q${f2((R()-.5)*w*.4)} ${f2(-h*.16)} ${f2((R()-.5)*w*.72)} ${f2(-h*(.2+R()*.22))}" stroke="#554b40" stroke-width="${f2(.1+R()*.14)}" fill="none"/>`;}}
+ const blobs=[[.5,.26,.34,.26],[.28,.4,.26,.24],[.72,.38,.26,.24],[.42,.1,.26,.18],[.64,.12,.24,.17],[.5,.46,.3,.2],[.18,.26,.18,.17],[.84,.24,.17,.15],[.36,.58,.22,.16],[.66,.56,.22,.16]];
+ blobs.forEach((b,i)=>{s+=leafCluster(x+w*b[0],y+h*b[1],w*b[2],h*b[3],seed+i*31,DETAIL?130:32,i<3,1.1);});
  return s;}
 
 function drawEl(e,w,h){
- const t=e.v.t||'';let s='';
- const frame=t.includes('white')?'#f4f4f2':t==='timber'?'#a9764f':INK;
+ const t=e.v.t||'';let s='';const seed=100+EL.indexOf(e)*13;
+ const frame=t.includes('white')?'#f2f1ec':t==='timber'?'#8a5a36':INK;
  if(e.kind==='win'){
-  s+=`<rect width="${w}" height="${h}" fill="${frame}"/>`+glassPane(.22,.22,w-.44,h-.44);
-  if(['pair','grid','grid6','slide','asym','ventpair','slitpair'].includes(t))s+=`<line x1="${w/2}" y1=".2" x2="${w/2}" y2="${h-.2}" stroke="${frame}" stroke-width=".16"/>`;
-  if(['grid','grid6','pair','asym','tall','white','timber'].includes(t))s+=`<line x1=".2" y1="${h*.42}" x2="${w-.2}" y2="${h*.42}" stroke="${frame}" stroke-width=".14"/>`;
-  if(t==='grid6')s+=`<line x1="${w/3}" y1=".2" x2="${w/3}" y2="${h-.2}" stroke="${frame}" stroke-width=".12"/><line x1="${2*w/3}" y1=".2" x2="${2*w/3}" y2="${h-.2}" stroke="${frame}" stroke-width=".12"/>`;
-  if(t==='corner')s+=`<polygon points="${w*.72},0 ${w},0 ${w},${h} ${w*.72},${h}" fill="#000" opacity=".14"/><line x1="${w*.72}" y1="0" x2="${w*.72}" y2="${h}" stroke="${frame}" stroke-width=".18"/>`;
-  if(t==='reveal')s+=`<rect width="${w}" height="${h}" fill="none" stroke="#000" stroke-width=".5" opacity=".18"/>`;
-  if(t==='frost')s+=`<rect x=".22" y=".22" width="${w-.44}" height="${h-.44}" fill="#eef1ee" opacity=".75"/>`;
-  if(t==='band')s+=lines(0,0,w,h,4,true,frame,.8);
-  s+=`<rect x="-.12" y="${h}" width="${w+.24}" height=".22" fill="#c9c9c6" stroke="${INK}" stroke-width=".06"/>`;
+  /* pin-style asymmetric panes for tall windows */
+  if(t==='full'){s+=inkRect(0,0,w,h,frame,.14,seed)+glassPane(.3,.3,w-.6,h-.6,seed+1,true)
+   +`<rect x=".3" y=".3" width="${f2(w-.6)}" height="${f2(h-.6)}" fill="#6d767c" opacity=".3"/>`;}
+  else if(['tall','pair','white','timber','fixed','asym'].includes(t)){
+   s+=inkRect(0,0,w,h,frame,.14,seed);
+   const ix=.3,iw=w-.6,topH=h*.52;
+   s+=`<rect x="${ix}" y=".3" width="${f2(iw*.46)}" height="${f2(topH-.3)}" fill="#f4f4f1"/>`
+     +glassPane(ix+iw*.5,.3,iw*.5-.3,topH-.3,seed+1,false)
+     +glassPane(ix,topH+.18,iw,h-topH-.48,seed+2,t==='full')+(t==='full'?`<rect x="${ix}" y="${f2(topH+.18)}" width="${f2(iw)}" height="${f2(h-topH-.48)}" fill="#7d868c" opacity=".34"/>`:'')
+     +`<rect x="${ix}" y="${f2(topH-.06)}" width="${f2(iw)}" height=".3" fill="${frame}"/>`
+     +`<rect x="${f2(ix+iw*.46)}" y=".3" width=".24" height="${f2(topH-.3)}" fill="${frame}"/>`;
+   if(t==='asym')s+=`<rect x="${ix}" y="${f2(h*.78)}" width="${f2(iw)}" height=".22" fill="${frame}"/>`;
+  }else{
+   s+=inkRect(0,0,w,h,frame,.14,seed)+glassPane(.3,.3,w-.6,h-.6,seed+1);
+   if(['grid','grid6','slide','ventpair','slitpair'].includes(t))s+=`<rect x="${f2(w/2-.11)}" y=".25" width=".22" height="${f2(h-.5)}" fill="${frame}"/>`;
+   if(['grid','grid6'].includes(t))s+=`<rect x=".25" y="${f2(h*.42)}" width="${f2(w-.5)}" height=".22" fill="${frame}"/>`;
+   if(t==='grid6')s+=`<rect x="${f2(w/3-.09)}" y=".25" width=".18" height="${f2(h-.5)}" fill="${frame}"/><rect x="${f2(2*w/3-.09)}" y=".25" width=".18" height="${f2(h-.5)}" fill="${frame}"/>`;
+   if(t==='corner')s+=`<polygon points="${f2(w*.72)},0 ${w},0 ${w},${h} ${f2(w*.72)},${h}" fill="#33373b" opacity=".22"/><line x1="${f2(w*.72)}" y1="0" x2="${f2(w*.72)}" y2="${h}" stroke="${frame}" stroke-width=".24"/>`;
+   if(t==='reveal')s+=`<rect width="${w}" height="${h}" fill="none" stroke="#22252a" stroke-width=".7" opacity=".28"/>`;
+   if(t==='frost')s+=`<rect x=".3" y=".3" width="${f2(w-.6)}" height="${f2(h-.6)}" fill="#eef1ee" opacity=".72"/>`;
+   if(t==='band')s+=lines(0,0,w,h,4,true,frame,.9,.2);
+   if(t==='ribbon')s+=lines(0,0,w,h,Math.max(2,Math.round(w/4)),true,frame,.85,.18);
+  }
+  s+=inkRect(-.18,h,w+.36,.3,'#d8d6cf',.09,seed+5);
  } else if(e.kind==='door'){
-  const fill=t.includes('timber')||t==='wood'?PAL.timber:t==='glass'||t.startsWith('side')||t==='transom'?GLASS:PAL.dark;
-  if(t==='portal'||t==='stone'||t==='conc'||t==='beige')s+=`<rect width="${w}" height="${h}" fill="${t==='stone'?PAL.stone:t==='beige'?PAL.beige:'#cfcfcb'}"/>`;
-  const dx=t==='portal'?w*.22:0,dw=t==='portal'?w*.56:w;
-  s+=`<rect x="${dx}" y="${t==='portal'?h*.12:0}" width="${dw}" height="${t==='portal'?h*.88:h}" fill="${fill}" stroke="${INK}" stroke-width=".09"/>`;
-  if(fill===PAL.timber)s+=lines(dx,0,dw,h,7,t!=='hgroove','#7a4f30',.4);
-  if(t==='groove')s+=lines(0,0,w,h,6,true,'#000',.35);
-  if(t==='hgroove')s+=lines(0,0,w,h,7,false,'#000',.35);
-  if(t.startsWith('double'))s+=`<line x1="${w/2}" y1="0" x2="${w/2}" y2="${h}" stroke="${INK}" stroke-width=".14"/>`;
-  if(t.startsWith('side')){s+=glassPane(t==='sideR'?w*.72:.15,.3,w*.16,h-.6);if(t==='sideB')s+=glassPane(w*.72,.3,w*.16,h-.6);}
-  if(t==='transom')s+=glassPane(.2,.2,w-.4,h*.16);
-  if(fill===GLASS)s+=`<polygon points="0,${h} ${w*.6},0 ${w},0 ${w*.3},${h}" fill="#fff" opacity=".4"/>`;
-  s+=`<line x1="${dx+dw-.55}" y1="${h*.42}" x2="${dx+dw-.55}" y2="${h*.62}" stroke="#d8d8d4" stroke-width=".16"/>`;
-  if(t==='recess')s+=`<rect width="${w}" height="${h}" fill="none" stroke="#000" stroke-width=".7" opacity=".22"/>`;
+  if(t==='portal'||t==='stone'||t==='conc'||t==='beige')
+   s+=t==='stone'?stoneTex(0,0,w,h,PAL.stone,seed):surface(0,0,w,h,t==='beige'?PAL.beige:'#cfcfc9',seed);
+  const dx=t==='portal'?w*.24:0,dw=t==='portal'?w*.52:w,dy=t==='portal'?h*.14:0,dh=h-dy;
+  if(t.includes('timber')||t==='wood')s+=timberTex(dx,dy,dw,dh,PAL.timber,t!=='hgroove',seed);
+  else if(t==='glass'||t.startsWith('side')||t==='transom')
+   s+=inkRect(dx,dy,dw,dh,INK,.14,seed)+glassPane(dx+.3,dy+.3,dw-.6,dh-.6,seed+1);
+  else{ /* charcoal door, asymmetric panels like pin entrance */
+   s+=surface(dx,dy,dw,dh,'#45494d',seed,true);
+   s+=`<rect x="${f2(dx)}" y="${f2(dy+dh*.2)}" width="${f2(dw)}" height=".16" fill="#191b1e" opacity=".8"/>`
+     +`<rect x="${f2(dx+dw*.56)}" y="${f2(dy+dh*.2)}" width=".14" height="${f2(dh*.8)}" fill="#191b1e" opacity=".7"/>`
+     +`<rect x="${f2(dx+dw*.08)}" y="${f2(dy+dh*.28)}" width="${f2(dw*.4)}" height="${f2(dh*.62)}" fill="#fff" opacity=".05"/>`;
+   if(t==='groove')s+=lines(dx,dy,dw,dh,6,true,'#101215',.5,.1);
+   if(t==='hgroove')s+=lines(dx,dy,dw,dh,7,false,'#101215',.5,.1);
+  }
+  if(t.startsWith('double'))s+=`<rect x="${f2(w/2-.09)}" y="0" width=".18" height="${h}" fill="${INK}"/>`;
+  if(t.startsWith('side')){s+=glassPane(t==='sideR'?w*.74:.18,.35,w*.15,h-.7,seed+3,false);
+   if(t==='sideB')s+=glassPane(w*.74,.35,w*.15,h-.7,seed+4,false);}
+  if(t==='transom')s+=glassPane(.25,.25,w-.5,h*.15,seed+3,false);
+  s+=`<line x1="${f2(dx+dw-.6)}" y1="${f2(dy+dh*.44)}" x2="${f2(dx+dw-.6)}" y2="${f2(dy+dh*.64)}" stroke="#cfd2d0" stroke-width=".17"/>`;
+  if(t==='recess')s+=`<rect width="${w}" height="${h}" fill="none" stroke="#101215" stroke-width=".9" opacity=".3"/>`
+   +`<rect width="${w}" height="${f2(h*.16)}" fill="#101215" opacity=".35"/>`;
  } else if(e.kind==='gate'){
   if(t.startsWith('sec')||t.startsWith('shutter')){
-   const fill=t==='sectimber'?PAL.timber:t==='secgrey'||t==='shutter'?'#7c8085':PAL.dark;
-   s+=`<rect width="${w}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width=".1"/>`+lines(0,0,w,h,t.startsWith('shutter')?12:5,false,'#000',.4);
-   if(t==='secwin')for(let i=0;i<5;i++)s+=`<rect x="${w*.06}" y="${h*(.08+i*.185)}" width="${w*.13}" height="${h*.11}" fill="#eef1f0" stroke="${INK}" stroke-width=".07"/>`;
-   if(t==='secglass')s+=glassPane(w*.06,h*.1,w*.88,h*.24);
-   if(fill===PAL.timber)s+=lines(0,0,w,h,14,false,'#7a4f30',.35);
+   if(t==='sectimber')s+=timberTex(0,0,w,h,PAL.timber,false,seed);
+   else s+=surface(0,0,w,h,t==='secgrey'||t==='shutter'?'#7c8085':'#43474b',seed,true);
+   const panels=t.startsWith('shutter')?11:5;
+   for(let i=1;i<panels;i++)s+=`<line x1="0" y1="${f2(h*i/panels)}" x2="${w}" y2="${f2(h*i/panels)}" stroke="#141619" stroke-width=".13" opacity=".85"/>`
+    +`<line x1="0" y1="${f2(h*i/panels+.14)}" x2="${w}" y2="${f2(h*i/panels+.14)}" stroke="#fff" stroke-width=".05" opacity=".14"/>`;
+   if(t==='secwin')for(let i=0;i<5;i++)
+    s+=inkRect(w*.055,h*(.07+i*.19),w*.125,h*.115,'#f2f3f1',.09,seed+i)
+      +`<rect x="${f2(w*.055)}" y="${f2(h*(.07+i*.19))}" width="${f2(w*.125)}" height="${f2(h*.05)}" fill="#c9d2d4" opacity=".7"/>`;
+   if(t==='secglass')s+=inkRect(w*.06,h*.1,w*.88,h*.24,INK,.12,seed)+glassPane(w*.06+.25,h*.1+.25,w*.88-.5,h*.24-.5,seed+1,false);
   } else if(t.includes('pillar')){
-   const fill=t==='pillardark'?PAL.dark:'#d9d5cc';
-   if(t==='pillars')s+=`<rect width="${w*.36}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width=".08"/><rect x="${w*.64}" width="${w*.36}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width=".08"/>`;
-   else s+=`<rect width="${w}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width=".08"/>`;
-   s+=`<rect x="-.15" y="-.3" width="${w+.3}" height=".35" fill="#bdbdb8" stroke="${INK}" stroke-width=".06"/>`;
-  } else if(t==='canopy'){s+=`<rect width="${w}" height="${h}" fill="${PAL.dark}"/><rect y="${h}" width="${w}" height=".5" fill="#000" opacity=".18"/>`;
+   const fill=t==='pillardark'?'#45494d':'#ddd6c8';
+   if(t==='pillars')s+=surface(0,0,w*.36,h,fill,seed,t==='pillardark')+surface(w*.64,0,w*.36,h,fill,seed+2,t==='pillardark');
+   else s+=surface(0,0,w,h,fill,seed,t==='pillardark');
+   s+=inkRect(-.18,-.34,w+.36,.4,'#c9c7bf',.09,seed+4);
+  } else if(t==='canopy'){s+=surface(0,0,w,h,PAL.dark,seed,true)
+   +`<rect y="${h}" width="${w}" height=".7" fill="#22252a" opacity=".28" class="depth-only"/>`;
   } else {
-   const fill=t.includes('timber')||t==='pedslat'?PAL.timber:t==='solidbeige'?PAL.beige:t==='solid'||t==='pedsolid'?'#8b8f93':PAL.dark;
-   s+=`<rect width="${w}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width=".09"/>`;
-   if(t==='bars'||t==='frame')s+=lines(0,0,w,h,Math.round(w/1.1),true,'#e8e8e4',.55);
-   else s+=lines(0,0,w,h,Math.round(h/.9),false,'#000',.35);
+   if(t.includes('timber')||t==='pedslat')s+=timberTex(0,0,w,h,PAL.timber,false,seed);
+   else s+=surface(0,0,w,h,t==='solidbeige'?PAL.beige:t==='solid'||t==='pedsolid'?'#8b8f93':'#43474b',seed,t!=='solidbeige');
+   if(t==='bars'||t==='frame')s+=lines(0,0,w,h,Math.round(w/1.1),true,'#e8e8e4',.6,.14);
+   else if(!t.includes('timber'))s+=lines(0,0,w,h,Math.round(h/.9),false,'#141619',.45,.1);
   }
  } else if(e.kind==='panel'){
   if(t.startsWith('timber')||t==='screen'||t==='bandtimber'||t==='strip'||t==='cornertimber')
-   s=timberTex(0,0,w,h,t==='timberL'?'#d2a67c':t==='timberD'?'#96683f':PAL.timber,t==='timberV'||t==='screen'||t==='strip');
-  else if(t.startsWith('stone')||t==='bandstone'||t==='stripstone'||t==='cornerstone'||t==='plinth')s=stoneTex(0,0,w,h,PAL.stone);
-  else if(t==='glass'||t==='frost'){s=`<rect width="${w}" height="${h}" fill="${INK}"/>`+glassPane(.2,.2,w-.4,h-.4)+lines(0,0,w,h,4,true,INK,.8);
+   s=timberTex(0,0,w,h,PAL.timber,t==='timberV'||t==='screen'||t==='strip',seed);
+  else if(t.startsWith('stone')||t==='bandstone'||t==='stripstone'||t==='cornerstone'||t==='plinth')
+   s=stoneTex(0,0,w,h,PAL.stone,seed);
+  else if(t==='glass'||t==='frost'){s=inkRect(0,0,w,h,INK,.14,seed)+glassPane(.3,.3,w-.6,h-.6,seed+1)+lines(0,0,w,h,4,true,INK,.9,.2);
    if(t==='frost')s+=`<rect width="${w}" height="${h}" fill="#eef1ee" opacity=".55"/>`;}
   else{
-   const fills={conc:'#c7c9c7',board:'#bfc1bf',concJ:'#cdd0cc',white:'#f1efe9',beige:PAL.beige,greige:'#d6cfc2',charcoal:PAL.dark,graphite:'#4a4e52',
-    metal:'#9aa0a4',bronze:'#a58a6d',brick:'#c4a48e',brickgrey:'#a9a49c',terra:'#b98a72',screendark:PAL.dark,perf:'#8f959a',jaali:'#d8d2c4',
-    fins:'#c9cbc8',banddark:PAL.dark,stripdark:PAL.dark,plinthdark:PAL.dark,wash:'#c4c7c5',washbeige:'#d9d0bf'};
-   s=`<rect width="${w}" height="${h}" fill="${fills[t]||'#d8d8d4'}" stroke="${INK}" stroke-width=".09"/>`;
-   if(t==='board'||t==='screendark'||t==='fins')s+=lines(0,0,w,h,Math.round(w/.8),true,'#000',.22);
-   if(t==='concJ')s+=lines(0,0,w,h,3,true,'#000',.18)+lines(0,0,w,h,3,false,'#000',.18);
-   if(t==='brick'||t==='brickgrey')s+=lines(0,0,w,h,Math.round(h/.7),false,'#000',.18);
+   const fills={conc:'#c7c9c6',board:'#bfc1bd',concJ:'#cdd0ca',white:'#f1efe8',beige:PAL.beige,greige:'#d6cfc0',charcoal:'#43474b',graphite:'#4a4e52',
+    metal:'#9aa0a4',bronze:'#a58a6d',brick:'#c4a48e',brickgrey:'#a9a49a',terra:'#b98a72',screendark:'#43474b',perf:'#8f959a',jaali:'#d8d2c2',
+    fins:'#c9cbc6',banddark:'#3a3e42',stripdark:'#3a3e42',plinthdark:'#3a3e42',wash:'#c4c7c4',washbeige:'#d9d0bd'};
+   const dark=['charcoal','graphite','screendark','banddark','stripdark','plinthdark'].includes(t);
+   s=surface(0,0,w,h,fills[t]||'#d8d8d2',seed,dark);
+   if(t==='board'||t==='screendark'||t==='fins')s+=lines(0,0,w,h,Math.round(w/.8),true,'#22252a',.3,.09);
+   if(t==='concJ')s+=lines(0,0,w,h,3,true,'#555a5e',.35,.08)+lines(0,0,w,h,3,false,'#555a5e',.35,.08);
+   if(t==='brick'||t==='brickgrey'){const R=rng(seed);for(let yy=.7;yy<h;yy+=.7)s+=`<line x1="0" y1="${f2(yy)}" x2="${w}" y2="${f2(yy)}" stroke="#6d6258" stroke-width=".07" opacity=".5"/>`;
+    s+=speckle(0,0,w,h,seed+2,40,'#7d6a5c',.2);}
    if(t==='perf'||t==='jaali'){for(let i=0;i<Math.round(w/1.2);i++)for(let j=0;j<Math.round(h/1.2);j++)
-     s+=`<rect x="${.5+i*1.2}" y="${.5+j*1.2}" width=".55" height=".55" fill="#000" opacity=".22"/>`;}
-   if(t.startsWith('wash'))s+=`<ellipse cx="${w*.35}" cy="${h*.4}" rx="${w*.42}" ry="${h*.36}" fill="#fff" opacity=".28"/><ellipse cx="${w*.72}" cy="${h*.68}" rx="${w*.36}" ry="${h*.3}" fill="#8b9094" opacity=".2"/>`;
+     s+=`<rect x="${f2(.5+i*1.2)}" y="${f2(.5+j*1.2)}" width=".55" height=".55" fill="#33373b" opacity=".3"/>`;}
   }
-  if(t.startsWith('corner'))s+=`<polygon points="${w*.74},0 ${w},0 ${w},${h} ${w*.74},${h}" fill="#000" opacity=".13"/>`;
+  if(t.startsWith('corner'))s+=`<polygon points="${f2(w*.74)},0 ${w},0 ${w},${h} ${f2(w*.74)},${h}" fill="#22252a" opacity=".18" class="depth-only"/>`;
  } else if(e.kind==='roof'){
-  if(t.includes('rail')){s=`<rect y="${h-.25}" width="${w}" height=".25" fill="#bdbdb8"/>`;
-   s+=t==='railglass'?`<rect width="${w}" height="${h-.25}" fill="${GLASS}" opacity=".65" stroke="${INK}" stroke-width=".08"/>`+lines(0,0,w,h,5,true,INK,.7)
-                    :lines(0,0,w,h,Math.round(w/1),true,INK,.75)+`<rect width="${w}" height=".18" fill="${INK}"/>`;}
-  else if(t.startsWith('pergola')){const c=t==='pergoladark'?PAL.dark:PAL.timber;
-   for(let i=0;i<Math.round(w/1.3);i++)s+=`<rect x="${i*1.3}" width=".55" height="${h}" fill="${c}"/>`;
-   s+=`<rect y="${h}" width="${w}" height="1.6" fill="#000" opacity=".1"/>`;}
-  else if(t==='stairhead'||t==='roofvol'||t==='chimney')s=`<rect width="${w}" height="${h}" fill="${PAL.main}" stroke="${INK}" stroke-width=".09"/><rect x="-.2" y="-.35" width="${w+.4}" height=".4" fill="${PAL.grey}" stroke="${INK}" stroke-width=".07"/>`;
-  else if(t==='skylight')s=`<rect width="${w}" height="${h}" fill="${GLASS}" stroke="${INK}" stroke-width=".09"/>`+lines(0,0,w,h,4,true,INK,.7);
-  else{const fill=t==='capdark'||t==='canopydark'?PAL.dark:t==='soffit'?PAL.timber:t==='fascia'?PAL.grey:'#c6c8c6';
-   s=`<rect width="${w}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width=".09"/>
-      <rect y="${h}" width="${w}" height="${Math.min(1.1,h*.7)}" fill="#000" opacity=".16"/>`;
-   if(t==='shadowgap')s+=`<rect y="${h*.72}" width="${w}" height=".3" fill="#2c2f32"/>`;
-   if(t==='soffit')s+=lines(0,0,w,h,10,true,'#7a4f30',.35);}
+  if(t.includes('rail')){s=inkRect(0,h-.3,w,.3,'#c9c7bf',.08,seed);
+   s+=t==='railglass'?glassPane(.15,.1,w-.3,h-.45,seed,false)+lines(0,0,w,h,5,true,INK,.85,.16)+`<rect width="${w}" height=".2" fill="${INK}"/>`
+                    :lines(0,0,w,h,Math.round(w/1),true,INK,.85,.13)+`<rect width="${w}" height=".2" fill="${INK}"/>`;}
+  else if(t.startsWith('pergola')){const c=t==='pergoladark'?'#43474b':null;
+   for(let i=0;i<Math.round(w/1.3);i++)s+=c?inkRect(i*1.3,0,.6,h,c,.08,seed+i):timberTex(i*1.3,0,.6,h,PAL.timber,true,seed+i);
+   s+=`<rect y="${h}" width="${w}" height="1.8" fill="#33373b" opacity=".12" class="depth-only"/>`;}
+  else if(t==='stairhead'||t==='roofvol'||t==='chimney')
+   s=surface(0,0,w,h,PAL.main,seed)+surface(-.25,-.4,w+.5,.45,PAL.grey,seed+2);
+  else if(t==='skylight')s=inkRect(0,0,w,h,INK,.12,seed)+glassPane(.25,.2,w-.5,h-.4,seed,false)+lines(0,0,w,h,4,true,INK,.85,.15);
+  else{const fill=t==='capdark'||t==='canopydark'?'#3a3e42':t==='fascia'?PAL.grey:'#9fa2a4';
+   s=t==='soffit'?timberTex(0,0,w,h,PAL.timber,true,seed):surface(0,0,w,h,fill,seed,t==='capdark'||t==='canopydark');
+   s+=`<rect x="-.1" y="-.22" width="${f2(w+.2)}" height=".26" fill="#e3e2dc" opacity=".9"/>`
+     +`<rect y="${h}" width="${w}" height="${f2(Math.min(1.2,h*.75))}" fill="#22252a" opacity=".24" class="depth-only"/>`;
+   if(t==='shadowgap')s+=`<rect y="${f2(h*.7)}" width="${w}" height=".34" fill="#22252a"/>`;}
  } else if(e.kind==='bound'){
-  if(t.includes('wall')){s=t==='stonewall'?stoneTex(0,0,w,h,PAL.stone)
-    :`<rect width="${w}" height="${h}" fill="${{concwall:'#c9cbc8',beigewall:PAL.beige,darkwall:PAL.dark,whitewall:'#f0eee8'}[t]}" stroke="${INK}" stroke-width=".09"/>`;
-   s+=`<rect x="-.2" y="-.35" width="${w+.4}" height=".4" fill="#d4d4cf" stroke="${INK}" stroke-width=".06"/>`;}
+  if(t.includes('wall')){s=t==='stonewall'?stoneTex(0,0,w,h,PAL.stone,seed)
+    :surface(0,0,w,h,{concwall:'#c9cbc6',beigewall:PAL.beige,darkwall:'#43474b',whitewall:'#f0eee6'}[t],seed,t==='darkwall');
+   s+=inkRect(-.22,-.4,w+.44,.45,'#dcdad2',.09,seed+3);}
   else if(t.startsWith('planter')||t==='shrubs'||t==='cube'||t==='cubepair'){
-   s=shrubs(0,0,w,h*.72)+`<rect y="${h*.62}" width="${w}" height="${h*.38}" fill="${t==='planterstone'?PAL.stone:'#e3e1db'}" stroke="${INK}" stroke-width=".08"/>`;}
-  else if(t==='shrubrow'||t==='hedge')s=shrubs(0,0,w,h)+`<rect y="${h-.3}" width="${w}" height=".3" fill="#d8d5cd"/>`;
-  else if(t==='tree'||t==='treeback')s=treeDraw(0,0,w,h,t==='treeback');
-  else if(t==='palm'){const cx=w/2;s=`<path d="M${cx} ${h} Q${cx+.6} ${h*.5} ${cx} ${h*.22}" stroke="#7a6a55" stroke-width=".4" fill="none"/>`;
-   for(let i=0;i<7;i++){const a=Math.PI*(.08+i*.14);s+=`<path d="M${cx} ${h*.22} Q${cx+Math.cos(a)*w*.42} ${h*.22-Math.sin(a)*h*.2} ${cx+Math.cos(a)*w*.52} ${h*.3-Math.sin(a)*h*.08}" stroke="#71806a" stroke-width=".3" fill="none"/>`;}}
-  else if(t==='grass')s=`<rect width="${w}" height="${h}" fill="#93a184"/>`+lines(0,0,w,h,Math.round(w/1.4),true,'#6f7f63',.5);
-  else if(t==='pavement'||t==='drive')s=`<rect width="${w}" height="${h}" fill="#d9d9d6"/>`+lines(0,0,w,h,Math.round(w/4),true,'#9a9a96',.7)+`<line x1="0" y1=".15" x2="${w}" y2=".15" stroke="${INK}" stroke-width=".1"/>`;
-  else if(t==='steps')s=`<rect y="${h*.55}" width="${w}" height="${h*.45}" fill="#c9c9c4" stroke="${INK}" stroke-width=".07"/><rect x="${w*.12}" y="${h*.18}" width="${w*.76}" height="${h*.4}" fill="#d8d8d2" stroke="${INK}" stroke-width=".07"/>`;
-  else if(t==='fence'||t==='fencedark'){const c=t==='fence'?PAL.timber:PAL.dark;
-   for(let i=0;i<Math.round(w/1.1);i++)s+=`<rect x="${i*1.1}" width=".65" height="${h}" fill="${c}"/>`;}
-  else if(t==='bollards'){for(let i=0;i<5;i++){const x=w*(i+.5)/5;s+=`<rect x="${x-.3}" y="${h*.25}" width=".6" height="${h*.75}" fill="${PAL.dark}"/><circle cx="${x}" cy="${h*.32}" r=".28" fill="#f2d492"/>`;}}
-  else if(t==='water')s=`<rect width="${w}" height="${h}" fill="#b9c8cc" stroke="${INK}" stroke-width=".08"/><path d="M0 ${h*.4} Q${w*.25} ${h*.25} ${w*.5} ${h*.4} T${w} ${h*.4}" stroke="#fff" fill="none" stroke-width=".14" opacity=".8"/>`;
-  else if(t==='rocks'){for(let i=0;i<Math.round(w/2);i++)s+=`<ellipse cx="${1+i*2}" cy="${h*.65}" rx="1.05" ry="${h*.38}" fill="${['#a8adb2','#8d9299','#b9bcbe'][i%3]}"/>`;s+=shrubs(0,0,w,h*.7);}
-  else s=`<rect width="${w}" height="${h}" fill="#d8d5cd" stroke="${INK}" stroke-width=".08"/>`;
+   s=shrubs(0,0,w,h*.78,seed)
+    +(t==='planterstone'?stoneTex(0,h*.6,w,h*.4,PAL.stone,seed+2):surface(0,h*.6,w,h*.4,'#e6e3da',seed+2));}
+  else if(t==='shrubrow'||t==='hedge')s=shrubs(0,0,w,h,seed)+inkRect(0,h-.32,w,.32,'#dcdad2',.08,seed+2);
+  else if(t==='tree'||t==='treeback')s=treeDraw(0,0,w,h,t==='treeback',seed);
+  else if(t==='palm'){const cx=w/2,R=rng(seed);
+   s=`<path d="M${f2(cx-.2)} ${h} q.5 ${f2(-h*.45)} .1 ${f2(-h*.78)} M${f2(cx+.25)} ${h} q.3 ${f2(-h*.45)} -.05 ${f2(-h*.78)}" stroke="#6d5f4c" stroke-width=".3" fill="none"/>`;
+   for(let i=0;i<9;i++){const a=Math.PI*(.05+i*.11);
+    for(let k=0;k<14;k++){const tt=k/14,lx=cx+Math.cos(a)*w*.52*tt,ly=h*.22-Math.sin(a)*h*.2*tt+tt*tt*h*.14;
+     s+=`<ellipse cx="${f2(lx)}" cy="${f2(ly)}" rx=".42" ry=".16" transform="rotate(${(R()*160)|0} ${f2(lx)} ${f2(ly)})" fill="${GREENS[(R()*GREENS.length)|0]}" opacity=".85"/>`;}}}
+  else if(t==='grass'){s=surface(0,0,w,h,'#8a9678',seed);const R=rng(seed+2);
+   for(let i=0;i<(DETAIL?90:24);i++){const gx=R()*w;s+=`<path d="M${f2(gx)} ${h} q${f2((R()-.5)*.5)} ${f2(-h*.6)} ${f2((R()-.5)*.7)} ${f2(-h*(.6+R()*.4))}" stroke="${GREENS[(R()*GREENS.length)|0]}" stroke-width=".09" fill="none" opacity=".8"/>`;}}
+  else if(t==='pavement'||t==='drive'){s=surface(0,0,w,h,'#dcdad4',seed);
+   for(let i=1;i<Math.round(w/7);i++)s+=`<line x1="${f2(w*i/Math.round(w/7))}" y1="${h}" x2="${f2(w*i/Math.round(w/7)+2.2)}" y2="0" stroke="#8b8f8c" stroke-width=".1" opacity=".8"/>`;
+   s+=`<line x1="0" y1=".18" x2="${w}" y2=".18" stroke="${INK}" stroke-width=".14"/><line x1="0" y1="${f2(h-.15)}" x2="${w}" y2="${f2(h-.15)}" stroke="${INK}" stroke-width=".12"/>`;}
+  else if(t==='steps')s=surface(0,h*.55,w,h*.45,'#c9c7bf',seed)+surface(w*.12,h*.16,w*.76,h*.42,'#dcdad2',seed+2);
+  else if(t==='fence'||t==='fencedark'){for(let i=0;i<Math.round(w/1.1);i++)
+   s+=t==='fence'?timberTex(i*1.1,0,.68,h,PAL.timber,true,seed+i):surface(i*1.1,0,.68,h,'#43474b',seed+i,true);}
+  else if(t==='bollards'){for(let i=0;i<5;i++){const x=w*(i+.5)/5;
+   s+=surface(x-.32,h*.25,.64,h*.75,'#43474b',seed+i,true)+`<circle cx="${f2(x)}" cy="${f2(h*.34)}" r=".27" fill="#f2d492"/>`;}}
+  else if(t==='water')s=surface(0,0,w,h,'#b4c2c6',seed)
+   +`<path d="M0 ${f2(h*.42)} Q${f2(w*.25)} ${f2(h*.24)} ${f2(w*.5)} ${f2(h*.42)} T${w} ${f2(h*.42)}" stroke="#fff" fill="none" stroke-width=".15" opacity=".85"/>`
+   +washIn(0,0,w,h,['#7d929a','#e8eeee'],.3,seed+2,3);
+  else if(t==='rocks'){const R=rng(seed);s=shrubs(0,0,w,h*.72,seed);
+   for(let i=0;i<Math.round(w/2);i++)s+=`<path d="${blobPath(1+i*2,h*.68,1.05,h*.36,seed+i*7,.3)}" fill="${['#a4a9ad','#878e96','#b9bcba'][i%3]}" stroke="${INK}" stroke-width=".07"/>`;}
+  else s=surface(0,0,w,h,'#dcd6c8',seed);
  } else { /* extras */
-  if(t==='washer'||t==='light')s=`<rect x="${w*.3}" width="${w*.4}" height="${h}" fill="${PAL.dark}"/><polygon class="depth-only" points="${w*.5},${h*.15} 0,${-h*.5} ${w},${-h*.5}" fill="#f2d492" opacity=".35"/><polygon class="depth-only" points="${w*.5},${h*.85} 0,${h*1.5} ${w},${h*1.5}" fill="#f2d492" opacity=".3"/>`;
-  else if(t==='downlights'){s=`<rect width="${w}" height=".35" fill="${PAL.dark}"/>`;for(let i=0;i<5;i++){const x=w*(i+.5)/5;s+=`<circle cx="${x}" cy=".55" r=".3" fill="#f2d492"/><polygon class="depth-only" points="${x},.7 ${x-1.1},${h} ${x+1.1},${h}" fill="#f2d492" opacity=".22"/>`;}}
-  else if(t.startsWith('name')||t==='sign'||t==='number')s=`<rect width="${w}" height="${h}" fill="${t==='namebrass'?'#b08d57':t==='namestone'?PAL.stone:PAL.dark}"/><text x="${w/2}" y="${h*.68}" text-anchor="middle" font-size="${Math.min(1.1,h*.55)}" fill="#fff" font-family="Georgia,serif" letter-spacing=".15">${t==='number'?'27':'RESIDENCE'}</text>`;
-  else if(t.startsWith('column'))s=`<rect width="${w}" height="${h}" fill="${t==='columndark'?PAL.dark:t==='columntimber'?PAL.timber:'#d5d5d0'}" stroke="${INK}" stroke-width=".08"/>`+(t==='columntimber'?lines(0,0,w,h,4,true,'#7a4f30',.4):'');
-  else if(t==='fin')s=lines(0,0,w,h,4,true,PAL.dark,.9)+`<rect width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width=".08"/>`;
-  else if(t==='louvre'||t==='acscreen')s=`<rect width="${w}" height="${h}" fill="#9aa0a4" stroke="${INK}" stroke-width=".08"/>`+lines(0,0,w,h,Math.round(h/.6),false,'#000',.4);
-  else if(t==='car')s=`<path d="M${w*.05} ${h*.78} L${w*.14} ${h*.45} Q${w*.3} ${h*.18} ${w*.52} ${h*.16} L${w*.78} ${h*.2} Q${w*.94} ${h*.34} ${w*.97} ${h*.78} Z" fill="#6b7075" opacity=".9"/><rect x="${w*.3}" y="${h*.24}" width="${w*.4}" height="${h*.24}" fill="${GLASS}"/><circle cx="${w*.24}" cy="${h*.8}" r="${h*.17}" fill="#2c2f32"/><circle cx="${w*.78}" cy="${h*.8}" r="${h*.17}" fill="#2c2f32"/>`;
-  else if(t==='person')s=`<circle cx="${w/2}" cy="${h*.1}" r="${w*.3}" fill="#8a7a68"/><path d="M${w/2} ${h*.2} L${w/2} ${h*.58} M${w/2} ${h*.58} L${w*.2} ${h} M${w/2} ${h*.58} L${w*.8} ${h} M${w/2} ${h*.32} L${w*.12} ${h*.55} M${w/2} ${h*.32} L${w*.88} ${h*.55}" stroke="#4a4e52" stroke-width=".3" fill="none"/>`;
-  else if(t==='lamp')s=`<line x1="${w/2}" y1="${h*.18}" x2="${w/2}" y2="${h}" stroke="${PAL.dark}" stroke-width=".3"/><circle cx="${w/2}" cy="${h*.12}" r="${w*.34}" fill="#f2d492" stroke="${INK}" stroke-width=".08"/>`;
-  else if(t==='balcplanter'||t==='winbox')s=shrubs(0,0,w,h*.8)+`<rect y="${h*.62}" width="${w}" height="${h*.38}" fill="${PAL.dark}"/>`;
-  else if(t==='bench')s=`<rect width="${w}" height="${h*.3}" fill="#c9c9c4" stroke="${INK}" stroke-width=".07"/><rect x="${w*.1}" y="${h*.3}" width="${w*.14}" height="${h*.7}" fill="#a9a9a4"/><rect x="${w*.76}" y="${h*.3}" width="${w*.14}" height="${h*.7}" fill="#a9a9a4"/>`;
-  else if(t==='bike')s=`<circle cx="${w*.22}" cy="${h*.72}" r="${h*.26}" fill="none" stroke="${INK}" stroke-width=".16"/><circle cx="${w*.78}" cy="${h*.72}" r="${h*.26}" fill="none" stroke="${INK}" stroke-width=".16"/><path d="M${w*.22} ${h*.72} L${w*.48} ${h*.34} L${w*.78} ${h*.72} L${w*.4} ${h*.72} Z" fill="none" stroke="${INK}" stroke-width=".16"/>`;
-  else s=`<rect width="${w}" height="${h}" fill="${t==='gap'||t==='gapH'?'#2c2f32':'#c9c9c4'}" stroke="${INK}" stroke-width=".07"/>`;
+  if(t==='washer'||t==='light')s=surface(w*.3,0,w*.4,h,'#3a3e42',seed,true)
+   +`<polygon class="depth-only" points="${f2(w*.5)},${f2(h*.14)} ${f2(-w*.4)},${f2(-h*.55)} ${f2(w*1.4)},${f2(-h*.55)}" fill="#f2d492" opacity=".3"/>`
+   +`<polygon class="depth-only" points="${f2(w*.5)},${f2(h*.86)} ${f2(-w*.4)},${f2(h*1.55)} ${f2(w*1.4)},${f2(h*1.55)}" fill="#f2d492" opacity=".26"/>`;
+  else if(t==='downlights'){s=surface(0,0,w,.38,'#3a3e42',seed,true);
+   for(let i=0;i<5;i++){const x=w*(i+.5)/5;s+=`<circle cx="${f2(x)}" cy=".58" r=".3" fill="#f2d492"/><polygon class="depth-only" points="${f2(x)},.72 ${f2(x-1.15)},${h} ${f2(x+1.15)},${h}" fill="#f2d492" opacity=".2"/>`;}}
+  else if(t.startsWith('name')||t==='sign'||t==='number')
+   s=surface(0,0,w,h,t==='namebrass'?'#b08d57':t==='namestone'?PAL.stone:'#3a3e42',seed,t==='sign')
+    +`<text x="${f2(w/2)}" y="${f2(h*.68)}" text-anchor="middle" font-size="${f2(Math.min(1.05,h*.52))}" fill="#fff" font-family="Georgia,serif" letter-spacing=".14">${t==='number'?'27':'RESIDENCE'}</text>`;
+  else if(t.startsWith('column'))s=t==='columntimber'?timberTex(0,0,w,h,PAL.timber,true,seed)
+   :surface(0,0,w,h,t==='columndark'?'#43474b':'#d5d3ca',seed,t==='columndark');
+  else if(t==='fin')s=lines(0,0,w,h,4,true,'#3a3e42',.95,.3)+inkRect(0,0,w,h,'none',.1,seed);
+  else if(t==='louvre'||t==='acscreen')s=surface(0,0,w,h,'#9aa0a4',seed)+lines(0,0,w,h,Math.round(h/.6),false,'#33373b',.55,.12);
+  else if(t==='car')s=`<path d="M${f2(w*.05)} ${f2(h*.78)} L${f2(w*.14)} ${f2(h*.45)} Q${f2(w*.3)} ${f2(h*.18)} ${f2(w*.52)} ${f2(h*.16)} L${f2(w*.78)} ${f2(h*.2)} Q${f2(w*.94)} ${f2(h*.34)} ${f2(w*.97)} ${f2(h*.78)} Z" fill="#64696e" stroke="${INK}" stroke-width=".12"/>`
+   +glassPane(w*.3,h*.24,w*.4,h*.24,seed,false)
+   +`<circle cx="${f2(w*.24)}" cy="${f2(h*.8)}" r="${f2(h*.17)}" fill="#22252a"/><circle cx="${f2(w*.78)}" cy="${f2(h*.8)}" r="${f2(h*.17)}" fill="#22252a"/>`;
+  else if(t==='person')s=`<circle cx="${f2(w/2)}" cy="${f2(h*.1)}" r="${f2(w*.3)}" fill="#8a7a68"/><path d="M${f2(w/2)} ${f2(h*.2)} L${f2(w/2)} ${f2(h*.58)} M${f2(w/2)} ${f2(h*.58)} L${f2(w*.2)} ${h} M${f2(w/2)} ${f2(h*.58)} L${f2(w*.8)} ${h} M${f2(w/2)} ${f2(h*.32)} L${f2(w*.12)} ${f2(h*.55)} M${f2(w/2)} ${f2(h*.32)} L${f2(w*.88)} ${f2(h*.55)}" stroke="#43474b" stroke-width=".3" fill="none"/>`;
+  else if(t==='lamp')s=`<line x1="${f2(w/2)}" y1="${f2(h*.18)}" x2="${f2(w/2)}" y2="${h}" stroke="#2e3134" stroke-width=".3"/><circle cx="${f2(w/2)}" cy="${f2(h*.12)}" r="${f2(w*.34)}" fill="#f2d492" stroke="${INK}" stroke-width=".09"/>`;
+  else if(t==='balcplanter'||t==='winbox')s=shrubs(0,0,w,h*.82,seed)+surface(0,h*.62,w,h*.38,'#43474b',seed+2,true);
+  else if(t==='bench')s=surface(0,0,w,h*.3,'#c9c7bf',seed)+surface(w*.1,h*.3,w*.14,h*.7,'#a9a79e',seed+2)+surface(w*.76,h*.3,w*.14,h*.7,'#a9a79e',seed+4);
+  else if(t==='bike')s=`<circle cx="${f2(w*.22)}" cy="${f2(h*.72)}" r="${f2(h*.26)}" fill="none" stroke="${INK}" stroke-width=".16"/><circle cx="${f2(w*.78)}" cy="${f2(h*.72)}" r="${f2(h*.26)}" fill="none" stroke="${INK}" stroke-width=".16"/><path d="M${f2(w*.22)} ${f2(h*.72)} L${f2(w*.48)} ${f2(h*.34)} L${f2(w*.78)} ${f2(h*.72)} L${f2(w*.4)} ${f2(h*.72)} Z" fill="none" stroke="${INK}" stroke-width=".16"/>`;
+  else s=surface(0,0,w,h,t==='gap'||t==='gapH'?'#3a3e42':'#c9c7bf',seed,t==='gap'||t==='gapH');
  }
  return s;
 }
@@ -240,15 +367,15 @@ function preset(name,desc,volumes,items){return{name,desc,volumes,
   return{el:e.id,x:a[1],y:a[2],w:a[3]||e.w,h:a[4]||e.h};})};}
 const PRESETS=[
 preset('01 · Casa Bosques — Pin Match','G+1 · timber centre · charcoal garage · stone wall',
- [{x:36,y:30,w:15,h:38,r:'beige'},{x:51,y:26,w:12,h:42,r:'grey'},{x:63,y:17,w:49,h:51,r:'main'}],
- [['Tree Canopy Large',10,26,15,28],['Tree Behind Roof',82,1,32,18],
-  ['Stacked Stone Wall',5,52,31,11],['Planter Shrubs',5,58.5,31,5.5],
-  ['Full Height Glass Window',39,34,9,19],['Tall Narrow Window',54,32,5,13],
-  ['Flat Parapet Slab',62,15,51,3.4],['Timber Slat Horizontal',76,22,24,19],
-  ['Tall Narrow Pair Window',66,22,7,19],['Tall Narrow Pair Window',102,22,7,19],
-  ['Horizontal Band Charcoal',63,42,49,2.2],['Charcoal Sectional Windows',66,47,43,19],
-  ['Recessed Dark Door',52,47,10,19],['Entrance Canopy Dark',50,45,14,1.4],
-  ['Concrete Pillar',34,52,2.4,14],['Pavement Slab',2,68,116,3]]),
+ [{x:34,y:34,w:17,h:34,r:'beige'},{x:51,y:30,w:11,h:38,r:'grey'},{x:62,y:20,w:50,h:48,r:'main'}],
+ [['Tree Canopy Large',18,20,17,34],['Tree Behind Roof',84,6,34,18],
+  ['Stacked Stone Wall',6,51,36,11],['Planter Shrubs',6,58.5,36,9.5],
+  ['Full Height Glass Window',38,38,9,24],['Tall Narrow Window',53.6,37,5.8,13.5],
+  ['Flat Parapet Slab',61,17.2,52,4],['Timber Slat Horizontal',73.5,24.5,27,21.5],
+  ['Tall Narrow Window',65.6,24.5,6,21.5],['Tall Narrow Window',102.4,24.5,6,21.5],
+  ['Horizontal Band Charcoal',62,47.2,50,2.3],['Charcoal Sectional Windows',66,51.5,42,16.5],
+  ['Recessed Dark Door',51.4,52,10.2,16],['Entrance Canopy Dark',49.8,50.4,13.6,1.5],
+  ['Deep Fascia Band',51,33.8,11,3],['Concrete Pillar',45.8,50,3.4,18],['Concrete Pillar',4.2,50,2.6,18]]),
 preset('02 · Timber Cube G+1','G+1 · no garage · garden front',
  [{x:28,y:24,w:52,h:44,r:'main'},{x:80,y:32,w:18,h:36,r:'beige'}],
  [['Tree Canopy Large',6,20,13,24],['Flat Parapet Slab',27,21.6,54,3],
@@ -317,37 +444,77 @@ function loadPreset(i){const p=PRESETS[i];
  state={preset:i,name:p.name,volumes:JSON.parse(JSON.stringify(p.volumes)),
   items:p.items.map(a=>({uid:uid++,...a,flip:false})),pal:0,depth:true};
  sel=null;save();render();}
-function save(){try{localStorage.setItem('popfacade-v4',JSON.stringify(state));$('#saveState').textContent='Autosaved';}catch(e){}}
+function save(){try{localStorage.setItem('popfacade-v41',JSON.stringify(state));$('#saveState').textContent='Autosaved';}catch(e){}}
 function snapshot(){undoStack.push(JSON.stringify(state));if(undoStack.length>60)undoStack.shift();redoStack=[];}
 
 /* ---------- scene SVG ---------- */
 function sceneSVG(forExport){
- const pal=PALETTES[state.pal];PAL=pal;
- let s=`<svg id="scene" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Elevation">`;
- s+=`<defs><filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>`;
- s+=`<rect width="120" height="80" fill="#fbfaf7"/>`;
- /* watercolour grey washes */
- s+=`<g opacity=".5" filter="url(#soft)"><ellipse cx="58" cy="18" rx="34" ry="13" fill="#c9ccce"/>
-     <ellipse cx="24" cy="34" rx="17" ry="11" fill="#d4d6d7"/><ellipse cx="98" cy="26" rx="18" ry="10" fill="#cfd2d0"/>
-     <ellipse cx="58" cy="74" rx="52" ry="6" fill="#c6c9cb"/></g>`;
- s+=`<g fill="#9aa0a4" opacity=".5">${[[16,44],[20,47],[104,40],[12,40],[108,46]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".55"/>`).join('')}</g>`;
+ const pal=PALETTES[state.pal];PAL=pal;CLIP=0;CLIPSEQ++;DETAIL=1;
+ let s=`<svg id="scene" viewBox="0 -7 120 91" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Elevation">`;
+ s+=`<defs>
+  <filter id="inkw" x="-3%" y="-3%" width="106%" height="106%">
+   <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="7" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="0.42"/></filter>
+  <filter id="washblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.65"/></filter>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.46  0 0 0 0 0.45  0 0 0 0.05 0"/></filter>
+ </defs>`;
+ s+=`<rect y="-7" width="120" height="91" fill="#fdfcfa"/><rect y="-7" width="120" height="91" filter="url(#paper)"/>`;
+ /* grey watercolour washes behind the building + splatter, like the pin */
+ s+=`<g filter="url(#washblur)">`
+  +`<path d="${blobPath(57,19,33,13,11,.5)}" fill="#c3c7c9" opacity=".42"/>`
+  +`<path d="${blobPath(42,13,19,8,23,.55)}" fill="#d2d5d6" opacity=".6"/>`
+  +`<path d="${blobPath(78,15,17,8,37,.55)}" fill="#bcc2c0" opacity=".45"/>`
+  +`<path d="${blobPath(15,36,13,10,41,.6)}" fill="#ccd0d1" opacity=".55"/>`
+  +`<path d="${blobPath(103,30,13,9,53,.6)}" fill="#d4d7d5" opacity=".5"/>`
+  +`<path d="${blobPath(24,47,10,6,67,.6)}" fill="#c9cdce" opacity=".45"/>`
+  +`<path d="${blobPath(66,10,7,3.6,71,.6)}" fill="#9db3ad" opacity=".35"/>`+`<path d="${blobPath(38,24,15,8,79,.65)}" fill="#b4b9bb" opacity=".4"/>`+`<path d="${blobPath(70,26,14,7,83,.65)}" fill="#c9cccb" opacity=".45"/>`+`<path d="${blobPath(20,28,8,6,89,.65)}" fill="#d8dbda" opacity=".55"/></g>`;
+ {const R=rng(99);let sp='';for(let i=0;i<34;i++){const a=R()*Math.PI*2;sp+=`<path d="${blobPath(57+Math.cos(a)*(24+R()*16),19+Math.sin(a)*(8+R()*7),3+R()*7,2+R()*4,600+i*11,.65)}" fill="#b9bdbc" opacity="${f2(.05+R()*.1)}"/>`;}
+  for(let i=0;i<70;i++){const left=R()>.35;
+   const cx=left?2+R()*26:88+R()*30, cy=30+R()*34;
+   sp+=`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(.08+R()*.34)}" fill="#8b9297" opacity="${f2(.25+R()*.5)}"/>`;}
+  s+=sp;}
+ s+=`<g filter="url(#inkw)">`;
  /* trees behind volumes */
  state.items.filter(it=>{const e=byId(it.el);return e&&e.kind==='bound'&&/tree/.test(e.v.t||'');})
-  .forEach(it=>{const e=byId(it.el);s+=`<g class="el" data-uid="${it.uid}" transform="translate(${it.x} ${it.y})">${drawEl(e,it.w,it.h)}</g>`;});
- /* volumes */
- state.volumes.forEach(v=>{const fill={main:pal.main,beige:pal.beige,grey:pal.grey}[v.r]||pal.main;
-  s+=`<rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="${fill}" stroke="${INK}" stroke-width=".14"/>`;
-  if(state.depth)s+=`<polygon points="${v.x+v.w},${v.y} ${v.x+v.w+2.2},${v.y-1.6} ${v.x+v.w+2.2},${v.y+v.h-1.6} ${v.x+v.w},${v.y+v.h}" fill="#000" opacity=".10"/>`;});
+  .forEach(it=>{const e=byId(it.el);
+   s+=`<g class="el" data-uid="${it.uid}" transform="translate(${it.x} ${it.y})">${drawEl(e,it.w,it.h)}</g>`;});
+ /* volumes: washed render, shaded side face, ink edge */
+ state.volumes.forEach((v,vi)=>{const fill={main:pal.main,beige:pal.beige,grey:pal.grey}[v.r]||pal.main;
+  if(state.depth)s+=`<polygon class="depth-only" points="${v.x+v.w},${v.y} ${f2(v.x+v.w+2.4)},${f2(v.y-1.7)} ${f2(v.x+v.w+2.4)},${f2(v.y+v.h-1.7)} ${v.x+v.w},${v.y+v.h}" fill="#7d8287" opacity=".55"/>`
+   +`<polygon class="depth-only" points="${v.x},${v.y} ${f2(v.x+2.4)},${f2(v.y-1.7)} ${f2(v.x+v.w+2.4)},${f2(v.y-1.7)} ${v.x+v.w},${v.y}" fill="#e8e6df" opacity=".9"/>`;
+  s+=surface(v.x,v.y,v.w,v.h,fill,200+vi*17);
+  s+=`<rect x="${v.x}" y="${v.y}" width="${f2(Math.min(2.2,v.w*.08))}" height="${v.h}" fill="#33373b" opacity=".10"/>`;});
  /* items */
  state.items.forEach(it=>{const e=byId(it.el);if(!e||(e.kind==='bound'&&/tree/.test(e.v.t||'')))return;
   s+=`<g class="el${sel===it.uid&&!forExport?' sel':''}" data-uid="${it.uid}" transform="translate(${it.x} ${it.y})${it.flip?` translate(${it.w} 0) scale(-1 1)`:''}">`;
-  if(state.depth&&['win','door','gate','panel','roof'].includes(e.kind))s+=`<rect class="depth-only" x=".7" y=".9" width="${it.w}" height="${it.h}" fill="#3c4043" opacity=".13"/>`;
+  if(state.depth&&['win','door','gate','panel','roof'].includes(e.kind))
+   s+=`<rect class="depth-only" x=".55" y=".75" width="${it.w}" height="${it.h}" fill="#33373b" opacity=".16"/>`;
   s+=drawEl(e,it.w,it.h);
-  if(sel===it.uid&&!forExport)s+=`<rect class="sel-frame" x="-.6" y="-.6" width="${it.w+1.2}" height="${it.h+1.2}"/>
-   <g class="grip" data-grip="se"><circle cx="${it.w+.6}" cy="${it.h+.6}" r="2.6" fill="transparent"/><circle cx="${it.w+.6}" cy="${it.h+.6}" r="1.05" fill="#fff" stroke="#1D4ED8" stroke-width=".28"/></g>`;
   s+=`</g>`;});
- s+=`<line x1="0" y1="68" x2="120" y2="68" stroke="${INK}" stroke-width=".16"/>`;
- if(!state.depth)s=s.replace(/class="depth-only"[^>]*>/g,m=>m.replace('/>',' opacity="0"/>'));
+ /* pavement + ground ink line */
+ s+=`<rect x="0" y="68" width="120" height="5.2" fill="#e2e0d9"/>`
+  +washIn(0,68,120,5.2,['#b9bcba','#ffffff','#9aa0a2'],.3,301,7);
+ for(let i=0;i<7;i++){const jx=6+i*17;
+  s+=`<line x1="${jx}" y1="73.2" x2="${jx+4.6}" y2="68.2" stroke="#7d8280" stroke-width=".13" opacity=".85"/>`;}
+ s+=`<line x1="0" y1="68" x2="120" y2="68" stroke="${INK}" stroke-width=".2"/>`
+  +`<line x1="0" y1="73.2" x2="120" y2="73.2" stroke="${INK}" stroke-width=".16"/>`;
+ s+=`</g>`;
+ /* reflection wash below pavement — the pin's signature puddle of grey */
+ s+=`<g filter="url(#washblur)">`
+  +`<path d="${blobPath(58,78.5,52,4.6,401,.58)}" fill="#b7bbbc" opacity=".6"/>`
+  +`<path d="${blobPath(34,79.5,26,3.8,419,.5)}" fill="#c9cccb" opacity=".65"/>`
+  +`<path d="${blobPath(86,79,24,3.6,433,.5)}" fill="#aeb4b5" opacity=".5"/>`
+  +`<path d="${blobPath(58,76.2,44,2.2,449,.5)}" fill="#d4d7d6" opacity=".7"/></g>`;
+ {const R=rng(461);let dr='';
+  for(let i=0;i<14;i++){dr+=`<path d="${blobPath(14+R()*92,77.5+R()*3.4,7+R()*13,1.8+R()*1.8,500+i*13,.6)}" fill="#9aa0a2" opacity="${f2(.16+R()*.26)}"/>`;}
+  for(let i=0;i<22;i++){dr+=`<path d="${blobPath(10+R()*100,79+R()*2.6,2.2+R()*4.4,3.4+R()*2.6,700+i*13,.6)}" fill="#a8adae" opacity="${f2(.14+R()*.24)}"/>`;}for(let i=0;i<46;i++)dr+=`<circle cx="${f2(4+R()*112)}" cy="${f2(74.4+R()*8.6)}" r="${f2(.07+R()*.3)}" fill="#8b9297" opacity="${f2(.2+R()*.45)}"/>`;
+  s+=dr;}
+ /* selection frame + grip outside the ink filter so they stay crisp */
+ const sit=state.items.find(i=>i.uid===sel);
+ if(sit&&!forExport)s+=`<g transform="translate(${sit.x} ${sit.y})"><rect class="sel-frame" x="-.7" y="-.7" width="${f2(sit.w+1.4)}" height="${f2(sit.h+1.4)}"/>
+  <g class="grip" data-grip="se"><circle cx="${f2(sit.w+.7)}" cy="${f2(sit.h+.7)}" r="2.8" fill="transparent"/><circle cx="${f2(sit.w+.7)}" cy="${f2(sit.h+.7)}" r="1.1" fill="#fff" stroke="#1D4ED8" stroke-width=".3"/></g></g>`;
+ if(!state.depth)s=s.replace(/class="depth-only"[^>]*?\/>/g,m=>m.replace('/>',' opacity="0"/>'));
  return s+'</svg>';
 }
 function render(){$('#stage').innerHTML=sceneSVG(false);
@@ -357,9 +524,9 @@ function render(){$('#stage').innerHTML=sceneSVG(false);
  renderLayers();renderInspector();bindStage();}
 
 /* ---------- library / presets / layers / inspector ---------- */
-function thumb(e){PAL=PALETTES[state?state.pal:0];
+function thumb(e){PAL=PALETTES[state?state.pal:0];DETAIL=0;CLIP=0;CLIPSEQ++;const out=(()=>{
  const vb=`-1 -1 ${e.w+2} ${e.h+2}`;
- return `<svg class="lib-thumb" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><rect x="-1" y="-1" width="${e.w+2}" height="${e.h+2}" fill="#fbfaf7"/>${drawEl(e,e.w,e.h)}</svg>`;}
+ return `<svg class="lib-thumb" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><rect x="-1" y="-1" width="${e.w+2}" height="${e.h+2}" fill="#fdfcfa"/>${drawEl(e,e.w,e.h)}</svg>`;})();DETAIL=1;return out;}
 function renderLibrary(filter=''){
  const q=filter.trim().toLowerCase();let html='',shown=0;
  CATS.forEach(([cat,count])=>{const items=EL.filter(e=>e.cat===cat&&(!q||e.name.toLowerCase().includes(q)));
@@ -401,7 +568,7 @@ function addElement(id){const e=byId(id);snapshot();
 
 /* ---------- drag + grip ---------- */
 function svgPoint(ev){const svg=$('#scene'),r=svg.getBoundingClientRect();
- return{x:(ev.clientX-r.left)/r.width*120,y:(ev.clientY-r.top)/r.height*80};}
+ return{x:(ev.clientX-r.left)/r.width*120,y:-7+(ev.clientY-r.top)/r.height*91};}
 function bindStage(){const svg=$('#scene');if(!svg)return;
  svg.addEventListener('pointerdown',ev=>{
   const grip=ev.target.closest('[data-grip]'),g=ev.target.closest('g.el');
@@ -426,15 +593,15 @@ function openColourways(){const keep=state.pal;
  state.pal=keep;$('#colourwayModal').hidden=false;
  $$('#cwGrid [data-cw]').forEach(b=>b.onclick=()=>{snapshot();state.pal=+b.dataset.cw;
   $('#colourwayModal').hidden=true;save();render();});}
-function exportPNG(){const svg=sceneSVG(true).replace('<svg ','<svg width="1920" height="1280" ');
- const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1280;
-  c.getContext('2d').drawImage(img,0,0,1920,1280);
-  const a=document.createElement('a');a.download='popfacade-v4-elevation.png';a.href=c.toDataURL('image/png');a.click();};
+function exportPNG(){const svg=sceneSVG(true).replace('<svg ','<svg width="1920" height="1456" ');
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1456;
+  c.getContext('2d').drawImage(img,0,0,1920,1456);
+  const a=document.createElement('a');a.download='popfacade-v41-elevation.png';a.href=c.toDataURL('image/png');a.click();};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 
 /* ---------- init ---------- */
 function init(){
- let restored=null;try{restored=JSON.parse(localStorage.getItem('popfacade-v4'));}catch(e){}
+ let restored=null;try{restored=JSON.parse(localStorage.getItem('popfacade-v41'));}catch(e){}
  if(restored&&restored.items&&restored.volumes){state=restored;uid=Math.max(1,...state.items.map(i=>i.uid+1));}
  else loadPreset(0);
  renderPresets();renderLibrary();render();
