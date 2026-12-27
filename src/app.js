@@ -1,6 +1,6 @@
-import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=2.3';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.3';
-import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=2.3';
+import { ELEMENTS, byId, CATEGORIES, HAND_DRAWN_COUNT, PARAMETRIC_COUNT, BATCH1_COUNT } from './elements/registry.js?v=2.4';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.4';
+import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=2.4';
 /* v2.0 APPROVED new categories (Zeeshan approved all; may add more).
    They sit alongside core Doors/Windows/Balconies/Cladding/Gates/Roof/
    Railings/Structural/Signature as category filters over the 5,000. */
@@ -40,7 +40,7 @@ const BOSS_ESSENTIAL_GROUPS=[
   ['parapet-cap-light-slot','Designed parapet cap, never plain'],
   ['exposed-frame-grid','Frame grid for stacked floors'],
   ['arch-arcade-bay','Arcade bay, softer front'],
-  [['var','stacked-box-balcony','Deep Frame'],'Colourway-ready box variant'],
+  ['offset-box-balcony','✎ Batch 1 hand-drawn offset box'],
  ]],
  ['Balcony Void',[
   ['tray-balcony','CORE · recessed glowing void'],
@@ -51,7 +51,7 @@ const BOSS_ESSENTIAL_GROUPS=[
   ['corner-balcony-wrap','Corner wrap, G+2+'],
   ['curved-glass-balcony','Glass-front void, premium'],
   ['pergola-balcony','Pergola over top balcony'],
-  [['var','tray-balcony','Deep Frame'],'Colourway-ready void variant'],
+  ['shadow-box-balcony','✎ Batch 1 hand-drawn shadow-box void'],
  ]],
  ['Windows & Vents',[
   ['picture-window-frame','CORE · white box-framed window'],
@@ -62,7 +62,7 @@ const BOSS_ESSENTIAL_GROUPS=[
   ['vent-block-window','Small square vents in groups'],
   ['porthole-cluster','Round/square accent vents'],
   ['corner-wrap-window','Corner window wrap'],
-  [['var','picture-window-frame','Deep Frame'],'Colourway-ready window variant'],
+  ['shade-slat-tall-window','✎ Batch 1 hand-drawn tall window'],
  ]],
  ['Vertical Tie & Texture',[
   ['deep-fin-screen','CORE · full-height fin screen tie'],
@@ -98,7 +98,7 @@ const BOSS_ESSENTIAL_GROUPS=[
   ['recessed-porch-door','Recessed porch entry'],
   ['double-leaf-carved-door','Wood main door'],
   ['sidelight-entry-combo','Door + sidelight combo'],
-  [['var','sliding-slat-gate','Deep Frame'],'Colourway-ready gate variant'],
+  ['twin-leaf-steel-frame-gate','✎ Batch 1 hand-drawn steel gate'],
  ]],
  ['Commercial & Rails',[
   ['roller-shutter-bay','CORE · shop shutter, G+2–G+4 GF'],
@@ -109,11 +109,9 @@ const BOSS_ESSENTIAL_GROUPS=[
  ]],
 ];
 const resolveEssential=spec=>{
-  if(Array.isArray(spec)){
-    const [,baseId,profile]=spec;
-    return ELEMENTS.find(e=>e.variant&&e.baseId===baseId&&e.profile===profile)
-      ||ELEMENTS.find(e=>e.variant&&e.baseId===baseId)||byId[baseId];
-  }
+  // v2.4: Boss Essentials are hand-drawn only — old variant specs resolve
+  // to their hand-built base element.
+  if(Array.isArray(spec))return byId[spec[1]];
   return byId[spec];
 };
 const BOSS_ESSENTIAL_META={}; const BOSS_ESSENTIAL_ITEMS=[];
@@ -148,7 +146,7 @@ const defaultProject = () => ({name:'Dimensioned 30 ft Residence',client:'CLIENT
   drawing:'A-01',scale:'1:100',sheetTitle:'FRONT ELEVATION',detail:false});
 let S = {items:[], project:defaultProject(),
   view:{zoom:1,panX:0,panY:0,grid:false,snap:true,dims:true,labels:false,bg:'sheet',mode:'technical',car:true,human:true,leaders:true,
-        sun:14.5,shadow:70,depthScale:100,measure:false,depthOff:false},
+        sun:14.5,shadow:70,depthScale:100,measure:false,depthOff:false,grass:false},
   favs:[], customPresets:[], snapshots:[], refImg:'', refOp:0, boqRate:1800};
 let selected = new Set(), measurePts = [], history = [], future = [], restoring = false;
 
@@ -503,6 +501,28 @@ function flattenSvg(s){
   s=s.replace(/<ellipse\b[^>]*fill="#6d7a66"[^>]*\/>/g,''); // dapple shade
   return s;
 }
+/* v2.4 Grass/Greenery toggle (default OFF): foliage/planter/hedge/tree/
+   dapple layers are wrapped in <g class="pf-grass"> by the depth engine;
+   strip them from stage, colourways and exports when off. Nested groups
+   handled by depth counting. Persists in S.view via autosave. */
+function stripGrass(s){
+  if(S.view.grass)return s;
+  let out='',i=0;
+  while(i<s.length){
+    const j=s.indexOf('<g class="pf-grass">',i);
+    if(j<0){out+=s.slice(i);break;}
+    out+=s.slice(i,j);
+    let depth=0,k=j;
+    while(k<s.length){
+      const open=s.indexOf('<g',k), close=s.indexOf('</g>',k);
+      if(close<0){k=s.length;break;}
+      if(open>=0&&open<close){depth++;k=open+2;}
+      else{depth--;k=close+4;if(depth===0)break;}
+    }
+    i=k;
+  }
+  return out;
+}
 function render(){
   const v=S.view;
   const els=S.items.map((it,i)=>{ if(it.hidden) return ''; const e=byId[it.type]; if(!e) return '';
@@ -518,10 +538,12 @@ function render(){
   const vw=40/v.zoom, vh=34/v.zoom, vx=20-vw/2+v.panX, vy=17-vh/2+v.panY;
   const _b=building(),_sc=Math.min(1,Math.max(.45,(_b.bw/S.project.plot)/0.86));
   let inner=`${host()}${els}${v.car?carOutline(_b.bx+_b.bw-6.9*_sc,GROUND-0.12,6.4*_sc):''}${v.human?humanFigure(_b.bx+_b.bw*0.40,GROUND,2.9*_sc):''}`;
+  inner=stripGrass(inner);
   if(v.depthOff)inner=flattenSvg(inner);
   $('stage').innerHTML=`<svg id="sheet" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PopFacade elevation">
     <g style="filter:${v.depthOff?'none':(MODE_FILTER[v.mode]||MODE_FILTER.sketch)}" ${(!v.depthOff&&(v.mode==='sketch'||v.mode==='technical'))?'filter="url(#wc)"':''}>${inner}</g>${selectionOverlay()}</svg>`;
   const db=$('depthBtn');if(db){db.textContent='Depth: '+(v.depthOff?'Off':'On');db.classList.toggle('on',!!v.depthOff);}
+  const gb=$('grassBtn');if(gb){gb.textContent='🌿 Grass: '+(v.grass?'On':'Off');gb.classList.toggle('on',!!v.grass);gb.setAttribute('aria-pressed',String(!!v.grass));}
   $('zoomVal').textContent=Math.round(v.zoom*100)+'%';
   $('stageTitle').textContent=S.project.name;
   document.querySelectorAll('[data-view]').forEach(b=>{ const k=b.dataset.view;
@@ -664,7 +686,7 @@ function renderInspector(){
   if(!it){ b.innerHTML='<p class="hint">Tap an element, then drag the pink corner/edge handles to resize, ↻ to rotate, body to move. Shift-click for multi-select. Library → category → element adds new ones.</p>'; return; }
   const e=byId[it.type], multi=selected.size>1;
   b.innerHTML=`<div class="insp-name">${esc(e.name)}${multi?` +${selected.size-1} more`:''}</div>
-    <div class="insp-cat">${e.cat} · Library → ${e.cat} → ${e.name}${e.variant?`<br>Parametric variant · ${e.style} · ${e.material} · ${e.pattern} · ${e.profile}`:'<br>Hand-built original'}</div>
+    <div class="insp-cat">${e.cat} · Library → ${e.cat} → ${e.name}${e.variant?`<br>Parametric variant · ${e.style} · ${e.material} · ${e.pattern} · ${e.profile}`:e.handDrawn?`<br>✎ Hand-drawn · ${e.batch} · no grass`:'<br>★ Hand-built original'}</div>
     <label>Label<input type="text" id="inLabel" value="${esc(it.label||'')}" placeholder="e.g. Bedroom window"></label>
     <label>Depth <span class="val">${it.depth}"</span><input type="range" id="inDepth" min="0" max="72" value="${it.depth}"></label>
     <div class="grid2">
@@ -755,23 +777,25 @@ const LIB_SECTIONS=[
 LIB_SECTIONS.forEach(sec=>{ if(sec.kind==='essentials')return; // curated order
   sec.items.sort((a,b)=>
   (a.variant?1:0)-(b.variant?1:0)||
+  (a.handDrawn?0:1)-(b.handDrawn?0:1)||
   String(a.code||a.name).localeCompare(String(b.code||b.name)));});
 const libExpanded=new Set(['essentials:boss']); // v2.2: Boss Essentials pinned open first
-const libShownMap={}; let libFavOnly=false, libObserver=null;
+const libShownMap={}; let libFavOnly=false, libObserver=null, libHideParam=true;
 const fmtN=n=>n.toLocaleString('en-IN');
 function libQuery(){ return ($('libSearch')?.value||'').trim().toLowerCase(); }
 function libSectionItems(sec){
   const q=libQuery();
-  if(!q&&!libFavOnly)return sec.items;
+  const pool=libHideParam?sec.items.filter(e=>!e.variant):sec.items;
+  if(!q&&!libFavOnly)return pool;
   const catMatches=q&&sec.label.toLowerCase().includes(q);
-  return sec.items.filter(e=>{
+  return pool.filter(e=>{
     if(libFavOnly&&!S.favs.includes(e.id))return false;
     if(!q||catMatches)return true;
     return e.name.toLowerCase().includes(q)||e.id.toLowerCase().includes(q)||
       e.cat.toLowerCase().includes(q)||(e.code||'').toLowerCase().includes(q)||
       (e.style||'').toLowerCase().includes(q)||(e.material||'').toLowerCase().includes(q)||
       (e.pattern||'').toLowerCase().includes(q)||(e.profile||'').toLowerCase().includes(q)||
-      (e.variant?'variant parametric':'hand-built original curated').includes(q)||
+      (e.variant?'variant parametric':e.handDrawn?'hand-drawn hand drawn batch 1 curated':'hand-built original curated').includes(q)||
       ((BOSS_ESSENTIAL_META[e.id]?.group+' '+BOSS_ESSENTIAL_META[e.id]?.why+' boss essentials use every time').toLowerCase().includes(q));
   });
 }
@@ -786,7 +810,7 @@ function libThumb(e,secKey){
         x:pad,y:pad,w:e.w,h:e.h,depth:e.depth,c1:e.c1,c2:e.c2,
         dyn:dynDefaults(e.id),state:e.states?.[0]||''});
       if(!s.includes('NaN'))
-        return `<svg class="lib-thumb" viewBox="0 0 ${f(vw)} ${f(vh)}" aria-hidden="true"><rect width="${f(vw)}" height="${f(vh)}" fill="#f8f2e1"/>${s}</svg>`;
+        return `<svg class="lib-thumb" viewBox="0 0 ${f(vw)} ${f(vh)}" aria-hidden="true"><rect width="${f(vw)}" height="${f(vh)}" fill="#f8f2e1"/>${stripGrass(s)}</svg>`;
     }catch(err){}
   }
   const c1=e.c1||'#f2ecdd',c2=e.c2||'#8a5a33',pat=e.pattern||'';
@@ -820,7 +844,7 @@ function libCard(e,secKey){
       ${libThumb(e,secKey)}
       <span class="lib-name">${esc(e.name)}</span>
       <span class="lib-size">${e.w}′ × ${e.h}′ · depth ${e.depth}″</span>
-      <span class="lib-badge ${e.variant?'var':'hand'}">${e.variant?'Parametric variant · '+esc(e.code||''):'★ Hand-built original'}</span>
+      <span class="lib-badge ${e.variant?'var':'hand'}">${e.variant?'Parametric variant · '+esc(e.code||''):e.handDrawn?'✎ Hand-drawn · '+esc(e.batch):'★ Hand-built original'}</span>
       ${ess?`<span class="lib-why">${esc(ess.why)}</span>`:''}
     </button>
     <button class="fav-btn ${fav?'on':''}" data-fav="${e.id}" aria-pressed="${fav}"
@@ -901,7 +925,8 @@ function renderLibrary(reset){
     ? `<strong>${fmtN(matchCore)}</strong> of ${fmtN(coreTotal)} elements match`+
       (q?` “${esc(q)}”`:'')+(libFavOnly?' · favourites only':'')+
       ` — matching categories are open below (collections repeat matches).`
-    : `<strong>📌 ${esc(BOSS_ESSENTIAL_LABEL)} (${fmtN(BOSS_ESSENTIAL_ITEMS.length)})</strong> pinned first — repeat-use kit from 81 boss elevations. `+
+    : `<strong>✎ Hand-drawn ${fmtN(HAND_DRAWN_COUNT)} / 5,000 (${(HAND_DRAWN_COUNT/50).toFixed(1)}%)</strong> · Batch 1 added ${fmtN(BATCH1_COUNT)} new hand-drawn, no grass · parametric remaining ${fmtN(PARAMETRIC_COUNT)}${libHideParam?' (hidden — tap Parametric: Hidden to show)':' (shown last in each category)'}. `+
+      `<strong>📌 ${esc(BOSS_ESSENTIAL_LABEL)} (${fmtN(BOSS_ESSENTIAL_ITEMS.length)})</strong> pinned first. `+
       `<strong>${fmtN(coreTotal)} elements</strong> in ${CATEGORIES.length} core categories `+
       `(${CATEGORIES.map(c=>{const s=LIB_SECTIONS.find(x=>x.label===c);
         return esc(c)+' '+fmtN(s.items.length);}).join(' · ')})`+
@@ -946,7 +971,7 @@ function renderLibrary(reset){
       <button class="lib-cat-head" data-cat-toggle="${sec.key}" aria-expanded="${open}">
         <span class="lib-chev">${open?'▾':'▸'}</span>
         <span class="lib-cat-label">${isEss?'📌 ':''}${esc(sec.label)}</span>
-        <span class="lib-cat-count">${filtering&&items.length!==sec.items.length
+        <span class="lib-cat-count">${items.length!==sec.items.length
           ?fmtN(items.length)+' / '+fmtN(sec.items.length):fmtN(sec.items.length)}</span>
       </button>
       ${body}
@@ -1169,7 +1194,7 @@ function variantInner(pal,prefix){
       const copies=Array.from({length:Math.max(1,it.arrayN||1)},(_,k)=>
         k===0?e.draw(pp):`<g transform="translate(${f(k*(it.w+0.5))} 0)" opacity="0.92">${e.draw({...pp,id:pp.id+'a'+k})}</g>`).join('');
       return `<g opacity="${it.opacity??1}" transform="translate(${f(cx)} ${f(cy)}) rotate(${it.rot||0}) scale(${it.flipX||1} ${it.flipY||1}) translate(${f(-cx)} ${f(-cy)})">${copies}</g>`; }).join('');
-    let inner=host()+els; if(S.view.depthOff)inner=flattenSvg(inner);
+    let inner=stripGrass(host()+els); if(S.view.depthOff)inner=flattenSvg(inner);
     inner=inner.replace(/id="([^"]+)"/g,(m,id)=>id.startsWith(prefix)?m:`id="${prefix}${id}"`)
                .replace(/url\(#([^)]+)\)/g,(m,id)=>id.startsWith(prefix)?m:`url(#${prefix}${id})`);
     return inner;
@@ -1329,6 +1354,14 @@ $('loadJson').addEventListener('change',e=>{ const file=e.target.files[0]; if(!f
     uid=Math.max(uid,...S.items.map(i=>i.uid||0));selected.clear();syncProjectInputs();renderLibrary();renderPresets();render();
     status('Project loaded.'); }catch(err){ status('Could not load that JSON file.'); } }); });
 $('colourwayBtn').onclick=openColourways;
+$('grassBtn').onclick=()=>{S.view.grass=!S.view.grass;render();renderLibrary();
+  status(S.view.grass?'Grass On — foliage, planters and hedges show (exports too).'
+    :'Grass Off — no greenery anywhere (exports too). New hand-drawn elements never had grass.');};
+$('hideParamBtn').onclick=()=>{libHideParam=!libHideParam;
+  $('hideParamBtn').textContent='Parametric: '+(libHideParam?'Hidden':'Shown');
+  $('hideParamBtn').classList.toggle('on',libHideParam);
+  $('hideParamBtn').setAttribute('aria-pressed',String(libHideParam));
+  renderLibrary(true);};
 $('depthBtn').onclick=()=>{S.view.depthOff=!S.view.depthOff;render();
   status(S.view.depthOff?'Depth Off — flat pure 2D (exports too). Tap Depth: Off to bring the 3D look back.'
     :'Depth On — 3D look inside the 2D is back.');};
@@ -1346,7 +1379,7 @@ const COMMANDS=[
   ['Toggle dimensions',()=>{S.view.dims=!S.view.dims;render();}],['Toggle labels',()=>{S.view.labels=!S.view.labels;render();}],
   ['Measure tool',()=>{S.view.measure=!S.view.measure;render();}],['Fit view',()=>{S.view.zoom=1;S.view.panX=0;S.view.panY=0;render();}],
   ['Proof preset',()=>{pushHistory();BUILTIN_PRESETS[0].apply();enrichPreset();syncProjectInputs();render();}],
-  ['Colourway variants',openColourways],['Toggle Depth On/Off',()=>$('depthBtn').click()],['Export colourway sheet PNG',()=>exportColourwaySheet('png')],
+  ['Colourway variants',openColourways],['Toggle Depth On/Off',()=>$('depthBtn').click()],['Toggle Grass On/Off',()=>$('grassBtn').click()],['Export colourway sheet PNG',()=>exportColourwaySheet('png')],
   ['Save snapshot',()=>$('snapshotBtn').click()],['Undo',undo],['Redo',redo],
 ];
 function renderCmds(q=''){ $('cmdList').innerHTML=COMMANDS.filter(c=>c[0].toLowerCase().includes(q.toLowerCase()))
@@ -1373,7 +1406,7 @@ addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName;
 let rzT=null; addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,180);});
 if(!loadedV05){ BUILTIN_PRESETS[0].apply(); }
 syncProjectInputs(); renderLibrary(); renderPresets(); render();
-window.__PF={ELEMENTS,byId,CATEGORIES,GEN_PRESETS,buildGeneratedPreset,buildElevation,BUILTIN_PRESETS,CURATED,applyGenerated,COLLECTIONS,LIB_SECTIONS,BOSS_ESSENTIAL_ITEMS,BOSS_ESSENTIAL_META,BOSS_ESSENTIAL_GROUPS,libExpanded,libLoadMore,renderLibrary,
+window.__PF={ELEMENTS,byId,CATEGORIES,HAND_DRAWN_COUNT,PARAMETRIC_COUNT,BATCH1_COUNT,GEN_PRESETS,buildGeneratedPreset,buildElevation,BUILTIN_PRESETS,CURATED,applyGenerated,COLLECTIONS,LIB_SECTIONS,BOSS_ESSENTIAL_ITEMS,BOSS_ESSENTIAL_META,BOSS_ESSENTIAL_GROUPS,libExpanded,libLoadMore,renderLibrary,stripGrass,
   getState:()=>S,select:i=>{selected=new Set([i]);render();}};
 const _qp=new URLSearchParams(location.search).get('preset');
 if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPreset(); selected.clear(); syncProjectInputs(); render(); }
@@ -1406,5 +1439,5 @@ if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPre
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js?v=2.3').catch(()=>{});}
+    navigator.serviceWorker.register('sw.js?v=2.4').catch(()=>{});}
 })();
