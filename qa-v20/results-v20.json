@@ -1,6 +1,6 @@
 {
  "R": {
-  "loadMs": 4117,
+  "loadMs": 4097,
   "counts": {
    "version": "v2.0",
    "elements": 5000,
@@ -31,11 +31,9 @@
     "Boundary & Streetscape",
     "Skyline & Parapet Art",
     "Texture & Groove Bands",
-    "Heritage / Arches",
-    "Modern Minimal",
-    "Vastu / Entrance",
-    "Balcony Furniture & Life",
-    "Windowsills & Vents"
+    "Heritage & Arches",
+    "Vastu & Entrance",
+    "Balcony Life"
    ],
    "libDomItems": 60,
    "presetDomItems": 64,
@@ -115,7 +113,14 @@
   "libSheet": {
    "bodyClass": "show-left",
    "dom": 180
-  }
+  },
+  "depthOff": {
+   "btn": "Depth: Off",
+   "shadowFill": false,
+   "gradientFill": false,
+   "nan": false
+  },
+  "depthOn": "Depth: On"
  },
  "errors": []
 }
