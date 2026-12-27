@@ -54,3 +54,5 @@ Honest limits: SVG approximation, stylised foliage; dynamic grips are single-par
 (not full AutoCAD parameter/action authoring); array copies offset right, not separate layer items;
 some preset compositions are showcase-dense with overlaps; DXF layered outlines; BOQ indicative.
 Headless-verified; device verdict pending Zeeshan. Not claimed premium/exact.
+
+Proper presets: curated 24 audited (were 9–16 elements) and enriched to >=15 each (lighting/green/signage fill); generated 500 min 14, avg 21.2, max 29 elements — no empty/near-empty presets. Category chips (core Facade-style categories + approved new) with counts above the library, bottom-sheet friendly.
