@@ -28,10 +28,10 @@ import * as waterfall from './glass-waterfall-corner.js';
 import * as sunFan from './sun-path-louvre-fan.js';
 import * as courtyard from './courtyard-void-frame.js';
 import * as waveParapet from './sculpted-wave-parapet.js';
-import {ELEMENTS_V10} from './catalog-v10.js?v=2.2';
-import {ELEMENTS_V11} from './catalog-v11.js?v=2.2';
-import {foliage,f} from '../depth/engine.js?v=2.2';
-import {buildVariants} from './variants-v20.js?v=2.2';
+import {ELEMENTS_V10} from './catalog-v10.js?v=2.3';
+import {ELEMENTS_V11} from './catalog-v11.js?v=2.3';
+import {foliage,f} from '../depth/engine.js?v=2.3';
+import {buildVariants} from './variants-v20.js?v=2.3';
 const base=[portal,stepped,brow,tray,finRail,loggia,finScreen,folded,stone,corner,pivot,ribbon,pergola,planter,parapet,
   origami,waveRibbon,mashrabiya,cubeRoom,spiral,treePorch,moonGate,kinetic,terraced,ringWin,zigzag,waterfall,sunFan,courtyard,waveParapet]
   .map(m=>({...m.meta, draw:m.draw}));
