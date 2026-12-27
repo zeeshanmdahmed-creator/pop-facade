@@ -1,4 +1,4 @@
-// PopFacade v2.3 — preset composition engine (curated + 500 generated).
+// PopFacade v2.4 — preset composition engine (curated + 500 generated).
 // v2.2 audit (qa-v23/audit-before.json): 489/500 generated presets had
 // overlapping structural pieces, 448 distorted elements (balconies squashed
 // to ~13x3.4), random structural elements used as a 3.4-wide full-height
@@ -23,7 +23,7 @@
 //  - Items are placed in FINAL sheet coordinates (no vertical squash).
 // Names/IDs of the 500 generated presets are unchanged; compositions (and
 // therefore hashes) changed honestly in v2.3.
-import {ELEMENTS} from './elements/registry.js?v=2.3';
+import {ELEMENTS} from './elements/registry.js?v=2.4';
 
 export const GROUND_Y=28.7;
 // Must match building() in app.js.
