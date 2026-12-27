@@ -6,7 +6,7 @@
 // variant engine: no base artwork is reused, no trim overlay is applied,
 // and every parts list is unique (geometry-hash checked in QA).
 // NO grass/foliage/green in any Batch-1 definition (validated).
-import {f,shade,mute,ink,inkPath,glass,patternFill,ret,INK} from '../depth/engine.js?v=3.1';
+import {f,shade,mute,ink,inkPath,glass,patternFill,ret,INK} from '../depth/engine.js?v=3.2';
 
 const FILLS={g:'#b9d2da',gd:'#3d4a52',k:'#2b2b30',w:'#ffffff',c:'#f2ecdd',
   m:'#8a8f94',b:'#c9a86a',t:'#b56545',n:'#24406e',r:'#7a2e35',s:'#c9b393'};
