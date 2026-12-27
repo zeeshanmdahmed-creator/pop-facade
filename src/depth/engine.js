@@ -112,7 +112,7 @@ export function recess(p, backFill) {
 }
 // Proud slab band: dark ink band + wood soffit + cast shadow hatch
 export function slab(p, thickFt, soffitFill) {
-  const {x,y,w,depth,c1,id}=p, r=ret(depth);
+  const {x,y,w,depth,c1,id}=p, r=Math.min(ret(depth),0.55); // v2.3 cap: full-width bands drew huge white wedges
   const wood = /#8|#a|#b|#7|#5/.test(String(soffitFill)) ? soffitFill : '#9a6a42';
   return `<defs><linearGradient id="${id}-sh" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#3c3a36" stop-opacity="${shadowOp(depth)+0.12}"/>
