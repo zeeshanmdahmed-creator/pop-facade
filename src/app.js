@@ -781,6 +781,61 @@ const PV10=[
  ['vertical-bar-rail',7,27.2,20,1.7,10,'#2e2e33','#c9a86a']]},
 ];
 
+
+/* v1.1 — Boss Grammar presets (G+1..G+4 analysis: grammar, not copies) */
+const PV11=[
+{name:'Boss G+1 Hero Box — 30 ft',plot:30,floors:1,items:[
+ ['parapet-cap-light-slot',7.6,5.4,24.8,1.6,6,'#f6f0e2','#c9a86a'],
+ ['twin-arched-balcony-void',18.2,7.4,13.4,9.4,54,'#f2ecdd','#8a5a33'],
+ ['picture-window-frame',8,7.8,7.4,6,24,'#7a2e35','#c3d5da'],
+ ['x-groove-column',15.8,7.4,2,9.4,14,'#f2ecdd','#7a2e35'],
+ ['x-updown-wall-washer',8.2,14.1,7,2.7,8,'#3a3a3e','#ffe2ae'],
+ ['hanging-planter-spill',18.6,16.5,12.6,2.3,20,'#e8dcc2','#6f9163'],
+ ['floating-slab-brow',7.2,19.3,25.6,1,36,'#333338','#8a6a4a'],
+ ['sliding-slat-gate',8,20.7,12,7.5,14,'#a9744f','#3a3a3e'],
+ ['pivot-entry-portal',21,20.7,5.2,7.5,18,'#8a5a33','#333338'],
+ ['stepped-reveal-window',27.2,21.2,4,5,14,'#efe9da','#8a5f3d']]},
+{name:'Boss G+2 Stacked — 30 ft',plot:30,floors:2,items:[
+ ['parapet-cap-light-slot',7.6,5.3,24.8,1.5,6,'#f6f0e2','#c9a86a'],
+ ['portal-recess-bay',8,7.2,13,7.6,42,'#24406e','#9a6a42'],
+ ['picture-window-frame',22.4,7.6,8.6,5.6,24,'#f2ecdd','#c3d5da'],
+ ['circular-cutout-column',21.2,7.2,1.9,14.6,18,'#e8dcc2','#24406e'],
+ ['tray-balcony',8,15.2,13,6.4,42,'#f2ecdd','#9a6a42'],
+ ['stepped-reveal-window',23.6,14.6,3.4,5.6,14,'#efe9da','#8a5f3d'],
+ ['x-updown-wall-washer',27.6,14.4,3.6,5.8,8,'#3a3a3e','#ffe2ae'],
+ ['hanging-planter-spill',8.4,21.2,12.2,2,20,'#e8dcc2','#6f9163'],
+ ['floating-slab-brow',7.2,23.4,25.6,.9,36,'#333338','#8a6a4a'],
+ ['roller-shutter-bay',8,24.6,10.5,3.9,16,'#9aa0a6','#24406e'],
+ ['sliding-slat-gate',19.6,24.6,11.4,3.9,14,'#a9744f','#3a3a3e']]},
+{name:'Boss G+3 Rental Repeat — 32 ft',plot:32,floors:3,items:[
+ ['parapet-cap-light-slot',7.2,5.3,25.6,1.4,6,'#f6f0e2','#c9a86a'],
+ ['twin-arched-balcony-void',7.6,7,13.4,5.2,54,'#f2ecdd','#8a5a33'],
+ ['picture-window-frame',22.4,7.2,7.6,4.6,24,'#7a8a6a','#c3d5da'],
+ ['twin-arched-balcony-void',7.6,12.6,13.4,5.2,54,'#e8e4d2','#7a8a6a'],
+ ['picture-window-frame',22.4,12.8,7.6,4.6,24,'#f2ecdd','#c3d5da'],
+ ['twin-arched-balcony-void',7.6,18.2,13.4,5.2,54,'#f2ecdd','#8a5a33'],
+ ['picture-window-frame',22.4,18.4,7.6,4.6,24,'#7a8a6a','#c3d5da'],
+ ['checkerboard-corner-panel',30.6,7,2.4,16.4,10,'#f2ecdd','#5a6a72'],
+ ['x-updown-wall-washer',21.8,22.9,8.4,1.6,8,'#3a3a3e','#ffe2ae'],
+ ['roller-shutter-bay',7.6,24.2,11,4.3,16,'#9aa0a6','#3a3a3e'],
+ ['roller-shutter-bay',19.4,24.2,11,4.3,16,'#8a9296','#7a8a6a']]},
+{name:'Boss G+4 Alternating Frame — 36 ft',plot:36,floors:4,items:[
+ ['parapet-cap-light-slot',6.8,5.3,26.4,1.3,6,'#f6f0e2','#c9a86a'],
+ ['portal-recess-bay',7.2,6.9,12.6,4.4,42,'#f2ecdd','#9a6a42'],
+ ['picture-window-frame',21.4,7.1,9.6,4,24,'#7a2e35','#c3d5da'],
+ ['portal-recess-bay',7.2,11.6,12.6,4.4,42,'#7a2e35','#c3d5da'],
+ ['picture-window-frame',21.4,11.8,9.6,4,24,'#f2ecdd','#c3d5da'],
+ ['portal-recess-bay',7.2,16.3,12.6,4.4,42,'#f2ecdd','#9a6a42'],
+ ['picture-window-frame',21.4,16.5,9.6,4,24,'#24406e','#c3d5da'],
+ ['x-groove-column',20.1,6.9,1.8,14,14,'#f2ecdd','#7a2e35'],
+ ['circular-cutout-column',31.6,6.9,1.7,14,18,'#e8dcc2','#24406e'],
+ ['hanging-planter-spill',7.6,20.4,12,1.9,20,'#e8dcc2','#6f9163'],
+ ['x-updown-wall-washer',21.8,20.6,8.6,1.8,8,'#3a3a3e','#ffe2ae'],
+ ['roller-shutter-bay',7.2,22.9,8.2,5.6,16,'#9aa0a6','#3a3a3e'],
+ ['roller-shutter-bay',16.2,22.9,8.2,5.6,16,'#8a9296','#7a2e35'],
+ ['sliding-slat-gate',25.2,22.9,8,5.6,14,'#a9744f','#3a3a3e']]},
+];
+
 const BUILTIN_PRESETS=[
   {name:'Signature 15 — Dynamic Blocks',apply(){S.project={...defaultProject(),name:'Signature 15 — Dynamic Blocks',plot:40,floors:2,floorH:10.5,parapet:2.5,drawing:'S-01',detail:false};S.items=scalePreset(PRESET_D,5.6);
     S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
@@ -792,6 +847,8 @@ const BUILTIN_PRESETS=[
   {name:'Compact — 23 ft G+1',apply(){ S.project={...defaultProject(),name:'Compact — 23 ft G+1',plot:23,floors:1};
     S.items=PRESET_A.filter((_,i)=>![1,3,6,9,14].includes(i)).map(a=>{const m=mk(a);m.x=20+(m.x-20)*0.78;m.w*=0.85;return m;}); }},
   ...PV10.map(pv=>({name:pv.name,apply(){S.project={...defaultProject(),name:pv.name,plot:pv.plot,floors:pv.floors,floorH:10.5,parapet:2.5,drawing:'V-01',detail:false};
+    S.items=scalePreset(pv.items,5.2);S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}})),
+  ...PV11.map(pv=>({name:pv.name,apply(){S.project={...defaultProject(),name:pv.name,plot:pv.plot,floors:pv.floors,floorH:10.5,parapet:2.5,wall:'#f4efe2',accent:'#3a3a3e',drawing:'B-01',detail:false};
     S.items=scalePreset(pv.items,5.2);S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}})),
 ];
 function renderPresets(){
@@ -814,6 +871,96 @@ function renderPresets(){
   $('snapshotList').querySelectorAll('[data-delsnap]').forEach(n=>n.onclick=()=>{
     S.snapshots.splice(+n.dataset.delsnap,1);renderPresets();autosave();});
 }
+
+/* ---------- v1.1 Colourway Variants (boss sales method) ---------- */
+const COLOURWAYS=[
+ {name:'Sage / Cream',base:'#f2ecdd',base2:'#dfe4d2',warm:'#a9744f',bold:'#7a8a6a',dark:'#3a3f3a'},
+ {name:'Maroon / Cream',base:'#f6efe0',base2:'#ead9c2',warm:'#8a5a33',bold:'#7a2e35',dark:'#3a2e2e'},
+ {name:'Navy / White',base:'#ffffff',base2:'#dbe4ee',warm:'#a9744f',bold:'#24406e',dark:'#232a36'},
+ {name:'Terracotta / Wood',base:'#f4e8d4',base2:'#e6cdb0',warm:'#8a5a33',bold:'#b56545',dark:'#4a3628'},
+ {name:'Pink / Maroon',base:'#fdeef2',base2:'#f6d3dd',warm:'#9a5a4a',bold:'#c94f7c',dark:'#5a2e3e'},
+ {name:'Blue / Gold',base:'#f2ecdd',base2:'#d9e2ec',warm:'#c9a86a',bold:'#2e5a8a',dark:'#26303c'},
+];
+function cwRole(hex){
+  const m=/^#([0-9a-f]{6})$/i.exec(String(hex||'')); if(!m) return 'bold';
+  const [r,g,b]=[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)/255);
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),lum=(mx+mn)/2,sat=mx===mn?0:(mx-mn)/(1-Math.abs(2*lum-1)||1);
+  let hue=0; if(mx!==mn){const d=mx-mn;
+    hue=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; hue*=60; if(hue<0)hue+=360;}
+  if(b>r+.10&&lum>.52&&sat<.45) return 'glass';       // glazing stays glass
+  if(hue>65&&hue<175&&sat>.16&&lum<.72) return 'green'; // planting stays green
+  if(lum>.76) return 'base';
+  if(sat<.14) return lum<.34?'dark':(lum>.62?'base':'dark');
+  if(hue<48||hue>332) return 'warm';
+  return 'bold';
+}
+function cwMap(hex,pal,slot){
+  const role=cwRole(hex);
+  if(role==='glass') return '#b9d2da';
+  if(role==='green') return '#6f9163';
+  if(role==='base') return slot===2?pal.base2:pal.base;
+  return pal[role];
+}
+const cwItems=pal=>S.items.map(it=>({...it,c1:cwMap(it.c1,pal,1),c2:cwMap(it.c2,pal,2)}));
+function variantInner(pal,prefix){
+  const keep={items:S.items,project:S.project,view:S.view,mp:measurePts};
+  S.items=cwItems(pal);
+  S.project={...S.project,wall:pal.base,accent:pal.bold};
+  S.view={...S.view,zoom:1,panX:0,panY:0,grid:false,measure:false,dims:false,labels:false,leaders:false};
+  measurePts=[];
+  try{
+    const els=S.items.map(it=>{ if(it.hidden) return ''; const e=byId[it.type]; if(!e) return '';
+      const pp={...it,id:prefix+'el'+it.uid,depth:Math.round(it.depth*S.view.depthScale/100)};
+      const cx=it.x+it.w/2, cy=it.y+it.h/2;
+      const copies=Array.from({length:Math.max(1,it.arrayN||1)},(_,k)=>
+        k===0?e.draw(pp):`<g transform="translate(${f(k*(it.w+0.5))} 0)" opacity="0.92">${e.draw({...pp,id:pp.id+'a'+k})}</g>`).join('');
+      return `<g opacity="${it.opacity??1}" transform="translate(${f(cx)} ${f(cy)}) rotate(${it.rot||0}) scale(${it.flipX||1} ${it.flipY||1}) translate(${f(-cx)} ${f(-cy)})">${copies}</g>`; }).join('');
+    let inner=host()+els;
+    inner=inner.replace(/id="([^"]+)"/g,(m,id)=>id.startsWith(prefix)?m:`id="${prefix}${id}"`)
+               .replace(/url\(#([^)]+)\)/g,(m,id)=>id.startsWith(prefix)?m:`url(#${prefix}${id})`);
+    return inner;
+  } finally { S.items=keep.items; S.project=keep.project; S.view=keep.view; measurePts=keep.mp; }
+}
+function applyColourway(pal){
+  pushHistory();
+  S.items=cwItems(pal);
+  S.project={...S.project,wall:pal.base,accent:pal.bold};
+  $('colourwayModal').hidden=true;
+  syncProjectInputs(); render();
+  status('Colourway applied: '+pal.name+' — same design, new colours. Undo brings the old colours back.');
+}
+function openColourways(){
+  $('cwGrid').innerHTML=COLOURWAYS.map((pal,i)=>
+    `<button class="cw-card" data-cw="${i}" title="Tap to apply ${pal.name}">
+       <svg viewBox="0 0 40 34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${pal.name}">${variantInner(pal,'cw'+i+'-')}</svg>
+       <span class="cw-name">${pal.name}</span><span class="cw-apply">Tap to apply</span></button>`).join('');
+  $('cwGrid').querySelectorAll('[data-cw]').forEach(n=>n.onclick=()=>applyColourway(COLOURWAYS[+n.dataset.cw]));
+  $('colourwayModal').hidden=false;
+  status('Colourways: same elevation, 6 boss-style colourways — tap one to apply it.');
+}
+function colourwaySheetSvg(){
+  const cw=800,ch=680,labelH=64,W=cw*3,H=(ch+labelH)*2+90;
+  let cells='';
+  COLOURWAYS.forEach((pal,i)=>{ const cx=(i%3)*cw, cy=90+Math.floor(i/3)*(ch+labelH);
+    cells+=`<svg x="${cx}" y="${cy}" width="${cw}" height="${ch}" viewBox="0 0 40 34">${variantInner(pal,'sheet'+i+'-')}</svg>`
+      +`<rect x="${cx}" y="${cy+ch}" width="${cw}" height="${labelH}" fill="#111116"/>`
+      +`<text x="${cx+cw/2}" y="${cy+ch+42}" text-anchor="middle" font-family="Inter,sans-serif" font-size="30" font-weight="800" fill="#ffffff">${i+1}. ${pal.name}</text>`; });
+  return {W,H,str:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
+    +`<rect width="${W}" height="${H}" fill="#f8f2e1"/>`
+    +`<text x="${W/2}" y="58" text-anchor="middle" font-family="Inter,sans-serif" font-size="40" font-weight="800" fill="#111116">PopFacade Colourways — ${esc(S.project.name)}</text>`
+    +cells+'</svg>'};
+}
+function exportColourwaySheet(kind){
+  const {W,H,str}=colourwaySheetSvg(), img=new Image();
+  img.onload=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H;
+    c.getContext('2d').drawImage(img,0,0,W,H);
+    if(kind==='pdf') download(new Blob([pdfFromCanvas(c,1191,Math.round(1191*H/W))],{type:'application/pdf'}),'popfacade-colourways.pdf');
+    else c.toBlob(b=>download(b,'popfacade-colourways.png'),'image/png');
+    status('Colourway sheet exported ('+kind.toUpperCase()+') — all 6 variants on one sheet.'); };
+  img.onerror=()=>status('Colourway sheet export failed in this browser — try PNG.');
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
+}
+
 /* ---------- BOQ / exports ---------- */
 function boqRows(){ const map={};
   S.items.filter(i=>!i.hidden).forEach(it=>{ const e=byId[it.type];
@@ -833,15 +980,16 @@ function exportPng(cb){ const img=new Image();
   img.onload=()=>{ const c=document.createElement('canvas');c.width=2000;c.height=1700;
     c.getContext('2d').drawImage(img,0,0,2000,1700); cb(c); };
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sheetSvgString()); }
-function exportPdf(){ exportPng(c=>{ const jpg=c.toDataURL('image/jpeg',0.92), bin=atob(jpg.split(',')[1]);
-  const W=1191,H=1012; let pdf=`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n`;
+function pdfFromCanvas(c,W,H){ const jpg=c.toDataURL('image/jpeg',0.92), bin=atob(jpg.split(',')[1]);
+  let pdf=`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n`;
   pdf+=`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im 4 0 R>>>>/Contents 5 0 R>>endobj\n`;
   pdf+=`4 0 obj<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${bin.length}>>stream\n`;
   const head=new TextEncoder().encode(pdf), tail=new TextEncoder().encode(
     `\nendstream endobj\n5 0 obj<</Length 44>>stream\nq ${W} 0 0 ${H} 0 0 cm /Im Do Q\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF`);
   const bytes=new Uint8Array(head.length+bin.length+tail.length);
   bytes.set(head); for(let i=0;i<bin.length;i++) bytes[head.length+i]=bin.charCodeAt(i); bytes.set(tail,head.length+bin.length);
-  download(new Blob([bytes],{type:'application/pdf'}),'popfacade-elevation.pdf'); }); }
+  return bytes; }
+function exportPdf(){ exportPng(c=>download(new Blob([pdfFromCanvas(c,1191,1012)],{type:'application/pdf'}),'popfacade-elevation.pdf')); }
 function exportDxf(){ let d='0\nSECTION\n2\nENTITIES\n';
   const line=(layer,x1,y1,x2,y2)=>{d+=`0\nLINE\n8\n${layer}\n10\n${x1.toFixed(2)}\n20\n${(34-y1).toFixed(2)}\n11\n${x2.toFixed(2)}\n21\n${(34-y2).toFixed(2)}\n`;};
   const {bw,bx,top}=building();
@@ -908,6 +1056,10 @@ $('loadJson').addEventListener('change',e=>{ const file=e.target.files[0]; if(!f
     S={...S,...d,view:{...S.view,...d.view},project:{...S.project,...d.project}};
     uid=Math.max(uid,...S.items.map(i=>i.uid||0));selected.clear();syncProjectInputs();renderLibrary();renderPresets();render();
     status('Project loaded.'); }catch(err){ status('Could not load that JSON file.'); } }); });
+$('colourwayBtn').onclick=openColourways;
+$('cwClose').onclick=()=>$('colourwayModal').hidden=true;
+$('cwPng').onclick=()=>exportColourwaySheet('png');
+$('cwPdf').onclick=()=>exportColourwaySheet('pdf');
 $('shareBtn').onclick=async()=>{ const text=`PopFacade — ${S.project.name} (${S.project.plot} ft, G${S.project.floors?'+'+S.project.floors:''})`;
   try{ if(navigator.share) await navigator.share({title:'PopFacade',text,url:location.href});
     else { await navigator.clipboard.writeText(text+' '+location.href); status('Share text copied to clipboard.'); } }
@@ -919,6 +1071,7 @@ const COMMANDS=[
   ['Toggle dimensions',()=>{S.view.dims=!S.view.dims;render();}],['Toggle labels',()=>{S.view.labels=!S.view.labels;render();}],
   ['Measure tool',()=>{S.view.measure=!S.view.measure;render();}],['Fit view',()=>{S.view.zoom=1;S.view.panX=0;S.view.panY=0;render();}],
   ['Proof preset',()=>{pushHistory();BUILTIN_PRESETS[0].apply();syncProjectInputs();render();}],
+  ['Colourway variants',openColourways],['Export colourway sheet PNG',()=>exportColourwaySheet('png')],
   ['Save snapshot',()=>$('snapshotBtn').click()],['Undo',undo],['Redo',redo],
 ];
 function renderCmds(q=''){ $('cmdList').innerHTML=COMMANDS.filter(c=>c[0].toLowerCase().includes(q.toLowerCase()))
@@ -930,7 +1083,7 @@ $('cmdClose').onclick=()=>$('cmdModal').hidden=true;
 $('cmdInput').addEventListener('input',e=>renderCmds(e.target.value));
 addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('cmdBtn').click();return;}
-  if(e.key==='Escape'){$('cmdModal').hidden=true;selected.clear();render();return;}
+  if(e.key==='Escape'){$('cmdModal').hidden=true;$('colourwayModal').hidden=true;selected.clear();render();return;}
   if(['INPUT','TEXTAREA','SELECT'].includes(tag))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
   else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y')){e.preventDefault();redo();}
