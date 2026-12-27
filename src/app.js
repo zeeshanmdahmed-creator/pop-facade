@@ -1,6 +1,6 @@
-import { ELEMENTS, byId, CATEGORIES, HAND_DRAWN_COUNT, PARAMETRIC_COUNT, BATCH1_COUNT, LATEST_BATCH_LABEL, LATEST_BATCH_COUNT } from './elements/registry.js?v=3.2';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=3.2';
-import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=3.2';
+import { ELEMENTS, byId, CATEGORIES, HAND_DRAWN_COUNT, PARAMETRIC_COUNT, BATCH1_COUNT, LATEST_BATCH_LABEL, LATEST_BATCH_COUNT } from './elements/registry.js?v=3.3';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=3.3';
+import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=3.3';
 /* v2.0 APPROVED new categories (Zeeshan approved all; may add more).
    They sit alongside core Doors/Windows/Balconies/Cladding/Gates/Roof/
    Railings/Structural/Signature as category filters over the 5,000. */
@@ -1439,5 +1439,5 @@ if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPre
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js?v=3.2').catch(()=>{});}
+    navigator.serviceWorker.register('sw.js?v=3.3').catch(()=>{});}
 })();
