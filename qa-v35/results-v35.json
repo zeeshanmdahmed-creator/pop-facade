@@ -1,0 +1,86 @@
+{
+ "R": {
+  "initial": {
+   "version": "v3.5",
+   "elements": 5000,
+   "hand": 5000,
+   "param": 0,
+   "grassBtn": "🌿 Grass: Off",
+   "grassState": false,
+   "stageGrass": false,
+   "essentials": 60,
+   "nan": false
+  },
+  "presets": {
+   "uniqueUsed": 3503,
+   "cats": [
+    "Balconies",
+    "Cladding & Panels",
+    "Doors",
+    "Extras",
+    "Gates & Compound",
+    "Railings & Parapet",
+    "Roof & Terrace",
+    "Signature",
+    "Structural & Projections",
+    "Windows"
+   ],
+   "batches": [
+    "Batch 1",
+    "Batch 10",
+    "Batch 11",
+    "Batch 2",
+    "Batch 3",
+    "Batch 4",
+    "Batch 5",
+    "Batch 6",
+    "Batch 7",
+    "Batch 8",
+    "Batch 9",
+    "Original"
+   ],
+   "variant": 0,
+   "unknown": 0,
+   "grassNamed": 0,
+   "min": 16,
+   "max": 42,
+   "names": 524,
+   "hashes": 524
+  },
+  "search": {
+   "count": "0 curated + 1 generated match · showing 1 generated",
+   "items": [
+    "#124 G+4 Courtyard Glass Villa — 44 ft · Terracotta / Wood"
+   ]
+  },
+  "filter": {
+   "count": "24 curated + 125 generated match · showing 40 generated",
+   "first": "#004 G+4 Tropical Hero Box — 41 ft · Terracotta / Wood"
+  },
+  "boss": {
+   "name": "Boss G+4 Alternating Frame — 36 ft",
+   "items": 41,
+   "nan": false
+  },
+  "grips": [
+   "stretch:crosses",
+   "visibility",
+   "flip",
+   "array"
+  ],
+  "depth": "Depth: Off",
+  "cw": {
+   "cards": 6,
+   "grass": false
+  },
+  "ipad": {
+   "overflowX": false,
+   "grassBtn": "🌿 Grass: Off",
+   "svg": true
+  },
+  "ipadLand": {
+   "overflowX": false
+  }
+ },
+ "errors": []
+}
