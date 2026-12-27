@@ -1,6 +1,6 @@
-import { ELEMENTS, byId, CATEGORIES, HAND_DRAWN_COUNT, PARAMETRIC_COUNT, BATCH1_COUNT, LATEST_BATCH_LABEL, LATEST_BATCH_COUNT } from './elements/registry.js?v=3.4';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=3.4';
-import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=3.4';
+import { ELEMENTS, byId, CATEGORIES, HAND_DRAWN_COUNT, PARAMETRIC_COUNT, BATCH1_COUNT, LATEST_BATCH_LABEL, LATEST_BATCH_COUNT } from './elements/registry.js?v=3.5';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=3.5';
+import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=3.5';
 /* v2.0 APPROVED new categories (Zeeshan approved all; may add more).
    They sit alongside core Doors/Windows/Balconies/Cladding/Gates/Roof/
    Railings/Structural/Signature as category filters over the 5,000. */
@@ -1024,7 +1024,7 @@ const CURATED=[
    balcony:'tray-balcony',window:'stepped-reveal-window',clad:'herringbone-brick',
    tie:'fluted-stone-panels',door:'pivot-entry-portal',gate:'laser-cut-gate',mirror:true}},
  {name:'Compact — 23 ft G+1',plot:23,floors:1,drawing:'A-01',spec:{pal:'sage',
-   balcony:'planter-edge-balcony',window:'picture-window-frame',clad:'timber-batten-wall',
+   balcony:'tray-balcony',window:'picture-window-frame',clad:'timber-batten-wall',
    tie:'x-groove-column',door:'fluted-panel-door',gate:'folding-gate'}},
  {name:'V1 Courtyard Modern — 30 ft G+2',plot:30,floors:2,spec:{pal:'terracotta',roof:'tile',
    balcony:'pergola-balcony',window:'arched-keystone-window',clad:'terracotta-baguette',
@@ -1042,10 +1042,10 @@ const CURATED=[
    balcony:'deep-shade-balcony',window:'slit-window-fins',clad:'corten-perforated',
    tie:'deep-fin-screen',door:'sidelight-entry-combo',gate:'folding-gate'}},
  {name:'V6 Gatehouse Front — 25 ft G+1',plot:25,floors:1,spec:{pal:'charcoal',mirror:true,
-   balcony:'planter-edge-balcony',window:'bay-window-hood',clad:'fluted-stone-panels',
+   balcony:'curved-glass-balcony',window:'bay-window-hood',clad:'fluted-stone-panels',
    tie:'circular-cutout-column',door:'fluted-panel-door',gate:'laser-cut-gate',balconyFrac:0.58}},
  {name:'V7 Frame House — 32 ft G+2',plot:32,floors:2,spec:{pal:'charcoal',roof:'solar',
-   balcony:'planter-edge-balcony',window:'clerestory-band',clad:'board-formed-concrete',
+   balcony:'deep-shade-balcony',window:'clerestory-band',clad:'board-formed-concrete',
    tie:'x-groove-column',door:'barn-slider-door',gate:'folding-gate'}},
  {name:'V8 Heritage Revival — 28 ft G+2',plot:28,floors:2,spec:{pal:'brick',roof:'tile',
    balcony:'french-rail-balcony',window:'arched-keystone-window',clad:'herringbone-brick',
@@ -1062,7 +1062,7 @@ const CURATED=[
  {name:'V12 Minimal Slab — 24 ft G+1',plot:24,floors:1,spec:{pal:'charcoal',
    balcony:'tray-balcony',window:'picture-window-frame',clad:'board-formed-concrete',
    tie:'deep-fin-screen',door:'fluted-panel-door',gate:'folding-gate',balconyFrac:0.60}},
- {name:'V13 Terrace Living — 31 ft G+3',plot:31,floors:3,spec:{pal:'sage',roof:'garden',
+ {name:'V13 Terrace Living — 31 ft G+3',plot:31,floors:3,spec:{pal:'sage',roof:'pergola',
    balcony:['terraced-step-balcony','deep-shade-balcony','wave-ribbon-balcony'],
    window:'oriel-window-box',clad:'timber-batten-wall',
    tie:'deep-fin-screen',door:'recessed-porch-door',gate:'sliding-slat-gate'}},
@@ -1086,8 +1086,18 @@ const CURATED=[
    balcony:'tray-balcony',window:'picture-window-frame',clad:'timber-batten-wall',
    tie:'x-groove-column',gate:'sliding-slat-gate'}},
 ];
-const BUILTIN_PRESETS=CURATED.map(c=>({name:c.name,apply(){
-  const b=buildElevation({plot:c.plot,floors:c.floors,...c.spec});
+/* v3.5: curated presets revised with the new Batch 1-11 elements — the
+   spec's hero balcony/window/clad/tie stays pinned on the top floor and
+   gate/door at ground; every other floor and role (frame, railing, vent,
+   slab, roof, washer, lantern, totem, compound) is drawn from the new
+   hand-drawn catalogue. No grass/hedge/planter in any preset. */
+const CURATED_STYLES=['Contemporary','Minimal','Modern','Heritage','Modern','Courtyard',
+ 'Modern','Heritage','Contemporary','Modern','Modern','Industrial','Heritage','Modern',
+ 'Hyderabadi','Contemporary','Minimal','Tropical','Contemporary','Art Deco',
+ 'Hyderabadi','Hyderabadi','Hyderabadi','Hyderabadi'];
+const BUILTIN_PRESETS=CURATED.map((c,i)=>({name:c.name,apply(){
+  const b=buildElevation({plot:c.plot,floors:c.floors,...c.spec,
+    variety:true,seed:1000+i*37,style:CURATED_STYLES[i]||'Modern'});
   S.project={...defaultProject(),name:c.name,client:c.client||'CLIENT NAME',plot:c.plot,
     floors:c.floors,floorH:10.5,parapet:2.5,wall:b.wall,accent:b.accent,
     drawing:c.drawing||'V-01',detail:!!c.detail};
@@ -1439,5 +1449,5 @@ if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPre
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js?v=3.4').catch(()=>{});}
+    navigator.serviceWorker.register('sw.js?v=3.5').catch(()=>{});}
 })();
