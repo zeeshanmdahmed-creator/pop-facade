@@ -1,5 +1,29 @@
-import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=1.2';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=1.2';
+import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=2.0';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.0';
+import { GEN_PRESETS, buildGeneratedPreset } from './presets-v20.js?v=2.0';
+/* v2.0 provisional collections — PROPOSED new categories, NOT locked.
+   Zeeshan to approve/rename before they become real categories. They work
+   today as reversible filters over the 5,000 elements. */
+const COLLECTIONS=[
+ ['Lighting & Glow',/washer|lantern|light|glow|lit/i],
+ ['Green & Planters',/planter|green|hedge|foliage|garden|tree/i],
+ ['Screens & Jaali',/jaali|screen|mashrabiya|lattice|perforated|fin/i],
+ ['Frames & Portals',/portal|frame|recess|void|bay/i],
+ ['Corner Treatments',/corner|wrap|checker/i],
+ ['Stair Towers',/stair|tower|spiral/i],
+ ['Commercial Frontage',/shutter|shop|commercial|signage/i],
+ ['Signage & Nameplates',/name|totem|plate|signage|number/i],
+ ['Boundary & Streetscape',/gate|compound|hedge|boundary|bench|mailbox/i],
+ ['Skyline & Parapet Art',/parapet|roof|terrace|pergola|skyline|wave/i],
+ ['Texture & Groove Bands',/groove|fluted|texture|cladding|panel|stone|brick|checker/i],
+ ['Heritage / Arches',/arch|heritage|keystone|moon|mashrabiya/i],
+ ['Modern Minimal',/minimal|slit|ribbon|glass|clerestory/i],
+ ['Vastu / Entrance',/door|entry|portal|gate|porch/i],
+ ['Balcony Furniture & Life',/balcony|bench|planter|terrace/i],
+ ['Windowsills & Vents',/vent|sill|window|clerestory|porthole/i],
+];
+const inCollection=(e,name)=>{const c=COLLECTIONS.find(c=>c[0]===name);
+  return c?c[1].test(e.name+' '+e.cat+' '+(e.pattern||'')):false;};
 
 
 // v0.4 proof presets echoing the 3 reference sheets (not verbatim copies)
@@ -581,7 +605,7 @@ function renderInspector(){
   if(!it){ b.innerHTML='<p class="hint">Tap an element, then drag the pink corner/edge handles to resize, ↻ to rotate, body to move. Shift-click for multi-select. Library → category → element adds new ones.</p>'; return; }
   const e=byId[it.type], multi=selected.size>1;
   b.innerHTML=`<div class="insp-name">${esc(e.name)}${multi?` +${selected.size-1} more`:''}</div>
-    <div class="insp-cat">${e.cat} · Library → ${e.cat} → ${e.name}</div>
+    <div class="insp-cat">${e.cat} · Library → ${e.cat} → ${e.name}${e.variant?`<br>Parametric variant · ${e.style} · ${e.material} · ${e.pattern} · ${e.profile}`:'<br>Hand-built original'}</div>
     <label>Label<input type="text" id="inLabel" value="${esc(it.label||'')}" placeholder="e.g. Bedroom window"></label>
     <label>Depth <span class="val">${it.depth}"</span><input type="range" id="inDepth" min="0" max="72" value="${it.depth}"></label>
     <div class="grid2">
@@ -649,16 +673,35 @@ function renderInspector(){
   act('delBtn',()=>{ S.items=S.items.filter((_,j)=>!selected.has(j)); selected.clear(); });
 }
 /* ---------- Library / layers / presets ---------- */
-function renderLibrary(){
+let libShown=60;
+function libFiltered(){
   const q=($('libSearch').value||'').toLowerCase(), favOnly=$('favOnly').checked;
-  $('libList').innerHTML=CATEGORIES.map(cat=>{
-    const list=ELEMENTS.filter(e=>e.cat===cat&&(!favOnly||S.favs.includes(e.id))&&
-      (!q||e.name.toLowerCase().includes(q)||cat.toLowerCase().includes(q)));
-    if(!list.length) return '';
-    return `<div class="cat">${cat}</div>`+list.map(e=>`<div class="lib-wrap">
-      <button class="lib-item" data-add="${e.id}">${e.name}<small>Library → ${cat} → ${e.name} · depth ${e.depth}"</small></button>
-      <button class="fav-btn" data-fav="${e.id}" title="Favourite">${S.favs.includes(e.id)?'★':'☆'}</button></div>`).join('');
-  }).join('')||'<p class="hint">No elements match.</p>';
+  const catSel=$('libCat')?.value||'';
+  return ELEMENTS.filter(e=>{
+    if(favOnly&&!S.favs.includes(e.id))return false;
+    if(catSel.startsWith('cat:')&&e.cat!==catSel.slice(4))return false;
+    if(catSel.startsWith('col:')&&!inCollection(e,catSel.slice(4)))return false;
+    if(q&&!(e.name.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q)||
+      (e.style||'').toLowerCase().includes(q)||(e.material||'').toLowerCase().includes(q)||
+      (e.pattern||'').toLowerCase().includes(q)))return false;
+    return true;});
+}
+function renderLibrary(reset){
+  if(reset)libShown=60;
+  const list=libFiltered(), page=list.slice(0,libShown);
+  const byCat={};list.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+1);
+  $('libCount').textContent=list.length.toLocaleString('en-IN')+' elements match · showing '+page.length+
+    ' · '+CATEGORIES.filter(c=>byCat[c]).map(c=>c+' '+byCat[c].toLocaleString('en-IN')).join(' · ');
+  let html='',lastCat='';
+  for(const e of page){
+    if(e.cat!==lastCat){html+=`<div class="cat">${e.cat} · ${(byCat[e.cat]||0).toLocaleString('en-IN')}</div>`;lastCat=e.cat;}
+    html+=`<div class="lib-wrap">
+      <button class="lib-item" data-add="${e.id}">${e.name}<small>${e.variant?'Parametric variant of ':'Hand-built · '}${e.cat}${e.variant?' · '+e.style+' · '+e.material+' · '+e.pattern+' · '+e.profile:''} · depth ${e.depth}"</small></button>
+      <button class="fav-btn" data-fav="${e.id}" title="Favourite">${S.favs.includes(e.id)?'★':'☆'}</button></div>`;
+  }
+  if(list.length>page.length)html+=`<button class="preset-item" id="libMore"><span>Show more (${(list.length-page.length).toLocaleString('en-IN')} remaining)</span></button>`;
+  $('libList').innerHTML=html||'<p class="hint">No elements match.</p>';
+  const more=$('libMore');if(more)more.onclick=()=>{libShown+=120;renderLibrary();};
   $('libList').querySelectorAll('[data-add]').forEach(btn=>btn.onclick=()=>{ pushHistory();
     const e=byId[btn.dataset.add];
     S.items.push({uid:++uid,type:e.id,x:20-e.w/2,y:15-e.h/2,w:e.w,h:e.h,depth:e.depth,c1:e.c1,c2:e.c2,
@@ -856,13 +899,39 @@ const BUILTIN_PRESETS=[
   ...PV11.map(pv=>({name:pv.name,apply(){S.project={...defaultProject(),name:pv.name,plot:pv.plot,floors:pv.floors,floorH:10.5,parapet:2.5,wall:'#f4efe2',accent:'#3a3a3e',drawing:'B-01',detail:false};
     S.items=scalePreset(pv.items,5.2);S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}})),
 ];
-function renderPresets(){
-  $('presetList').innerHTML=BUILTIN_PRESETS.map((p,i)=>
-    `<button class="preset-item" data-preset="${i}"><span>${p.name}</span></button>`).join('')
+let presetShown=40;
+function applyGenerated(meta){ const b=buildGeneratedPreset(meta);
+  S.project={...defaultProject(),name:'#'+String(meta.index+1).padStart(3,'0')+' G+'+b.floors+' '+meta.style+' '+meta.archetype+' · '+b.plot+' ft',plot:b.plot,floors:b.floors,floorH:10.5,parapet:2.5,
+    wall:b.wall,accent:b.accent,drawing:'G-'+String(meta.index+1).padStart(3,'0'),detail:false};
+  S.items=scalePreset(b.items,5.2);
+  S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true}; }
+function renderPresets(reset){
+  if(reset)presetShown=40;
+  const q=($('presetSearch')?.value||'').toLowerCase();
+  const fl=$('presetFloors')?.value||'', wd=$('presetWidth')?.value||'';
+  const curated=BUILTIN_PRESETS.map((p,i)=>({p,i})).filter(({p})=>!q||p.name.toLowerCase().includes(q));
+  const gen=GEN_PRESETS.filter(m=>{
+    if(fl&&m.floors!==+fl)return false;
+    if(wd){const[a,b]=wd.split('-').map(Number);if(m.plot<a||m.plot>b)return false;}
+    if(q&&!m.name.toLowerCase().includes(q))return false;
+    return true;});
+  const genPage=gen.slice(0,presetShown);
+  if($('presetCount'))$('presetCount').textContent=
+    curated.length+' curated + '+gen.length+' generated match · showing '+genPage.length+' generated';
+  $('presetList').innerHTML=
+    (curated.length?'<div class="cat">Curated · 24</div>':'')+
+    curated.map(({p,i})=>`<button class="preset-item" data-preset="${i}"><span>${p.name}</span></button>`).join('')
+    +(genPage.length?'<div class="cat">Generated · 500 (seeded, editable)</div>':'')+
+    genPage.map(m=>`<button class="preset-item" data-genpreset="${m.index}"><span>${m.name}</span></button>`).join('')
+    +(gen.length>genPage.length?`<button class="preset-item" id="presetMore"><span>Show more generated (${gen.length-genPage.length} remaining)</span></button>`:'')
     +S.customPresets.map((p,i)=>`<div class="preset-item"><span data-cpreset="${i}" style="cursor:pointer">★ ${esc(p.name)}</span>
       <button class="mini" data-delpreset="${i}">✕</button></div>`).join('');
+  const more=$('presetMore');if(more)more.onclick=()=>{presetShown+=80;renderPresets();};
   $('presetList').querySelectorAll('[data-preset]').forEach(n=>n.onclick=()=>{pushHistory();
     BUILTIN_PRESETS[+n.dataset.preset].apply();selected.clear();syncProjectInputs();render();window.__closeSheets?.();});
+  $('presetList').querySelectorAll('[data-genpreset]').forEach(n=>n.onclick=()=>{pushHistory();
+    const m=GEN_PRESETS[+n.dataset.genpreset];applyGenerated(m);selected.clear();syncProjectInputs();render();
+    status('Generated preset loaded: '+m.name+' — fully editable.');window.__closeSheets?.();});
   $('presetList').querySelectorAll('[data-cpreset]').forEach(n=>n.onclick=()=>{pushHistory();
     const p=S.customPresets[+n.dataset.cpreset];S.items=JSON.parse(JSON.stringify(p.items));
     S.project={...p.project};uid=Math.max(uid,...S.items.map(i=>i.uid||0));selected.clear();syncProjectInputs();render();});
@@ -1022,7 +1091,18 @@ proj('pFloors','floors',1);proj('pFloorH','floorH',1);proj('pParapet','parapet',
 proj('pWall','wall');proj('pAccent','accent'); if($('pDrawing'))proj('pDrawing','drawing'); if($('pScale'))proj('pScale','scale'); if($('pSheetTitle'))proj('pSheetTitle','sheetTitle');
 $('addFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.min(4,S.project.floors+1);syncProjectInputs();render();};
 $('removeFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.max(0,S.project.floors-1);syncProjectInputs();render();};
-$('libSearch').addEventListener('input',renderLibrary); $('favOnly').addEventListener('change',renderLibrary);
+$('libSearch').addEventListener('input',()=>renderLibrary(true)); $('favOnly').addEventListener('change',()=>renderLibrary(true));
+$('libCat').addEventListener('change',()=>renderLibrary(true));
+$('presetSearch').addEventListener('input',()=>renderPresets(true));
+$('presetFloors').addEventListener('change',()=>renderPresets(true));
+$('presetWidth').addEventListener('change',()=>renderPresets(true));
+{ const counts={};ELEMENTS.forEach(e=>counts[e.cat]=(counts[e.cat]||0)+1);
+  $('libCat').innerHTML='<option value="">All categories · 5,000</option>'+
+    '<optgroup label="Categories (current)">'+CATEGORIES.map(c=>
+      `<option value="cat:${c}">${c} · ${counts[c].toLocaleString('en-IN')}</option>`).join('')+'</optgroup>'+
+    '<optgroup label="Provisional collections — awaiting Zeeshan approval">'+COLLECTIONS.map(([n])=>{
+      const k=ELEMENTS.filter(e=>inCollection(e,n)).length;
+      return `<option value="col:${n}">${n} · ${k.toLocaleString('en-IN')}</option>`;}).join('')+'</optgroup>'; }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ const k=b.dataset.view,v=S.view;
   if(k==='zoomIn')v.zoom=Math.min(4,v.zoom*1.2); else if(k==='zoomOut')v.zoom=Math.max(.5,v.zoom/1.2);
   else if(k==='fit'){v.zoom=1;v.panX=0;v.panY=0;} else v[k]=!v[k];
@@ -1102,6 +1182,8 @@ addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName;
 });
 let rzT=null; addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,180);});
 syncProjectInputs(); renderLibrary(); renderPresets(); render();
+window.__PF={ELEMENTS,byId,CATEGORIES,GEN_PRESETS,buildGeneratedPreset,applyGenerated,COLLECTIONS,
+  getState:()=>S,select:i=>{selected=new Set([i]);render();}};
 const _qp=new URLSearchParams(location.search).get('preset');
 if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply(); selected.clear(); syncProjectInputs(); render(); }
 
@@ -1133,5 +1215,5 @@ if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply(); selected
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js?v=1.2').catch(()=>{});}
+    navigator.serviceWorker.register('sw.js?v=2.0').catch(()=>{});}
 })();
