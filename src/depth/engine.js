@@ -149,7 +149,7 @@ export function woodSlats(x,y,w,h,c,id,pitch=0.32){
 }
 // Ink foliage: muted green-grey wash blobs + ink leaf sprigs (sheet plants)
 export function foliage(x,y,w,len,c="#6f8560",seed=1,scale=1){
-  let s=''; const cols=['#a8b894','#87997a','#6d8266','#c0c8ac'];
+  let s='<g class="pf-grass">'; const cols=['#a8b894','#87997a','#6d8266','#c0c8ac'];
   for(let layer=0;layer<3;layer++){
     for(let i=0;i<Math.max(9,w*6.5);i++){
       const cx=x+rnd(seed+i+layer*40,w)*w, cy=y+rnd(seed+i*3+layer,len)*len*(0.4+layer*0.28),
@@ -159,25 +159,25 @@ export function foliage(x,y,w,len,c="#6f8560",seed=1,scale=1){
   }
   for(let i=0;i<Math.max(6,w*3);i++){const cx=x+rnd(seed+i+80,w)*w, cy=y+rnd(seed+i+90,len)*len*0.95;
     s+=`<path d="M${f(cx)},${f(cy)} q0.14,-0.26 0.34,-0.34 M${f(cx)},${f(cy)} q-0.16,-0.2 -0.34,-0.24 M${f(cx)},${f(cy)} q0.02,-0.3 0.1,-0.44" stroke="#3f4a3a" stroke-width="0.032" fill="none" opacity="0.85"/>`;}
-  return s;
+  return s+'</g>';
 }
 export function tree(x,yBase,h,seed=1,w=3.4){
-  let s=`<path d="M${f(x)},${f(yBase)} q0.08,${f(-h*0.45)} -0.05,${f(-h*0.72)} M${f(x)},${f(yBase-h*0.4)} q${f(-w*0.28)},${f(-h*0.16)} ${f(-w*0.42)},${f(-h*0.34)} M${f(x)},${f(yBase-h*0.48)} q${f(w*0.3)},${f(-h*0.14)} ${f(w*0.44)},${f(-h*0.3)}" stroke="#4a3d2c" stroke-width="0.09" fill="none"/>`;
+  let s='<g class="pf-grass">'+`<path d="M${f(x)},${f(yBase)} q0.08,${f(-h*0.45)} -0.05,${f(-h*0.72)} M${f(x)},${f(yBase-h*0.4)} q${f(-w*0.28)},${f(-h*0.16)} ${f(-w*0.42)},${f(-h*0.34)} M${f(x)},${f(yBase-h*0.48)} q${f(w*0.3)},${f(-h*0.14)} ${f(w*0.44)},${f(-h*0.3)}" stroke="#4a3d2c" stroke-width="0.09" fill="none"/>`;
   s+=foliage(x-w/2,yBase-h,w,h*0.52,'#6f8560',seed);
-  return s;
+  return s+'</g>';
 }
 export function hedge(x,y,w,h,seed=3){
-  let s=wash(x,y,w,h,'#93a37e','hg'+seed+Math.round(x*10),0.9,0.15);
+  let s='<g class="pf-grass">'+wash(x,y,w,h,'#93a37e','hg'+seed+Math.round(x*10),0.9,0.15);
   s+=foliage(x,y-0.15,w,h*0.85,'#6f8560',seed);
   s+=`<line x1="${f(x)}" y1="${f(y+0.05)}" x2="${f(x+w)}" y2="${f(y+0.02)}" stroke="${INK}" stroke-width="0.05" opacity="0.7"/>`;
-  return s;
+  return s+'</g>';
 }
 export function dapple(x,y,w,h,seed=4){
-  let s='';
+  let s='<g class="pf-grass">';
   for(let i=0;i<Math.max(4,w*h*0.5);i++){
     const cx=x+rnd(seed+i,w)*w, cy=y+rnd(seed+i+40,h)*h, r=0.13+rnd(seed+i+80,6)*0.3;
     s+=`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(r*1.4)}" ry="${f(r*0.8)}" fill="#6d7a66" opacity="0.15" transform="rotate(${f(rnd(i,seed)*60-30)} ${f(cx)} ${f(cy)})"/>`;
   }
-  return s;
+  return s+'</g>';
 }
 export const frame = (x,y,w,h,c,t=0.14)=>ink(x,y,w,h,Math.max(0.055,t*0.5));
