@@ -48,7 +48,7 @@ function arch(x,y,w,h){const r=w/2;return `M${f(x)},${f(y+h)} L${f(x)},${f(y+r)}
 const dynN=(p,key,def)=>Math.max(1,Math.round(p.dyn?.[key]??def));
 const dynV=(p,key,def)=>p.dyn?.[key]??def;
 const lit=p=>/lit|on|glow/i.test(p.state||'')&&!/unlit|off/i.test(p.state||'');
-const planted=p=>!/bare|empty|none/i.test(p.state||'');
+const planted=p=>/planted|full/i.test(p.state||''); // v2.3: 'Open'/'Standard' no longer counts as planted
 
 /* ---------------- WINDOWS (10) ---------------- */
 const WIN=[
@@ -206,22 +206,25 @@ const BALC=[
 ];
 function balcBase(p,railStyle='glass',n=8){
   const r=recess(p,shade(p.c2,-.45));let s=r.svg+glass(p,r.ix,r.iy,r.iw,r.ih*.78,'#c3d5da');
-  const ry=p.y+p.h-3.1;
+  // v2.3: railing height scales with element height (fixed 3.1 crushed
+  // every G+3/G+4 preset balcony, where a floor row is only ~4 units)
+  const railH=Math.min(2.75,p.h*.40), ry=p.y+p.h-railH-.35;
   s+=P([[p.x,p.y+p.h],[p.x+p.w,p.y+p.h],[r.ix+r.iw,r.iy+r.ih],[r.ix,r.iy+r.ih]],'#cbb99b');
-  s+=rail(p,p.x+.25,ry,p.w-.5,2.75,railStyle,n);
+  s+=rail(p,p.x+.25,ry,p.w-.5,railH,railStyle,n);
   s+=slab({...p,y:p.y+p.h-.5},.55,p.c2);
-  if(planted(p))s+=foliage(p.x+.35,ry-.35,p.w-.7,.7,'#6f9163',41,.8);
+  if(planted(p))s+=foliage(p.x+.35,ry-.3,p.w-.7,.55,'#6f9163',41,.8);
   return s;
 }
 function drawBalc(kind,p){
   const{x,y,w,h}=p,n=dynN(p,Object.keys(p.dyn||{})[0]||'posts',5);
   if(kind==='curved-glass-balcony'){let s=balcBase(p,'glass',n);
-    s+=inkPath(`M${f(x+.2)},${f(y+h-3)} Q${f(x+w/2)},${f(y+h-3.75)} ${f(x+w-.2)},${f(y+h-3)}`,.1,'none')
+    s+=inkPath(`M${f(x+.2)},${f(y+h-Math.min(3,h*.45))} Q${f(x+w/2)},${f(y+h-Math.min(3.75,h*.56))} ${f(x+w-.2)},${f(y+h-Math.min(3,h*.45))}`,.1,'none')
       +inkPath(`M${f(x+.2)},${f(y+h-.35)} Q${f(x+w/2)},${f(y+h+.25)} ${f(x+w-.2)},${f(y+h-.35)} L${f(x+w-.2)},${f(y+h)} L${f(x+.2)},${f(y+h)} Z`,.06,mute(p.c1,.08));
     return s;}
   if(kind==='juliet-balcony'){let s=glassBox(p,x+w*.18,y,w*.64,h-1.1,p.c2,2,2);
-    s+=rail(p,x+.15,y+h-3.4,w-.3,3.1,'bars',n)+slab({...p,y:y+h-.35},.4,p.c1);
-    if(planted(p))s+=foliage(x+.4,y+h-3.75,w-.8,.65,'#6f9163',43,.75);
+    const rh=Math.min(3.1,h*.42);
+    s+=rail(p,x+.15,y+h-rh-.3,w-.3,rh,'bars',n)+slab({...p,y:y+h-.35},.4,p.c1);
+    if(planted(p))s+=foliage(x+.4,y+h-rh-.6,w-.8,.5,'#6f9163',43,.75);
     return s;}
   if(kind==='stacked-box-balcony'){let s='';const bh=h/n;
     for(let i=0;i<n;i++){const bx=x+(i%2)*w*.14,bw=w*.86,by=y+i*bh;
@@ -237,31 +240,34 @@ function drawBalc(kind,p){
   if(kind==='pergola-balcony'){let s=balcBase(p,'glass',8);
     for(let i=0;i<n;i++){const rx=x+.3+(w-.6)*i/Math.max(1,n-1);
       s+=P([[rx,y+.55],[rx+.34,y+.08],[rx+.34,y-.32],[rx,y+.12]],shade(p.c1,-.18));}
-    s+=R(x+.1,y+.42,w-.2,.3,shade(p.c1,-.3))+R(x+.25,y+.72,.28,h-3.6,shade(p.c1,-.2))+R(x+w-.53,y+.72,.28,h-3.6,shade(p.c1,-.2));
+    s+=R(x+.1,y+.42,w-.2,.3,shade(p.c1,-.3))+R(x+.25,y+.72,.28,Math.max(.5,h-Math.min(3.6,h*.55)),shade(p.c1,-.2))+R(x+w-.53,y+.72,.28,Math.max(.5,h-Math.min(3.6,h*.55)),shade(p.c1,-.2));
     return s;}
   if(kind==='corner-balcony-wrap'){const d=ret(p.depth);let s=balcBase(p,'glass',n);
-    s+=P([[x+w,y+h-3.1],[x+w+d*.8,y+h-3.65],[x+w+d*.8,y+h-.55],[x+w,y+h]],'#b9c8cc',.55)
+    const rh=Math.min(3.1,h*.45);
+    s+=P([[x+w,y+h-rh],[x+w+d*.8,y+h-rh-.55],[x+w+d*.8,y+h-.55],[x+w,y+h]],'#b9c8cc',.55)
       +P([[x+w,y+h],[x+w+d*.8,y+h-.55],[x+w+d*.8,y+h],[x+w,y+h]],shade(p.c1,-.3));
-    for(let i=0;i<4;i++)s+=L(x+w+d*.8*i/3,y+h-3.1-d*.55*i/3,x+w+d*.8*i/3,y+h-d*.55*i/3,'#3c3c40',.07);
+    for(let i=0;i<4;i++)s+=L(x+w+d*.8*i/3,y+h-rh-d*.55*i/3,x+w+d*.8*i/3,y+h-d*.55*i/3,'#3c3c40',.07);
     return s;}
   if(kind==='french-rail-balcony'){let s=glassBox(p,x+w*.16,y,w*.68,h-1,p.c2,2,2);
-    const ry=y+h-3.2;s+=R(x+.2,ry,w-.4,.16,p.c1)+R(x+.2,ry+2.75,w-.4,.16,p.c1);
+    const rh=Math.min(2.9,h*.42),ry=y+h-rh-.3;
+    s+=R(x+.2,ry,w-.4,.16,p.c1)+R(x+.2,ry+rh-.16,w-.4,.16,p.c1);
     for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n;
-      s+=`<path d="M${f(cx-.32)},${f(ry+2.55)} q.32,-1.15 0,-2.3 q-.32,1.15 0,2.3 M${f(cx-.32)},${f(ry+1.4)} q.64,-.35 .64,0" stroke="${p.c1}" stroke-width=".055" fill="none"/>`
-        +C(cx,ry+1.4,.09,p.c1);}
-    if(planted(p))s+=foliage(x+.4,ry-.4,w-.8,.6,'#6f9163',59,.7);
+      s+=`<path d="M${f(cx-.32)},${f(ry+rh-.2)} q.32,${f(-rh*.42)} 0,${f(-rh*.84)} q-.32,${f(rh*.42)} 0,${f(rh*.84)} M${f(cx-.32)},${f(ry+rh*.5)} q.64,-.35 .64,0" stroke="${p.c1}" stroke-width=".055" fill="none"/>`
+        +C(cx,ry+rh*.5,.09,p.c1);}
+    if(planted(p))s+=foliage(x+.4,ry-.35,w-.8,.5,'#6f9163',59,.7);
     return s+slab({...p,y:y+h-.32},.38,p.c1);}
   if(kind==='deep-shade-balcony'){let s=balcBase(p,'glass',8);
-    if(p.state==='Screened')s+=slats(p,x+w*.58,y+.45,w*.38,h-3.4,p.c2,n,true);
+    if(p.state==='Screened')s+=slats(p,x+w*.58,y+.45,w*.38,Math.max(.6,h-Math.min(3.4,h*.55)),p.c2,n,true);
     s+=slab({...p,y:y-.15},.95,p.c2);
     for(let i=0;i<5;i++)s+=C(x+w*(.14+i*.18),y+.72,.09,'#ffe2ae');
     return s;}
   // bridge balcony
-  let s=box(p,x,y+h-1.15,w,1.15,p.c1,.8)+rail(p,x+.2,y+h-3.9,w-.4,2.75,'cable',n);
+  const rh=Math.min(2.75,h*.40);
+  let s=box(p,x,y+h-1.15,w,1.15,p.c1,.8)+rail(p,x+.2,y+h-rh-1.15,w-.4,rh,'cable',n);
   s+=P([[x+.5,y+h],[x+1.5,y+h],[x+w*.42,y+h+1.15],[x+w*.42-.8,y+h+1.15]],shade(p.c1,-.4))
     +P([[x+w-.5,y+h],[x+w-1.5,y+h],[x+w*.58,y+h+1.15],[x+w*.58+.8,y+h+1.15]],shade(p.c1,-.4));
-  s+=glass(p,x+.3,y,w*.2,h-3.9,p.c2)+glass(p,x+w*.7,y,w*.2,h-3.9,p.c2);
-  if(planted(p))s+=foliage(x+w*.3,y+h-4.25,w*.4,.6,'#6f9163',61,.7);
+  s+=glass(p,x+.3,y,w*.2,Math.max(.5,h-rh-1.15),p.c2)+glass(p,x+w*.7,y,w*.2,Math.max(.5,h-rh-1.15),p.c2);
+  if(planted(p))s+=foliage(x+w*.3,y+h-rh-1.5,w*.4,.5,'#6f9163',61,.7);
   return s;
 }
 
@@ -394,7 +400,7 @@ function drawClad(kind,p){
     s+=P([[cx,cy-rr],[cx+rr,cy],[cx,cy+rr],[cx-rr,cy]],'#4a4a42',.9)
       +C(cx,cy,rr*.42,'#7d8b74',.9)
       +inkPath(`M${f(cx)},${f(cy-rr*1.25)} L${f(cx+rr*1.25)},${f(cy)} L${f(cx)},${f(cy+rr*1.25)} L${f(cx-rr*1.25)},${f(cy)} Z`,.035);}
-  if(planted(p))s+=foliage(x+.3,y+h-1.05,w-.6,.9,'#6f9163',71,.8);
+  if(planted(p))s+=foliage(x+.3,y+h-.75,w-.6,.6,'#6f9163',71,.8);
   return s;
 }
 
