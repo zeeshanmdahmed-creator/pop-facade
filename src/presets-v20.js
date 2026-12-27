@@ -73,7 +73,8 @@ export function buildGeneratedPreset(meta){
     // slab band between floors
     add(pickId('floating-slab-brow'),bx+.2,y+h+.18,bw-.4,.62,pal.dark,pal.warm);
     // X wall washers / planter accent on some floors
-    if(rnd()<.45)add(pickId('x-updown-wall-washer'),innerX+leftW*.30,y+h-1.05,leftW*.40,.95,'#3a3a3e','#ffe2ae');
+    add(pickId('x-updown-wall-washer'),innerX+leftW*.30,y+h-1.05,leftW*.40,.95,'#3a3a3e','#ffe2ae');
+    add(pickId('hanging-planter-spill'),innerX+.3,y+h-.55,leftW*.7,.85,pal.base,'#6f9163');
   }
   // ground floor: recessed pale, door/gate/shutter + window + planter
   const gy=top+rowH*rows-rowH+.35, gh=rowH-1.0;
@@ -86,7 +87,10 @@ export function buildGeneratedPreset(meta){
     add(pick('Windows'),innerX+leftW*.70,gy+.4,leftW*.30+rightW*.4,gh*.68,pal.base,'#c3d5da');
     add(pick('Gates & Compound'),innerX+leftW+rightW*.45,gy,rightW*.55,gh,pal.warm,pal.dark);
   }
-  if(rnd()<.7)add(pick('Extras',.8),innerX+.4,gy+gh-1.0,innerW*.42,.95,pal.base,'#6f9163');
+  add(pick('Extras',.8),innerX+.4,gy+gh-1.0,innerW*.42,.95,pal.base,'#6f9163');
+  add(pickId('wall-lantern-pair'),innerX+innerW*.55,gy+.25,innerW*.34,1.1,'#3a3a3e','#ffe2ae');
+  add(pickId('house-number-totem'),bx+bw-2.1,gy+gh-3.4,1.7,3.4,pal.dark,pal.warm);
+  add(pickId('hanging-planter-spill'),bx+.6,top+rowH*.30,bw*.42,.9,pal.base,'#6f9163');
   return {name:meta.name,plot:meta.plot,floors:meta.floors,items,
     wall:pal.base,accent:pal.bold};
 }
