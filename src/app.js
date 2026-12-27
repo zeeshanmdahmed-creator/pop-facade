@@ -1,6 +1,6 @@
-import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=2.2';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.2';
-import { GEN_PRESETS, buildGeneratedPreset } from './presets-v20.js?v=2.2';
+import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=2.3';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.3';
+import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=2.3';
 /* v2.0 APPROVED new categories (Zeeshan approved all; may add more).
    They sit alongside core Doors/Windows/Balconies/Cladding/Gates/Roof/
    Railings/Structural/Signature as category filters over the 5,000. */
@@ -129,77 +129,6 @@ const BOSS_ESSENTIAL_LABEL='★ Boss Essentials — Use Every Time';
 
 
 
-// v0.4 proof presets echoing the 3 reference sheets (not verbatim copies)
-const PRESET_A = [ // Dimensioned 30 ft sheet (Khalid language)
-  ['pergola-raft',18.5,9.8,11,1.2,36,'#8a6a4a','#3a3a3e'],
-  ['parapet-cap-light-slot',7.6,11.0,9.5,1.6,6,'#e8e2d4','#c9a86a'],
-  ['glass-fin-railing',7.6,12.5,10.2,1.5,8,'#3a3a3e','#c9d9dc'],
-  ['ribbon-window-deep-mullions',20.6,12.6,11.4,1.9,12,'#3a3a3e','#c3d5da'],
-  ['screened-loggia',7.6,14.4,10.5,8.8,18,'#8f8a7c','#f2eee2'],
-  ['deep-fin-screen',18.3,14.4,2.2,8.8,10,'#6e6252','#b9cdd2'],
-  ['portal-recess-bay',20.8,14.8,11,8.4,30,'#3f3f44','#9a6a42'],
-  ['corner-wrap-window',28.6,14.8,4.2,8.4,14,'#3a3a3e','#c3d5da'],
-  ['planter-lip-cascading-green',20.8,22.3,11,1.2,15,'#e6dfcd','#6f8560'],
-  ['floating-slab-brow',6.6,23.3,26.8,1.0,36,'#333338','#8a6a4a'],
-  ['pivot-entry-portal',8,24.5,7.6,4.2,18,'#4c4c50','#333338'],
-  ['stepped-reveal-window',16,24.5,3,4.2,14,'#efe9da','#8a5f3d'],
-  ['folded-plate-cladding',19.4,24.5,4.2,4.2,7,'#e3dccb','#a8b0b2'],
-  ['shadow-gap-stone-field',24,24.5,8.6,4.2,4,'#ddd6c6','#8a7a63'],
-  ['tray-balcony',20.8,19.2,11,3.2,36,'#f2ecdd','#9a6a42'],
-];
-const PRESET_B = [ // Sepia 30 ft G+2 (wood hatch / C-frame / planter balconies)
-  ['pergola-raft',8,6.3,10.5,1.3,48,'#9a6a42','#3a3a3e'],
-  ['parapet-cap-light-slot',20,6.2,12.5,1.6,6,'#efe8d8','#c9a86a'],
-  ['deep-fin-screen',8,7.8,4.6,7.2,10,'#9a6a42','#c3d5da'],
-  ['folded-plate-cladding',13,7.8,7,7.2,7,'#e8e0cc','#b5aca0'],
-  ['ribbon-window-deep-mullions',21,8.6,11,2.3,12,'#3a3a3e','#c3d5da'],
-  ['glass-fin-railing',21,11.2,11,1.7,8,'#3a3a3e','#c9d9dc'],
-  ['portal-recess-bay',20.5,13.2,12.3,8.6,36,'#3f3f44','#9a6a42'],
-  ['corner-wrap-window',24.2,15.4,8.4,6.4,14,'#3a3a3e','#c3d5da'],
-  ['tray-balcony',8,15.2,11.5,4.6,42,'#e9dfc8','#9a6a42'],
-  ['planter-lip-cascading-green',8,19.7,11.5,1.3,15,'#e2d6ba','#6f8560'],
-  ['tray-balcony',8,21.0,11.5,3.2,36,'#e9dfc8','#9a6a42'],
-  ['floating-slab-brow',7.6,24.0,25.4,0.9,30,'#4a4238','#9a6a42'],
-  ['screened-loggia',8,25.1,6.8,3.6,18,'#7a6a52','#f2eee2'],
-  ['stepped-reveal-window',15.2,25.1,2.8,3.6,14,'#efe9da','#8a5f3d'],
-  ['pivot-entry-portal',18.4,25.1,3.8,3.6,24,'#9a6a42','#3a3a3e'],
-  ['shadow-gap-stone-field',22.6,25.1,10.2,3.6,4,'#d8cbb2','#8a7a63'],
-];
-const PRESET_C = [ // Brick curved sheet (aged cream, brick hatch, timber shutters)
-  ['parapet-cap-light-slot',9.3,6.3,8,1.5,6,'#e8dcc2','#c9a86a'],
-  ['pergola-raft',16.5,6.2,10.5,1.4,48,'#a85f36','#5a4632'],
-  ['shadow-gap-stone-field',9.3,8.0,9,8,4,'#b06a3e','#7a4a2c'],
-  ['tray-balcony',18.6,8.0,9.4,5.6,42,'#f0e6d0','#9a6a42'],
-  ['corner-wrap-window',25.6,8.0,4.4,5.6,14,'#4a3d2c','#c3d5da'],
-  ['glass-fin-railing',18.6,13.4,9.4,1.3,8,'#4a3d2c','#c9d9dc'],
-  ['deep-fin-screen',19,14.9,5.2,5.4,10,'#a97a4e','#e8dcc2'],
-  ['stepped-reveal-window',24.6,15.2,4.2,4.6,16,'#f0e6d0','#8a5f3d'],
-  ['portal-recess-bay',9.5,16.4,9.6,6.6,36,'#e8dcc2','#9a6a42'],
-  ['ribbon-window-deep-mullions',19.4,20.6,8.6,1.8,12,'#4a3d2c','#c3d5da'],
-  ['floating-slab-brow',9,22.9,20.6,0.95,36,'#d8cbb0','#9a6a42'],
-  ['planter-lip-cascading-green',9.5,23.7,9.6,1.1,15,'#e2d6ba','#6f8560'],
-  ['screened-loggia',9.3,25.0,3.4,3.7,14,'#b06a3e','#f2eee2'],
-  ['pivot-entry-portal',13.2,25.0,7.8,3.7,20,'#cbbfa4','#5a4632'],
-  ['folded-plate-cladding',21.4,25.0,6.2,3.7,7,'#e3d4b8','#a89880'],
-];
-const PRESET_D = [ // Signature 15 — dynamic blocks showcase (40 ft sheet)
-  ['sculpted-wave-parapet',6.8,5.6,26.4,1.9,10,'#f2ecdd','#e8c48a'],
-  ['origami-fold-facade',6.8,7.8,6.4,6.0,18,'#e8dcc2','#a85f36'],
-  ['mashrabiya-geometric-screen',13.6,7.8,5.4,6.0,12,'#8a5a33','#c3d5da'],
-  ['cantilevered-cube-room',19.4,7.8,7.0,5.4,60,'#3a3a3e','#c3d5da'],
-  ['spiral-stair-tower',27.0,7.8,5.6,12.4,36,'#e8dcc2','#3a3a3e'],
-  ['wave-ribbon-balcony',6.8,14.2,12.2,3.8,42,'#f2ecdd','#9a6a42'],
-  ['terraced-step-balcony',19.4,13.6,7.0,4.6,54,'#f2ecdd','#6f9163'],
-  ['kinetic-fin-wall',6.8,18.4,6.4,5.6,16,'#a9744f','#c3d5da'],
-  ['zigzag-brick-weave',13.6,18.4,5.4,5.6,6,'#b06a3e','#7a4a2c'],
-  ['glass-waterfall-corner',19.4,18.4,3.0,7.2,24,'#7fa8ba','#3a3a3e'],
-  ['sun-path-louvre-fan',27.2,20.4,5.0,3.4,14,'#a9744f','#c3d5da'],
-  ['moon-gate-portal',6.8,24.3,5.6,4.3,30,'#b06a3e','#f2ecdd'],
-  ['tree-trunk-column-porch',12.8,24.3,7.4,4.3,48,'#7a5a3d','#6f9163'],
-  ['courtyard-void-frame',22.7,21.9,4.3,6.7,66,'#f2ecdd','#6f9163'],
-  ['floating-ring-window',27.6,24.0,4.2,4.2,20,'#3a3a3e','#c3d5da'],
-];
-const PRESET = PRESET_A;
 const MATERIALS = [
   ['Teak','#8a5a33'],['Walnut','#5a3a24'],['Stone','#c9b393'],['Brick','#a85f36'],
   ['Concrete','#b9bcc0'],['Charcoal ACP','#3a3f46'],['Ivory','#f2ead9'],['Terracotta','#b56545'],
@@ -211,13 +140,13 @@ const dynDefaults = type => { const e=byId[type]; const d={};
   (e?.dyn||[]).forEach(pr=>d[pr.key]=pr.def); return d; };
 const mk = a => ({uid:++uid,type:a[0],x:a[1],y:a[2],w:a[3],h:a[4],depth:a[5],c1:a[6],c2:a[7],
   label:'',rot:0,flipX:1,flipY:1,opacity:1,locked:false,hidden:false,
-  dyn:dynDefaults(a[0]),state:byId[a[0]]?.states?.[0]||'',arrayN:1});
-const scalePreset=(arr,designTop)=>{const {top}=building();const k=(GROUND-top)/(GROUND-designTop);
-  return arr.map(a=>{const m=mk(a);m.y=top+(m.y-designTop)*k;m.h*=k;return m;});};
+  dyn:a[8]?{...dynDefaults(a[0]),...a[8]}:dynDefaults(a[0]),
+  state:a[9]||byId[a[0]]?.states?.[0]||'',arrayN:1});
+/* v2.3: scalePreset() vertical squash removed — presets are built in final coordinates. */
 const defaultProject = () => ({name:'Dimensioned 30 ft Residence',client:'CLIENT NAME',plot:30,facing:'South',
   floors:1,floorH:11,parapet:3,plinth:1.5,wall:'#efe9da',accent:'#3a3a3e',
   drawing:'A-01',scale:'1:100',sheetTitle:'FRONT ELEVATION',detail:false});
-let S = {items:PRESET_A.map(a=>{const m=mk(a);const k=21.2/18;m.y=7.5+(m.y-10.7)*k;m.h*=k;return m;}), project:defaultProject(),
+let S = {items:[], project:defaultProject(),
   view:{zoom:1,panX:0,panY:0,grid:false,snap:true,dims:true,labels:false,bg:'sheet',mode:'technical',car:true,human:true,leaders:true,
         sun:14.5,shadow:70,depthScale:100,measure:false,depthOff:false},
   favs:[], customPresets:[], snapshots:[], refImg:'', refOp:0, boqRate:1800};
@@ -230,8 +159,7 @@ try { const s = JSON.parse(localStorage.getItem('popfacade-v10')||localStorage.g
     if (old) { S.favs=old.favs||[]; S.customPresets=old.customPresets||[]; S.snapshots=old.snapshots||[];
       S.boqRate=old.boqRate||1800; } }
 } catch(e) {}
-if(!loadedV05){ S.project={...defaultProject(),name:'Signature 15 — Dynamic Blocks',client:'CLIENT NAME',plot:40,floors:2,floorH:10.5,parapet:2.5,drawing:'S-01'};
-  S.items=scalePreset(PRESET_D,5.6); }
+/* v2.3: first load applies curated preset 0 after BUILTIN_PRESETS is defined (below). */
 uid = Math.max(0, ...S.items.map(i=>i.uid||0));
 /* v1.2: never restore an off-screen/blank view from autosave */
 if(!isFinite(S.view.zoom)||S.view.zoom<0.5||S.view.zoom>4)S.view.zoom=1;
@@ -254,9 +182,13 @@ function autosave(){ $('saveState').textContent='Saving…'; clearTimeout(saveTi
   saveTimer=setTimeout(()=>{ try{ localStorage.setItem('popfacade-v10',JSON.stringify(S));
     $('saveState').textContent='Autosaved ✓'; }catch(e){ $('saveState').textContent='Autosave failed — storage full'; } },250); }
 
-function building(){ const p=S.project, bw=Math.min(27,Math.max(13,p.plot*0.86)), bx=20-bw/2;
+function building(){ const p=S.project;
   const total=(p.floors+1)*p.floorH+p.parapet+p.plinth;
-  const hUnits=Math.min(23,total*0.80), top=GROUND-hUnits; return {bw,bx,total,top,ground:GROUND}; }
+  const hUnits=Math.min(23,total*0.80), top=GROUND-hUnits;
+  /* v2.3: cap width vs height so G+3/G+4 are not stretched ~2x wider than
+     true proportion (that stretch squashed every tall preset). */
+  const bw=Math.max(13,Math.min(27,p.plot*0.86,p.plot*hUnits/total*1.45)), bx=20-bw/2;
+  return {bw,bx,total,top,ground:GROUND}; }
 /* ---------- Technical sheet annotations ---------- */
 const SERIF="Georgia,'Times New Roman',serif", SANS="Inter,system-ui,sans-serif";
 function dimChainH(x1,x2,y,segs,unit='"'){
@@ -584,7 +516,8 @@ function render(){
       ${v.labels?`<text x="${it.x}" y="${f(it.y-.3)}" font-size=".55" font-weight="700" fill="#c4005f" font-family="Inter,sans-serif">${esc(it.label||e.name)}</text>`:''}
       </g>`; }).join('');
   const vw=40/v.zoom, vh=34/v.zoom, vx=20-vw/2+v.panX, vy=17-vh/2+v.panY;
-  let inner=`${host()}${els}${v.car?carOutline(building().bx+building().bw-6.9,GROUND-0.12,6.4):''}${v.human?humanFigure(building().bx+building().bw*0.40,GROUND,2.9):''}`;
+  const _b=building(),_sc=Math.min(1,Math.max(.45,(_b.bw/S.project.plot)/0.86));
+  let inner=`${host()}${els}${v.car?carOutline(_b.bx+_b.bw-6.9*_sc,GROUND-0.12,6.4*_sc):''}${v.human?humanFigure(_b.bx+_b.bw*0.40,GROUND,2.9*_sc):''}`;
   if(v.depthOff)inner=flattenSvg(inner);
   $('stage').innerHTML=`<svg id="sheet" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PopFacade elevation">
     <g style="filter:${v.depthOff?'none':(MODE_FILTER[v.mode]||MODE_FILTER.sketch)}" ${(!v.depthOff&&(v.mode==='sketch'||v.mode==='technical'))?'filter="url(#wc)"':''}>${inner}</g>${selectionOverlay()}</svg>`;
@@ -1043,204 +976,115 @@ function renderLayers(){
   q('[data-lhide]').forEach(n=>n.onclick=()=>{pushHistory();const i=+n.dataset.lhide;S.items[i].hidden=!S.items[i].hidden;render();});
 }
 
-/* v1.0 — 15 NEW presets built from the 100-element catalogue */
-const PV10=[
-{name:'V1 Courtyard Modern — 30 ft G+2',plot:30,floors:2,items:[
- ['sloped-tile-roof',9,5.2,22,2.6,36,'#a85f36','#7a4a2c'],['pergola-balcony',8,8.2,11,6.4,48,'#a9744f','#f2ecdd'],
- ['arched-keystone-window',20.5,8.4,4.6,6,18,'#e8dcc2','#c3d5da'],['terracotta-baguette',26,8.2,5.5,6.4,12,'#b56545','#c3d5da'],
- ['planter-edge-balcony',8,15.2,11,4.6,40,'#f2ecdd','#6f9163'],['jaali-block-wall',20.5,15.2,5.5,5.2,10,'#e8dcc2','#6f9163'],
- ['diamond-lattice-window',27,15.4,4.5,5,12,'#8a5a33','#c3d5da'],['floating-slab-brow',7.4,20.6,25.6,1,36,'#333338','#8a6a4a'],
- ['double-leaf-carved-door',9,22,6.5,6.4,20,'#8a5a33','#c9a86a'],['shuttered-casement',17,22.4,5.5,5.6,16,'#7a8a6a','#e8dcc2'],
- ['bench-planter',23.5,25.4,8,2.8,24,'#cbb99b','#6f9163'],['wall-lantern-pair',17,21.2,5.5,1.6,12,'#3a3a3e','#ffe2ae']]},
-{name:'V2 Glass Villa — 40 ft G+2',plot:40,floors:2,items:[
- ['skylight-ridge',10,5.4,20,2.4,24,'#3a3a3e','#c3d5da'],['double-height-void',7,8.4,8,12.6,54,'#f2ecdd','#c3d5da'],
- ['picture-window-frame',16.2,8.6,9,6,24,'#2e2e33','#c3d5da'],['curved-glass-balcony',26,8.6,8.5,5.6,42,'#f2ecdd','#c9d9dc'],
- ['aluminium-louvre-cladding',16.2,15.2,9,5.6,12,'#8a9296','#3a3a3e'],['corner-balcony-wrap',26,15,8.5,5.8,44,'#f2ecdd','#3a3a3e'],
- ['cantilever-beam-band',6.6,21.4,28,2.2,54,'#4a4a4e','#a9744f'],['sliding-glass-entry',9,23.8,9,4.8,16,'#3a3a3e','#c3d5da'],
- ['fluted-stone-panels',19.5,23.8,6,4.8,8,'#d3c3a5','#8a7a63'],['house-number-totem',27,22.6,2.8,6,16,'#2e2e33','#ff2e88'],
- ['cable-rail-system',16.2,14.2,9,1.6,10,'#3a3a3e','#c9d9dc']]},
-{name:'V3 Compact Brick — 23 ft G+1',plot:23,floors:1,items:[
- ['sloped-tile-roof',10,6,20,3,36,'#a85f36','#7a4a2c'],['herringbone-brick',9,9.6,8,7.4,6,'#a85f36','#7a4a2c'],
- ['juliet-balcony',18.2,9.6,6.5,7,18,'#3a3a3e','#c3d5da'],['porthole-cluster',25.5,9.8,5.5,5.5,12,'#3a3a3e','#c3d5da'],
- ['floating-slab-brow',8.4,17.4,23.6,1,36,'#4a4238','#9a6a42'],['arched-timber-door',10,18.8,5,9.4,22,'#7a4a2c','#e8dcc2'],
- ['vent-block-window',16.4,19.4,6.5,5.4,8,'#d8cbb2','#6f9163'],['mosaic-tile-band',23.6,19.4,7.5,3.6,6,'#7fa8ba','#e8dcc2'],
- ['mailbox-niche',23.8,23.6,5,4.4,14,'#e8dcc2','#a9744f'],['low-hedge-compound',8.6,26.8,23,2.2,18,'#6f9163','#e8dcc2']]},
-{name:'V4 Arcade Residence — 35 ft G+2',plot:35,floors:2,items:[
- ['parapet-cap-light-slot',8,5.6,24,1.7,6,'#f6f0e2','#e8c48a'],['arch-arcade-bay',8,7.8,13,7.4,42,'#f2ecdd','#a9744f'],
- ['stacked-box-balcony',22.2,7.8,9.5,7.4,48,'#e8dcc2','#a9744f'],['timber-batten-wall',8,15.8,7,6.6,10,'#a9744f','#3a3a3e'],
- ['french-rail-balcony',16,15.8,7,6.6,20,'#2e2e33','#c3d5da'],['oriel-window-box',24.2,15.8,6.5,6.4,42,'#a9744f','#c3d5da'],
- ['floating-slab-brow',7.4,22.8,25.6,1,36,'#333338','#8a6a4a'],['recessed-porch-door',9,24,8.5,4.6,48,'#f2ecdd','#8a5a33'],
- ['board-formed-concrete',19,24,6.5,4.6,8,'#b9bcc0','#6e7276'],['name-plate-monolith',27,23.2,3.4,5.4,18,'#3a3a3e','#c9a86a']]},
-{name:'V5 Solar Terrace — 30 ft G+3',plot:30,floors:3,items:[
- ['solar-panel-array',8,5.2,13,3.2,18,'#2e4a66','#7fa8ba'],['roof-garden-deck',22,5.2,10,3.4,30,'#a9744f','#6f9163'],
- ['deep-shade-balcony',8,9,12,6.2,60,'#e8dcc2','#8a5a33'],['slit-window-fins',21.2,9.2,5,6,14,'#3a3a3e','#c3d5da'],
- ['corten-perforated',27,9.2,5.5,6.2,10,'#9a5a36','#c3d5da'],['bridge-balcony',8,15.8,13,4.4,36,'#3a3a3e','#c9d9dc'],
- ['clerestory-band',22.2,16,10.5,2,10,'#3a3a3e','#d8e6ea'],['exposed-frame-grid',22.2,18.6,10.5,5.4,20,'#3a3a3e','#e8dcc2'],
- ['floating-slab-brow',7.4,24.4,25.6,.9,36,'#333338','#8a6a4a'],['sidelight-entry-combo',9,25.6,9.5,3.2,20,'#3a3a3e','#c3d5da'],
- ['rain-chain-feature',27.5,20.6,3.2,7.6,10,'#6e7276','#7fa8ba']]},
-{name:'V6 Gatehouse Front — 25 ft G+1',plot:25,floors:1,items:[
- ['gate-canopy-light',8,7,11,3.4,36,'#3a3a3e','#ffe2ae'],['bay-window-hood',20.5,7.4,9.5,6,30,'#f2ecdd','#a9744f'],
- ['laser-cut-gate',8,11,13,6.8,10,'#4a4a4e','#c9a86a'],['arched-pedestrian-gate',22,11.4,5.5,7.6,18,'#3a3a3e','#c9a86a'],
- ['compound-wall-piers',7.6,18.6,25,4.6,20,'#e8dcc2','#a9744f'],['fluted-panel-door',10,23.6,5,4.9,14,'#4a4a4e','#c9a86a'],
- ['picture-window-frame',16.5,23.8,8,4.6,24,'#2e2e33','#c3d5da'],['bench-planter',25.2,25.8,7,2.6,24,'#cbb99b','#6f9163'],
- ['wall-lantern-pair',16.5,22.6,6,1.5,12,'#3a3a3e','#ffe2ae']]},
-{name:'V7 Frame House — 32 ft G+2',plot:32,floors:2,items:[
- ['exposed-frame-grid',8,6,12,9,20,'#3a3a3e','#e8dcc2'],['diagonal-brace-frame',21.2,6,10.5,9,24,'#3a3a3e','#c3d5da'],
- ['planter-edge-balcony',8,15.6,12,4.8,40,'#f2ecdd','#6f9163'],['timber-hand-rail',21.2,15.8,10.5,2.2,12,'#a9744f','#3a3a3e'],
- ['clerestory-band',21.2,18.6,10.5,2,10,'#3a3a3e','#d8e6ea'],['floating-slab-brow',7.4,21,25.6,1,36,'#333338','#8a6a4a'],
- ['barn-slider-door',9,22.4,8.5,6.1,18,'#a9744f','#3a3a3e'],['fluted-stone-panels',19,22.4,6,6.1,8,'#d3c3a5','#8a7a63'],
- ['house-number-totem',26.4,22.2,2.8,6.3,16,'#2e2e33','#ff2e88'],['solar-panel-array',14,3.4,12,2.4,18,'#2e4a66','#7fa8ba']]},
-{name:'V8 Heritage Revival — 28 ft G+2',plot:28,floors:2,items:[
- ['sloped-tile-roof',9,5.2,22,2.8,36,'#8a4a2c','#5a3a24'],['arched-keystone-window',8.5,8.6,4.8,6.4,18,'#e8dcc2','#c3d5da'],
- ['french-rail-balcony',14.2,8.6,7,6.4,20,'#2e2e33','#c3d5da'],['arched-keystone-window',22.4,8.6,4.8,6.4,18,'#e8dcc2','#c3d5da'],
- ['stone-balustrade',8,15.6,24,2.2,16,'#e8dcc2','#c9b393'],['herringbone-brick',8,18.4,7,5.6,6,'#a85f36','#7a4a2c'],
- ['shuttered-casement',16,18.4,6.5,5.6,16,'#7a8a6a','#e8dcc2'],['jaali-block-wall',23.6,18.4,7,5.6,10,'#e8dcc2','#6f9163'],
- ['double-leaf-carved-door',14.5,24.4,7,4.2,20,'#8a5a33','#c9a86a'],['wall-lantern-pair',8.5,24.6,6,1.8,12,'#3a3a3e','#ffe2ae'],
- ['bench-planter',23,25.8,8.5,2.7,24,'#cbb99b','#6f9163']]},
-{name:'V9 Pilotis Studio — 36 ft G+3',plot:36,floors:3,items:[
- ['water-tank-screen',26,4.6,6.5,4.6,24,'#e8dcc2','#6e7276'],['stacked-box-balcony',7,6.2,10,8.6,48,'#e8dcc2','#a9744f'],
- ['buttress-fin-wall',18.2,6.2,9,8.6,42,'#e8dcc2','#8a5a33'],['stair-core-tower',28.4,9.8,5,12.8,36,'#d8cbb2','#3a3a3e'],
- ['curved-glass-balcony',7,15.4,11,5.4,42,'#f2ecdd','#c9d9dc'],['mesh-panel-rail',19.2,15.6,8.5,2.2,10,'#6e7276','#c3d5da'],
- ['clerestory-band',19.2,18.4,8.5,2,10,'#3a3a3e','#d8e6ea'],['pilotis-column-row',7,21.4,20.5,7.1,36,'#e8dcc2','#3a3a3e'],
- ['sliding-glass-entry',10,24.6,9,3.9,16,'#3a3a3e','#c3d5da']]},
-{name:'V10 Screen House — 27 ft G+2',plot:27,floors:2,items:[
- ['terracotta-baguette',8,6.2,8,9,12,'#b56545','#c3d5da'],['kinetic-fin-wall',17,6.2,7,7,16,'#a9744f','#c3d5da'],
- ['mashrabiya-geometric-screen',25.2,6.2,7,9,12,'#8a5a33','#c3d5da'],['planter-edge-balcony',17,13.8,7,4.2,40,'#f2ecdd','#6f9163'],
- ['jaali-block-wall',8,15.8,8,6.2,10,'#e8dcc2','#6f9163'],['diamond-lattice-window',25.2,15.8,6,6,12,'#8a5a33','#c3d5da'],
- ['floating-slab-brow',7.4,22.4,25.6,.9,36,'#333338','#8a6a4a'],['louvered-entry-door',10,23.7,5.5,4.8,16,'#6e6252','#c3d5da'],
- ['vent-block-window',17,23.9,6.5,4.4,8,'#d8cbb2','#6f9163'],['outdoor-shower-screen',25,23.4,5,5.1,24,'#a9744f','#7fa8ba']]},
-{name:'V11 Corner Plot — 34 ft G+2',plot:34,floors:2,items:[
- ['corner-wrap-window',24,6.4,8.5,8,14,'#3a3a3e','#c3d5da'],['corner-balcony-wrap',8,6.4,11,6,44,'#f2ecdd','#3a3a3e'],
- ['glass-waterfall-corner',20.2,6.4,3.2,11,24,'#7fa8ba','#3a3a3e'],['pergola-balcony',8,13.2,11,6.4,48,'#a9744f','#f2ecdd'],
- ['corten-perforated',24,15.2,8.5,6.4,10,'#9a5a36','#c3d5da'],['floating-slab-brow',7.4,22,25.6,1,36,'#333338','#8a6a4a'],
- ['sidelight-entry-combo',9,23.4,10,5.1,20,'#3a3a3e','#c3d5da'],['mosaic-tile-band',20.5,23.6,11,3.4,6,'#7fa8ba','#e8dcc2'],
- ['name-plate-monolith',28.6,23,3.2,5.5,18,'#3a3a3e','#c9a86a']]},
-{name:'V12 Minimal Slab — 24 ft G+1',plot:24,floors:1,items:[
- ['cantilever-beam-band',8,7.4,24,2.6,54,'#4a4a4e','#a9744f'],['picture-window-frame',8.5,10.6,10,6.4,24,'#2e2e33','#c3d5da'],
- ['board-formed-concrete',19.8,10.6,11,6.4,8,'#b9bcc0','#6e7276'],['cable-rail-system',8.5,17.6,22,2,10,'#3a3a3e','#c9d9dc'],
- ['floating-slab-brow',7.6,20.2,24.8,1,36,'#333338','#8a6a4a'],['fluted-panel-door',10,21.6,5.5,7,14,'#4a4a4e','#c9a86a'],
- ['slit-window-fins',17,21.8,5.5,6.6,14,'#3a3a3e','#c3d5da'],['bench-planter',23.6,25.6,8,2.9,24,'#cbb99b','#6f9163'],
- ['house-number-totem',28.6,22.4,2.6,6.1,16,'#2e2e33','#ff2e88']]},
-{name:'V13 Terrace Living — 31 ft G+3',plot:31,floors:3,items:[
- ['terrace-shade-sail',8,5,12,4,30,'#f2ecdd','#ff2e88'],['roof-garden-deck',21.2,5.2,11,3.8,30,'#a9744f','#6f9163'],
- ['terraced-step-balcony',8,9.6,11,5.6,54,'#f2ecdd','#6f9163'],['wave-ribbon-balcony',20.2,9.8,12,4.2,42,'#f2ecdd','#9a6a42'],
- ['deep-shade-balcony',8,15.8,11,6,60,'#e8dcc2','#8a5a33'],['oriel-window-box',20.2,14.8,6.5,6.4,42,'#a9744f','#c3d5da'],
- ['perforated-metal-rail',27.4,15.2,5.5,2.2,10,'#4a4a4e','#c9a86a'],['floating-slab-brow',7.4,22.2,25.6,.9,36,'#333338','#8a6a4a'],
- ['recessed-porch-door',9,23.5,8.5,5,48,'#f2ecdd','#8a5a33'],['timber-batten-wall',19,23.5,7,5,10,'#a9744f','#3a3a3e'],
- ['rain-chain-feature',27.6,21.4,3.4,7.1,10,'#6e7276','#7fa8ba']]},
-{name:'V14 Compound Villa — 38 ft G+2',plot:38,floors:2,items:[
- ['sculpted-wave-parapet',7,5.4,26,2.2,10,'#f2ecdd','#e8c48a'],['origami-fold-facade',7,8.2,8,7,18,'#e8dcc2','#a85f36'],
- ['curved-glass-balcony',16.2,8.2,10,5.8,42,'#f2ecdd','#c9d9dc'],['sun-path-louvre-fan',27.4,8.2,7,5.6,14,'#a9744f','#c3d5da'],
- ['sliding-slat-gate',7,16.2,14,6,14,'#a9744f','#3a3a3e'],['compound-wall-piers',22.2,17.4,12,4.8,20,'#e8dcc2','#a9744f'],
- ['double-leaf-carved-door',9,22.8,7,5.7,20,'#8a5a33','#c9a86a'],['bay-window-hood',17.5,23,9,5.4,30,'#f2ecdd','#a9744f'],
- ['gate-canopy-light',27.4,22.4,8,3.2,36,'#3a3a3e','#ffe2ae'],['low-hedge-compound',17.5,27,17,1.9,18,'#6f9163','#e8dcc2']]},
-{name:'V15 Signature Mix — 40 ft G+3',plot:40,floors:3,items:[
- ['cantilevered-cube-room',7,5.8,8,6.2,60,'#3a3a3e','#c3d5da'],['spiral-stair-tower',28.6,5.8,5.4,13.4,36,'#e8dcc2','#3a3a3e'],
- ['kinetic-fin-wall',16.2,5.8,7,6.6,16,'#a9744f','#c3d5da'],['floating-ring-window',24.2,6.2,4,4,20,'#3a3a3e','#c3d5da'],
- ['wave-ribbon-balcony',7,12.8,12,4.2,42,'#f2ecdd','#9a6a42'],['courtyard-void-frame',20.2,13.2,6,8.8,66,'#f2ecdd','#6f9163'],
- ['moon-gate-portal',7,17.8,6.5,6.2,30,'#b06a3e','#f2ecdd'],['tree-trunk-column-porch',14.2,18.4,7.5,5.6,48,'#7a5a3d','#6f9163'],
- ['zigzag-brick-weave',27.4,20,6.5,6.4,6,'#b06a3e','#7a4a2c'],['sculpted-wave-parapet',7,24.6,20,2.4,10,'#f2ecdd','#e8c48a'],
- ['vertical-bar-rail',7,27.2,20,1.7,10,'#2e2e33','#c9a86a']]},
+/* v2.3 — ALL 24 curated presets rebuilt as proper elevations.
+   v2.2 audit: curated presets were element collages (gates mid-building,
+   parapets at ground, elements wider than the plot, 13-23 colours each)
+   plus enrichPreset() filler blobs. Now every curated preset is a spec
+   for the same aligned bay-grid builder as the generated 500
+   (src/presets-v23.js): parapet cap, open balcony bay + solid window bay,
+   ONE vertical tie, slab band per floor, gate/shutter + door at ground,
+   hedge/lantern/totem once, max 3 colour zones. Names/order unchanged. */
+const CURATED=[
+ {name:'Signature 15 — Dynamic Blocks',plot:40,floors:2,drawing:'S-01',spec:{pal:'terracotta',
+   balcony:['wave-ribbon-balcony','terraced-step-balcony'],window:'floating-ring-window',
+   clad:['mashrabiya-geometric-screen','origami-fold-facade'],tie:'kinetic-fin-wall',
+   door:'moon-gate-portal',gate:'laser-cut-gate',roof:'wave',balconyFrac:0.60}},
+ {name:'Dimensioned 30 ft Sheet (all 15)',plot:30,floors:1,drawing:'A-01',spec:{pal:'charcoal',
+   balcony:'screened-loggia',window:'ribbon-window-deep-mullions',clad:'shadow-gap-stone-field',
+   tie:'deep-fin-screen',door:'pivot-entry-portal',gate:'sliding-slat-gate',roof:'pergola',balconyFrac:0.60}},
+ {name:'Sepia 30 ft G+2 Sheet',plot:30,floors:2,drawing:'A-02',client:'RESIDENTIAL',spec:{pal:'brick',
+   balcony:'tray-balcony',window:'picture-window-frame',clad:'timber-batten-wall',
+   tie:'deep-fin-screen',door:'pivot-entry-portal',gate:'sliding-slat-gate',mirror:true}},
+ {name:'Brick Curved Sheet + Details',plot:26,floors:2,drawing:'CIV-01',detail:true,client:'NO. 123 RESIDENCE',spec:{pal:'brick',
+   balcony:'tray-balcony',window:'stepped-reveal-window',clad:'herringbone-brick',
+   tie:'fluted-stone-panels',door:'pivot-entry-portal',gate:'laser-cut-gate',mirror:true}},
+ {name:'Compact — 23 ft G+1',plot:23,floors:1,drawing:'A-01',spec:{pal:'sage',
+   balcony:'planter-edge-balcony',window:'picture-window-frame',clad:'timber-batten-wall',
+   tie:'x-groove-column',door:'fluted-panel-door',gate:'folding-gate'}},
+ {name:'V1 Courtyard Modern — 30 ft G+2',plot:30,floors:2,spec:{pal:'terracotta',roof:'tile',
+   balcony:'pergola-balcony',window:'arched-keystone-window',clad:'terracotta-baguette',
+   tie:'jaali-block-wall',door:'double-leaf-carved-door',gate:'sliding-slat-gate'}},
+ {name:'V2 Glass Villa — 40 ft G+2',plot:40,floors:2,spec:{pal:'navy',
+   balcony:'curved-glass-balcony',window:'picture-window-frame',clad:'aluminium-louvre-cladding',
+   tie:'deep-fin-screen',door:'sliding-glass-entry',gate:'folding-gate',balconyFrac:0.60}},
+ {name:'V3 Compact Brick — 23 ft G+1',plot:23,floors:1,spec:{pal:'brick',roof:'tile',mirror:true,
+   balcony:'juliet-balcony',window:'porthole-cluster',clad:'herringbone-brick',
+   tie:'fluted-stone-panels',door:'arched-timber-door',gate:'arched-pedestrian-gate'}},
+ {name:'V4 Arcade Residence — 35 ft G+2',plot:35,floors:2,spec:{pal:'sage',
+   balcony:'arch-arcade-bay',window:'oriel-window-box',clad:'timber-batten-wall',
+   tie:'x-groove-column',door:'recessed-porch-door',gate:'sliding-slat-gate',frame:false}},
+ {name:'V5 Solar Terrace — 30 ft G+3',plot:30,floors:3,spec:{pal:'slate',roof:'solar',
+   balcony:'deep-shade-balcony',window:'slit-window-fins',clad:'corten-perforated',
+   tie:'deep-fin-screen',door:'sidelight-entry-combo',gate:'folding-gate'}},
+ {name:'V6 Gatehouse Front — 25 ft G+1',plot:25,floors:1,spec:{pal:'charcoal',mirror:true,
+   balcony:'planter-edge-balcony',window:'bay-window-hood',clad:'fluted-stone-panels',
+   tie:'circular-cutout-column',door:'fluted-panel-door',gate:'laser-cut-gate',balconyFrac:0.58}},
+ {name:'V7 Frame House — 32 ft G+2',plot:32,floors:2,spec:{pal:'charcoal',roof:'solar',
+   balcony:'planter-edge-balcony',window:'clerestory-band',clad:'board-formed-concrete',
+   tie:'x-groove-column',door:'barn-slider-door',gate:'folding-gate'}},
+ {name:'V8 Heritage Revival — 28 ft G+2',plot:28,floors:2,spec:{pal:'brick',roof:'tile',
+   balcony:'french-rail-balcony',window:'arched-keystone-window',clad:'herringbone-brick',
+   tie:'jaali-block-wall',door:'double-leaf-carved-door',gate:'arched-pedestrian-gate'}},
+ {name:'V9 Pilotis Studio — 36 ft G+3',plot:36,floors:3,spec:{pal:'olive',ground:'pilotis',
+   balcony:'curved-glass-balcony',window:'clerestory-band',clad:'buttress-fin-wall',
+   tie:'stair-core-tower',door:'sliding-glass-entry'}},
+ {name:'V10 Screen House — 27 ft G+2',plot:27,floors:2,spec:{pal:'terracotta',mirror:true,
+   balcony:'screened-loggia',window:'diamond-lattice-window',clad:'mashrabiya-geometric-screen',
+   tie:'kinetic-fin-wall',door:'louvered-entry-door',gate:'laser-cut-gate'}},
+ {name:'V11 Corner Plot — 34 ft G+2',plot:34,floors:2,spec:{pal:'slate',
+   balcony:'corner-balcony-wrap',window:'corner-wrap-window',clad:'corten-perforated',
+   tie:'checkerboard-corner-panel',door:'sidelight-entry-combo',gate:'folding-gate'}},
+ {name:'V12 Minimal Slab — 24 ft G+1',plot:24,floors:1,spec:{pal:'charcoal',
+   balcony:'tray-balcony',window:'picture-window-frame',clad:'board-formed-concrete',
+   tie:'deep-fin-screen',door:'fluted-panel-door',gate:'folding-gate',balconyFrac:0.60}},
+ {name:'V13 Terrace Living — 31 ft G+3',plot:31,floors:3,spec:{pal:'sage',roof:'garden',
+   balcony:['terraced-step-balcony','deep-shade-balcony','wave-ribbon-balcony'],
+   window:'oriel-window-box',clad:'timber-batten-wall',
+   tie:'deep-fin-screen',door:'recessed-porch-door',gate:'sliding-slat-gate'}},
+ {name:'V14 Compound Villa — 38 ft G+2',plot:38,floors:2,spec:{pal:'olive',roof:'wave',
+   balcony:'curved-glass-balcony',window:'bay-window-hood',clad:'origami-fold-facade',
+   tie:'sun-path-louvre-fan',door:'double-leaf-carved-door',gate:'sliding-slat-gate',balconyFrac:0.58}},
+ {name:'V15 Signature Mix — 40 ft G+3',plot:40,floors:3,spec:{pal:'maroon',roof:'wave',
+   balcony:['cantilevered-cube-room','wave-ribbon-balcony','terraced-step-balcony'],
+   window:'floating-ring-window',clad:['kinetic-fin-wall','zigzag-brick-weave','mashrabiya-geometric-screen'],
+   tie:'spiral-stair-tower',door:'moon-gate-portal',gate:'laser-cut-gate',balconyFrac:0.58}},
+ {name:'Boss G+1 Hero Box — 30 ft',plot:30,floors:1,drawing:'B-01',spec:{pal:'maroon',mirror:true,
+   balcony:'twin-arched-balcony-void',window:'picture-window-frame',clad:'fluted-stone-panels',
+   tie:'x-groove-column',door:'pivot-entry-portal',gate:'sliding-slat-gate',balconyFrac:0.62}},
+ {name:'Boss G+2 Stacked — 30 ft',plot:30,floors:2,drawing:'B-01',spec:{pal:'navy',
+   balcony:'tray-balcony',window:'picture-window-frame',clad:'timber-batten-wall',
+   tie:'circular-cutout-column',door:'pivot-entry-portal',gate:'sliding-slat-gate',ground:'shutter'}},
+ {name:'Boss G+3 Rental Repeat — 32 ft',plot:32,floors:3,drawing:'B-01',spec:{pal:'sage',ground:'shutter',gate:null,
+   balcony:'twin-arched-balcony-void',window:'picture-window-frame',clad:'fluted-stone-panels',
+   tie:'checkerboard-corner-panel'}},
+ {name:'Boss G+4 Alternating Frame — 36 ft',plot:36,floors:4,drawing:'B-01',spec:{pal:'maroon',alt:true,ground:'shutter',
+   balcony:'tray-balcony',window:'picture-window-frame',clad:'timber-batten-wall',
+   tie:'x-groove-column',gate:'sliding-slat-gate'}},
 ];
-
-
-/* v1.1 — Boss Grammar presets (G+1..G+4 analysis: grammar, not copies) */
-const PV11=[
-{name:'Boss G+1 Hero Box — 30 ft',plot:30,floors:1,items:[
- ['parapet-cap-light-slot',7.6,5.4,24.8,1.6,6,'#f6f0e2','#c9a86a'],
- ['twin-arched-balcony-void',18.2,7.4,13.4,9.4,54,'#f2ecdd','#8a5a33'],
- ['picture-window-frame',8,7.8,7.4,6,24,'#7a2e35','#c3d5da'],
- ['x-groove-column',15.8,7.4,2,9.4,14,'#f2ecdd','#7a2e35'],
- ['x-updown-wall-washer',8.2,14.1,7,2.7,8,'#3a3a3e','#ffe2ae'],
- ['hanging-planter-spill',18.6,16.5,12.6,2.3,20,'#e8dcc2','#6f9163'],
- ['floating-slab-brow',7.2,19.3,25.6,1,36,'#333338','#8a6a4a'],
- ['sliding-slat-gate',8,20.7,12,7.5,14,'#a9744f','#3a3a3e'],
- ['pivot-entry-portal',21,20.7,5.2,7.5,18,'#8a5a33','#333338'],
- ['stepped-reveal-window',27.2,21.2,4,5,14,'#efe9da','#8a5f3d']]},
-{name:'Boss G+2 Stacked — 30 ft',plot:30,floors:2,items:[
- ['parapet-cap-light-slot',7.6,5.3,24.8,1.5,6,'#f6f0e2','#c9a86a'],
- ['portal-recess-bay',8,7.2,13,7.6,42,'#24406e','#9a6a42'],
- ['picture-window-frame',22.4,7.6,8.6,5.6,24,'#f2ecdd','#c3d5da'],
- ['circular-cutout-column',21.2,7.2,1.9,14.6,18,'#e8dcc2','#24406e'],
- ['tray-balcony',8,15.2,13,6.4,42,'#f2ecdd','#9a6a42'],
- ['stepped-reveal-window',23.6,14.6,3.4,5.6,14,'#efe9da','#8a5f3d'],
- ['x-updown-wall-washer',27.6,14.4,3.6,5.8,8,'#3a3a3e','#ffe2ae'],
- ['hanging-planter-spill',8.4,21.2,12.2,2,20,'#e8dcc2','#6f9163'],
- ['floating-slab-brow',7.2,23.4,25.6,.9,36,'#333338','#8a6a4a'],
- ['roller-shutter-bay',8,24.6,10.5,3.9,16,'#9aa0a6','#24406e'],
- ['sliding-slat-gate',19.6,24.6,11.4,3.9,14,'#a9744f','#3a3a3e']]},
-{name:'Boss G+3 Rental Repeat — 32 ft',plot:32,floors:3,items:[
- ['parapet-cap-light-slot',7.2,5.3,25.6,1.4,6,'#f6f0e2','#c9a86a'],
- ['twin-arched-balcony-void',7.6,7,13.4,5.2,54,'#f2ecdd','#8a5a33'],
- ['picture-window-frame',22.4,7.2,7.6,4.6,24,'#7a8a6a','#c3d5da'],
- ['twin-arched-balcony-void',7.6,12.6,13.4,5.2,54,'#e8e4d2','#7a8a6a'],
- ['picture-window-frame',22.4,12.8,7.6,4.6,24,'#f2ecdd','#c3d5da'],
- ['twin-arched-balcony-void',7.6,18.2,13.4,5.2,54,'#f2ecdd','#8a5a33'],
- ['picture-window-frame',22.4,18.4,7.6,4.6,24,'#7a8a6a','#c3d5da'],
- ['checkerboard-corner-panel',30.6,7,2.4,16.4,10,'#f2ecdd','#5a6a72'],
- ['x-updown-wall-washer',21.8,22.9,8.4,1.6,8,'#3a3a3e','#ffe2ae'],
- ['roller-shutter-bay',7.6,24.2,11,4.3,16,'#9aa0a6','#3a3a3e'],
- ['roller-shutter-bay',19.4,24.2,11,4.3,16,'#8a9296','#7a8a6a']]},
-{name:'Boss G+4 Alternating Frame — 36 ft',plot:36,floors:4,items:[
- ['parapet-cap-light-slot',6.8,5.3,26.4,1.3,6,'#f6f0e2','#c9a86a'],
- ['portal-recess-bay',7.2,6.9,12.6,4.4,42,'#f2ecdd','#9a6a42'],
- ['picture-window-frame',21.4,7.1,9.6,4,24,'#7a2e35','#c3d5da'],
- ['portal-recess-bay',7.2,11.6,12.6,4.4,42,'#7a2e35','#c3d5da'],
- ['picture-window-frame',21.4,11.8,9.6,4,24,'#f2ecdd','#c3d5da'],
- ['portal-recess-bay',7.2,16.3,12.6,4.4,42,'#f2ecdd','#9a6a42'],
- ['picture-window-frame',21.4,16.5,9.6,4,24,'#24406e','#c3d5da'],
- ['x-groove-column',20.1,6.9,1.8,14,14,'#f2ecdd','#7a2e35'],
- ['circular-cutout-column',31.6,6.9,1.7,14,18,'#e8dcc2','#24406e'],
- ['hanging-planter-spill',7.6,20.4,12,1.9,20,'#e8dcc2','#6f9163'],
- ['x-updown-wall-washer',21.8,20.6,8.6,1.8,8,'#3a3a3e','#ffe2ae'],
- ['roller-shutter-bay',7.2,22.9,8.2,5.6,16,'#9aa0a6','#3a3a3e'],
- ['roller-shutter-bay',16.2,22.9,8.2,5.6,16,'#8a9296','#7a2e35'],
- ['sliding-slat-gate',25.2,22.9,8,5.6,14,'#a9744f','#3a3a3e']]},
-];
-
-const BUILTIN_PRESETS=[
-  {name:'Signature 15 — Dynamic Blocks',apply(){S.project={...defaultProject(),name:'Signature 15 — Dynamic Blocks',plot:40,floors:2,floorH:10.5,parapet:2.5,drawing:'S-01',detail:false};S.items=scalePreset(PRESET_D,5.6);
-    S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
-  {name:'Dimensioned 30 ft Sheet (all 15)',apply(){S.project={...defaultProject()};S.items=scalePreset(PRESET_A,10.7); S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
-  {name:'Sepia 30 ft G+2 Sheet',apply(){S.project={...defaultProject(),name:'Modern 30 Ft Front Elevation',client:'RESIDENTIAL',plot:30,floors:2,floorH:10.5,parapet:2.5,wall:'#f0e8d6',drawing:'A-02',detail:false};S.items=scalePreset(PRESET_B,6.2);
-    S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
-  {name:'Brick Curved Sheet + Details',apply(){S.project={...defaultProject(),name:'No. 123 Residence',client:'NO. 123 RESIDENCE',plot:26,floors:2,floorH:10.5,parapet:2.5,wall:'#f2e8d2',drawing:'CIV-01',detail:true};S.items=scalePreset(PRESET_C,6.2);
-    S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}},
-  {name:'Compact — 23 ft G+1',apply(){ S.project={...defaultProject(),name:'Compact — 23 ft G+1',plot:23,floors:1};
-    S.items=PRESET_A.filter((_,i)=>![1,3,6,9,14].includes(i)).map(a=>{const m=mk(a);m.x=20+(m.x-20)*0.78;m.w*=0.85;return m;}); }},
-  ...PV10.map(pv=>({name:pv.name,apply(){S.project={...defaultProject(),name:pv.name,plot:pv.plot,floors:pv.floors,floorH:10.5,parapet:2.5,drawing:'V-01',detail:false};
-    S.items=scalePreset(pv.items,5.2);S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}})),
-  ...PV11.map(pv=>({name:pv.name,apply(){S.project={...defaultProject(),name:pv.name,plot:pv.plot,floors:pv.floors,floorH:10.5,parapet:2.5,wall:'#f4efe2',accent:'#3a3a3e',drawing:'B-01',detail:false};
-    S.items=scalePreset(pv.items,5.2);S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}})),
-];
+const BUILTIN_PRESETS=CURATED.map(c=>({name:c.name,apply(){
+  const b=buildElevation({plot:c.plot,floors:c.floors,...c.spec});
+  S.project={...defaultProject(),name:c.name,client:c.client||'CLIENT NAME',plot:c.plot,
+    floors:c.floors,floorH:10.5,parapet:2.5,wall:b.wall,accent:b.accent,
+    drawing:c.drawing||'V-01',detail:!!c.detail};
+  S.items=b.items.map(mk);
+  S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true};}}));
 let presetShown=40;
 function applyGenerated(meta){ const b=buildGeneratedPreset(meta);
   S.project={...defaultProject(),name:'#'+String(meta.index+1).padStart(3,'0')+' G+'+b.floors+' '+meta.style+' '+meta.archetype+' · '+b.plot+' ft',plot:b.plot,floors:b.floors,floorH:10.5,parapet:2.5,
     wall:b.wall,accent:b.accent,drawing:'G-'+String(meta.index+1).padStart(3,'0'),detail:false};
-  S.items=scalePreset(b.items,5.2);
+  S.items=b.items.map(mk);
   S.view={...S.view,mode:'technical',bg:'sheet',dims:true,labels:false,leaders:true}; }
-/* Proper-preset guarantee: no empty/sparse curated preset. If a curated
-   composition has <15 elements, fill with lighting/green/signage life. */
-function enrichPreset(){
-  const {bw,bx,top}=building(), pal={base:S.project.wall||'#f2ecdd',warm:'#a9744f',dark:'#3a3a3e'};
-  const fillers=[
-    ['hanging-planter-spill',bx+.6,GROUND-2.0,bw*.42,1.5,pal.base,'#6f9163'],
-    ['x-updown-wall-washer',bx+bw*.62,GROUND-7.2,bw*.26,3.4,pal.dark,'#ffe2ae'],
-    ['house-number-totem',bx+bw-2.2,GROUND-3.6,1.8,3.6,pal.dark,pal.warm],
-    ['planter-lip-cascading-green',bx+bw*.08,top+2.2,bw*.5,1.1,pal.base,'#6f8560'],
-    ['wall-lantern-pair',bx+bw*.30,GROUND-5.6,bw*.34,1.3,pal.dark,'#ffe2ae'],
-    ['bench-planter',bx+bw*.55,GROUND-1.7,bw*.36,1.6,'#cbb99b','#6f9163'],
-    ['low-hedge-compound',bx+.3,GROUND-1.15,bw*.55,1.15,'#6f9163',pal.base],
-    ['name-plate-monolith',bx+1.0,GROUND-4.4,2.4,4.4,pal.dark,'#c9a86a'],
-    ['hanging-planter-spill',bx+bw*.52,top+2.0,bw*.4,1.4,pal.base,'#6f9163'],
-  ];
-  let i=0;
-  while(S.items.length<15&&i<fillers.length){
-    const a=fillers[i++];
-    if(S.items.some(it=>it.type===a[0]&&Math.abs(it.x-a[1])<1&&Math.abs(it.y-a[2])<1))continue;
-    S.items.push(mk([a[0],a[1],a[2],a[3],a[4],byId[a[0]]?.depth||12,a[5],a[6]]));
-  }
-}
+/* v2.3: enrichPreset() filler blobs REMOVED — presets are already proper
+   full elevations from the builder; adding random planters/lanterns on top
+   was one of the reasons they looked wrong. Kept as a no-op for callers. */
+function enrichPreset(){}
+
+/* v2.3 fix: preset search/floors/width were never wired to renderPresets */
+['presetSearch','presetFloors','presetWidth'].forEach(id=>{
+  const el=$(id);if(!el)return;
+  el.addEventListener('input',()=>renderPresets(true));
+  el.addEventListener('change',()=>renderPresets(true));});
+
 function renderPresets(reset){
   if(reset)presetShown=40;
   const q=($('presetSearch')?.value||'').toLowerCase();
@@ -1527,8 +1371,9 @@ addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName;
       if(e.key==='ArrowUp')t.y-=d;if(e.key==='ArrowDown')t.y+=d;});render();}
 });
 let rzT=null; addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,180);});
+if(!loadedV05){ BUILTIN_PRESETS[0].apply(); }
 syncProjectInputs(); renderLibrary(); renderPresets(); render();
-window.__PF={ELEMENTS,byId,CATEGORIES,GEN_PRESETS,buildGeneratedPreset,applyGenerated,COLLECTIONS,LIB_SECTIONS,BOSS_ESSENTIAL_ITEMS,BOSS_ESSENTIAL_META,BOSS_ESSENTIAL_GROUPS,libExpanded,libLoadMore,renderLibrary,
+window.__PF={ELEMENTS,byId,CATEGORIES,GEN_PRESETS,buildGeneratedPreset,buildElevation,BUILTIN_PRESETS,CURATED,applyGenerated,COLLECTIONS,LIB_SECTIONS,BOSS_ESSENTIAL_ITEMS,BOSS_ESSENTIAL_META,BOSS_ESSENTIAL_GROUPS,libExpanded,libLoadMore,renderLibrary,
   getState:()=>S,select:i=>{selected=new Set([i]);render();}};
 const _qp=new URLSearchParams(location.search).get('preset');
 if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPreset(); selected.clear(); syncProjectInputs(); render(); }
@@ -1561,5 +1406,5 @@ if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPre
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js?v=2.2').catch(()=>{});}
+    navigator.serviceWorker.register('sw.js?v=2.3').catch(()=>{});}
 })();
