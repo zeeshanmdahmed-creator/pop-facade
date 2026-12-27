@@ -1,3 +1,14 @@
+# PopFacade v2.2 — ★ Boss Essentials pinned category
+Elements tab now opens with **📌 ★ Boss Essentials — Use Every Time (60)**
+pinned before Windows: the repeat-use kit from the G+1–G+4 boss PDF
+analysis (81 elevation images), grouped Massing & Frame / Balcony Void /
+Windows & Vents / Vertical Tie & Texture / Lighting & Glow / Green &
+Planters / Gate, Ground & Entry / Commercial & Rails, each card with a
+why/frequency badge. 56 hand-built + 4 colourway-ready variants; collection
+only (also in core categories, overlap labelled), core still exactly 5,000,
+524 presets / Depth / colourways unchanged. QA: qa-v22/. Headless only;
+Zeeshan iPad verdict pending.
+
 # PopFacade v2.1 — library organised like Facade Studio
 Left panel now copies Facade Studio Pro organisation: tabs
 (Presets · 524 / Elements · 5,000 / Project / Layers, one section at a
