@@ -105,3 +105,6 @@ some preset compositions are showcase-dense with overlaps; DXF layered outlines;
 Headless-verified; device verdict pending Zeeshan. Not claimed premium/exact.
 
 Proper presets: curated 24 audited (were 9–16 elements) and enriched to >=15 each (lighting/green/signage fill); generated 500 min 14, avg 21.2, max 29 elements — no empty/near-empty presets. Category chips (core Facade-style categories + approved new) with counts above the library, bottom-sheet friendly.
+
+# PopFacade v2.5 — Batch 2 hand-drawn (480)
+Hand-drawn 827/5,000 (16.5%), parametric 4,173 hidden by default. Batch 2: 480 individually authored, no grass. Grass toggle default Off. QA qa-v25/.
