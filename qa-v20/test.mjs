@@ -97,6 +97,16 @@ await ev(`document.getElementById('libToggle')?.click()`);await sleep(600);
 await shot('ipad129-library-v20.png');
 R.libSheet=await ev(`({bodyClass:document.body.className,
  dom:document.querySelectorAll('#libList [data-add]').length})`);
+await send('Emulation.setDeviceMetricsOverride',{width:1400,height:1100,deviceScaleFactor:1,mobile:false},sessionId);
+await ev(`window.__closeSheets&&window.__closeSheets()`);await sleep(500);
+await ev(`document.getElementById('depthBtn').click()`);await sleep(600);
+R.depthOff=await ev(`(()=>{const svg=document.getElementById('sheet').outerHTML;return {
+ btn:document.getElementById('depthBtn').textContent,
+ shadowFill:svg.includes('#3c3a36'),gradientFill:svg.includes('url(#'),
+ nan:svg.includes('NaN')};})()`);
+await shot('desktop-v20-depth-off.png');
+await ev(`document.getElementById('depthBtn').click()`);await sleep(400);
+R.depthOn=await ev(`document.getElementById('depthBtn').textContent`);
 console.log('RESULTS',JSON.stringify(R,null,1));
 console.log('ERRORS',JSON.stringify(errors));
 fs.writeFileSync(path.join(here,'results-v20.json'),JSON.stringify({R,errors},null,1));
