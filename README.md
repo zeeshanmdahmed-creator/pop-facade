@@ -114,3 +114,6 @@ Hand-drawn 1,307/5,000 (26.1%), parametric 3,693 hidden by default. No grass in 
 
 # PopFacade v2.7 — Batch 4 hand-drawn (480)
 Hand-drawn 1,787/5,000 (35.7%), parametric 3,213 hidden by default. Template-jitter drafts rejected and re-authored. QA qa-v27/.
+
+# PopFacade v2.8 — Batch 5 hand-drawn (480)
+Hand-drawn 2,267/5,000 (45.3%), parametric 2,733 hidden by default. QA qa-v28/.
