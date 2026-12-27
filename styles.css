@@ -333,8 +333,19 @@ aside::-webkit-scrollbar-thumb:hover{background:var(--fs-faint)}
 #delBtn{background:#fff;color:#b91c1c;border-color:#fecaca}#delBtn:hover{background:#fef2f2;color:#991b1b}
 
 /* v4.0 simple clean — stage ratio + preset desc */
-#stage svg{width:min(100%,calc(76dvh * 120 / 91))}
+#stage svg{width:min(100%,calc(76dvh * 128 / 100))}
 .preset-item small{color:var(--fs-muted)}
 .preset-item{min-height:52px}
 #leftTabs{grid-template-columns:repeat(3,1fr)}
-@media(max-width:1180px){#stage svg{width:min(100%,calc((100dvh - 215px) * 120 / 91))}}
+@media(max-width:1180px){#stage svg{width:min(100%,calc((100dvh - 215px) * 128 / 100))}}
+
+/* v4.3 per-element colour control */
+.col-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px}
+.col-row{border:1px solid var(--fs-border,#e2e8f0);border-radius:8px;padding:8px;margin:8px 0;background:#fff}
+.col-row label{font-size:12px;font-weight:600;display:block;margin-bottom:6px}
+.col-pick{width:44px;height:36px;border:1px solid #cbd5e1;border-radius:6px;padding:2px;background:#fff;vertical-align:middle;cursor:pointer}
+.col-hex{width:84px;height:36px;border:1px solid #cbd5e1;border-radius:6px;padding:0 8px;font-family:"IBM Plex Mono",monospace;font-size:13px;vertical-align:middle}
+.col-clear{height:36px;min-width:36px;vertical-align:middle}
+.swatches{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.sw{width:26px;height:26px;min-height:26px;border-radius:6px;border:1px solid #cbd5e1;padding:0;cursor:pointer}
+.sw.sel{outline:2px solid #1D4ED8;outline-offset:1px}
