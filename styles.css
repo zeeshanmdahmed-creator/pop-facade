@@ -331,3 +331,10 @@ aside::-webkit-scrollbar-thumb:hover{background:var(--fs-faint)}
 /* v3.6 fix: Facade segmented tab active = white, not filled blue */
 #leftTabs button.on{background:#fff!important;color:#0f172a!important;border-color:#cbd5e1!important}
 #delBtn{background:#fff;color:#b91c1c;border-color:#fecaca}#delBtn:hover{background:#fef2f2;color:#991b1b}
+
+/* v4.0 simple clean — stage ratio + preset desc */
+#stage svg{width:min(100%,calc(76dvh * 120 / 80))}
+.preset-item small{color:var(--fs-muted)}
+.preset-item{min-height:52px}
+#leftTabs{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1180px){#stage svg{width:min(100%,calc((100dvh - 215px) * 120 / 80))}}
