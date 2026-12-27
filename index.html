@@ -1,70 +1,37 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PopFacade — 2D Elevation Studio</title>
-<meta name="description" content="PopFacade: 2D elevation studio, flat drawings that read as 3D renders. 5,000 hand-drawn design elements (Batches 1-11, zero parametric remaining), 524 presets (24 curated + 500 generated), Boss Essentials pinned category, 6 colourway variants, full studio controls.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Crect x='18' y='30' width='64' height='52' fill='%231D4ED8'/%3E%3Crect x='30' y='42' width='40' height='40' fill='%23e2e8f0'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3.6">
+<title>PopFacade — Simple Clean Elevation Studio</title>
+<meta name="description" content="PopFacade v4.0: simple clean watercolour elevation studio. Exactly 200 design elements, exactly 10 presets, muted timber/stone/concrete language.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23fbfaf7'/%3E%3Crect x='18' y='28' width='64' height='52' fill='%23e8e6e1' stroke='%233c4043'/%3E%3Crect x='38' y='36' width='26' height='20' fill='%23c08a5e'/%3E%3Crect x='30' y='60' width='42' height='20' fill='%233a3d40'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=4.0">
 </head><body>
 <header>
-  <div class="logo"><span class="mark"></span><div><h1>Pop<span>Facade</span></h1><p>2D ELEVATION STUDIO · v3.6</p></div></div>
+  <div class="logo"><span class="mark"></span><div><h1>Pop<span>Facade</span></h1><p>SIMPLE CLEAN ELEVATION STUDIO · v4.0</p></div></div>
   <div class="head-actions">
     <span id="saveState" class="save">Autosaved</span>
-    <button id="undoBtn" class="ghost" title="Undo (Ctrl+Z)">↶ Undo</button>
-    <button id="redoBtn" class="ghost" title="Redo (Ctrl+Y)">↷ Redo</button>
-    <button id="cmdBtn" class="ghost" title="Command palette (Ctrl+K)">⌘ Commands</button>
-    <button id="shareBtn" class="ghost">Share</button>
+    <button id="undoBtn" class="ghost">↶ Undo</button>
+    <button id="redoBtn" class="ghost">↷ Redo</button>
     <button id="pngBtn" class="pink">Export PNG</button>
   </div>
 </header>
 <main>
-  <aside id="left" aria-label="Project, presets and library"><button class="sheet-close" data-close-sheet aria-label="Close library panel">✕ Close</button>
-    <nav id="leftTabs" aria-label="Library sections">
-      <button data-left-tab-btn="presets">Presets · 524</button>
-      <button data-left-tab-btn="elements" class="on">Elements · 5,000</button>
-      <button data-left-tab-btn="project">Project</button>
+  <aside id="left" aria-label="Presets and elements"><button class="sheet-close" data-close-sheet>✕ Close</button>
+    <nav id="leftTabs">
+      <button data-left-tab-btn="presets">Presets · 10</button>
+      <button data-left-tab-btn="elements" class="on">Elements · 200</button>
       <button data-left-tab-btn="layers">Layers</button>
     </nav>
-    <section data-left-tab-panel="project" hidden><h2>Project</h2>
-      <label>Project name<input id="pName" type="text"></label>
-      <label>Client<input id="pClient" type="text"></label>
-      <div class="grid2">
-        <label>Plot width ft<input id="pPlot" type="number" min="15" max="80" step="0.5"></label>
-        <label>Facing<select id="pFacing"><option>South</option><option>North</option><option>East</option><option>West</option></select></label>
-        <label>Floors<select id="pFloors"><option value="0">G</option><option value="1">G+1</option><option value="2">G+2</option><option value="3">G+3</option><option value="4">G+4</option></select></label>
-        <label>Floor height ft<input id="pFloorH" type="number" min="8" max="14" step="0.25"></label>
-        <label>Parapet ft<input id="pParapet" type="number" min="0" max="6" step="0.25"></label>
-        <label>Plinth ft<input id="pPlinth" type="number" min="0" max="4" step="0.25"></label>
-      </div>
-      <div class="grid2"><label>Drawing no<input id="pDrawing" type="text"></label>
-        <label>Scale<input id="pScale" type="text"></label></div>
-      <label>Sheet title<input id="pSheetTitle" type="text"></label>
-      <label>Wall colour<input id="pWall" type="color"></label>
-      <label>Accent / slab colour<input id="pAccent" type="color"></label>
-      <div class="row"><button id="addFloorBtn">+ Floor</button><button id="removeFloorBtn">− Floor</button></div>
-    </section>
-    <section data-left-tab-panel="presets" hidden><h2>Presets · 524</h2>
-      <p class="hint">24 curated first, then 500 generated (seeded boss-grammar compositions, labelled #001–#500). Search or filter, tap to load — every preset loads as editable elements.</p>
-      <input id="presetSearch" type="search" placeholder="Search presets… (style, colourway, #042)">
-      <div class="grid2">
-        <label>Floors<select id="presetFloors"><option value="">All floors</option><option value="1">G+1</option><option value="2">G+2</option><option value="3">G+3</option><option value="4">G+4</option></select></label>
-        <label>Width<select id="presetWidth"><option value="">All widths</option><option value="20-29">20–29 ft</option><option value="30-39">30–39 ft</option><option value="40-50">40–50 ft</option></select></label>
-      </div>
-      <div id="presetCount" class="hint"></div>
+    <section data-left-tab-panel="presets" hidden><h2>Presets · 10</h2>
+      <p class="hint">Ten simple clean elevations. Preset 01 matches the Casa Bosques pin. Tap to load — everything stays editable.</p>
       <div id="presetList"></div>
-      <div class="row"><input id="presetName" type="text" placeholder="Save current as preset…"><button id="savePresetBtn">Save</button></div>
-      <div class="row"><button id="snapshotBtn">Save snapshot</button><button id="blankBtn">New blank</button></div>
-      <div id="snapshotList"></div>
+      <div class="row"><button id="blankBtn">New blank</button></div>
     </section>
-    <section data-left-tab-panel="elements"><h2>Elements — Library · 5,000</h2>
-      <p class="hint">Tap an element to add it. 📌 Boss Essentials first, then Facade-order categories. Every element: ◆ stretch, ▶ visibility, ⇋ flip, ▦ array.</p>
-      <div id="libControls">
-        <input id="libSearch" type="search" placeholder="Search elements…" aria-label="Search element library">
-        <button id="favOnlyBtn" aria-pressed="false" title="Favourites only">☆ <span id="favCount">0</span></button>
-        <button id="expandAllBtn">Expand</button>
-        <button id="hideParamBtn" class="on" aria-pressed="true" title="All parametric variants have been replaced by hand-drawn batches">Parametric: None left</button>
-      </div>
+    <section data-left-tab-panel="elements"><h2>Elements · 200</h2>
+      <p class="hint">Only what's needed: windows, doors, gates, cladding, roof, boundary, extras. Tap to add, drag to move, blue grip to resize.</p>
+      <div id="libControls"><input id="libSearch" type="search" placeholder="Search 200 elements…" aria-label="Search elements"></div>
       <div id="libCount" class="hint" role="status"></div>
       <div id="libList"></div>
     </section>
@@ -72,62 +39,27 @@
   </aside>
 
   <section id="stageWrap">
-    <div class="stage-head"><strong id="stageTitle">Signature 15 — Dynamic Blocks</strong><span>tap element → drag blue handles to resize · ↻ rotate · drag body to move · Shift-click multi-select</span></div>
+    <div class="stage-head"><strong id="stageTitle">01 · Casa Bosques — Pin Match</strong><span>tap element → drag to move · blue grip resizes</span></div>
     <div class="toolbar" role="toolbar" aria-label="View controls">
-      <button id="libToggle" class="pink sheet-toggle" aria-expanded="false">☰ Library · Presets</button>
-      <button id="inspToggle" class="sheet-toggle" aria-expanded="false">Inspector</button>
-      <button data-view="zoomOut">− Zoom</button><span id="zoomVal" class="val">100%</span><button data-view="zoomIn">+ Zoom</button>
-      <button data-view="fit">Fit</button>
-      <button id="colourwayBtn" class="pink" title="Same elevation in 6 colourways — tap one to apply">🎨 Colourways</button>
-      <button id="depthBtn" title="Depth On = 3D look inside 2D · Depth Off = flat pure 2D">Depth: On</button>
-      <button id="grassBtn" aria-pressed="false" title="Grass/Greenery On/Off — default Off, no unnecessary grass in elements, presets or exports">🌿 Grass: Off</button>
-      <button data-view="grid">Grid</button><button data-view="snap">Snap</button>
-      <button data-view="dims">Dimensions</button><button data-view="labels">Labels</button>
-      <button data-view="measure">📏 Measure</button>
-      <button data-view="leaders">Leaders</button><button data-view="car">Car</button><button data-view="human">Human</button>
-      <select id="bgSel" aria-label="Background"><option value="sheet" selected>Background: Technical sheet</option><option value="sketch">Sketch sheet</option><option value="day">Day sky</option><option value="sunset">Sunset</option><option value="white">White sheet</option><option value="blueprint">Blueprint</option></select>
-      <select id="modeSel" aria-label="Render mode"><option value="technical" selected>Render: Technical Sheet</option><option value="sketch">Sketch / Watercolour</option><option value="marker">Marker</option><option value="ink">Ink</option><option value="clay">Clay</option><option value="hand">Hand sketch</option></select>
+      <button id="libToggle" class="pink sheet-toggle">☰ Library · Presets</button>
+      <button id="inspToggle" class="sheet-toggle">Inspector</button>
+      <button id="colourwayBtn" class="pink">🎨 Colourways</button>
+      <button id="depthBtn" class="on">Depth: On</button>
     </div>
     <div id="stage"></div>
-    <p class="foot" id="statusLine">Technical sheet look: dimension chains, leader labels, level markers, title block, material hatches. Holes &amp; glass are see-through.</p>
+    <p class="foot">Simple clean language: cubic volumes, flat parapet slabs, timber slats, stone, charcoal, muted watercolour wash. Nothing unnecessary.</p>
   </section>
 
-  <aside id="right" aria-label="Inspector, sun and export"><button class="sheet-close" data-close-sheet aria-label="Close inspector panel">✕ Close</button>
+  <aside id="right" aria-label="Inspector"><button class="sheet-close" data-close-sheet>✕ Close</button>
     <section><h2>Inspector</h2><div id="inspBody"></div></section>
-    <section><h2>Sun &amp; Shadow</h2>
-      <label>Sun time <span class="val" id="sunVal"></span><input id="sunTime" type="range" min="8" max="18" step="0.25"></label>
-      <label>Shadow strength <span class="val" id="shadowVal"></span><input id="shadowAmt" type="range" min="0" max="100" step="5"></label>
-      <label>Depth strength <span class="val" id="depthVal"></span><input id="depthScale" type="range" min="0" max="150" step="5"></label>
-    </section>
-    <section><h2>Reference Image</h2>
-      <input id="refFile" type="file" accept="image/*">
-      <label>Overlay opacity<input id="refOp" type="range" min="0" max="80" step="5" value="0"></label>
-      <button id="refClear">Clear reference</button>
-    </section>
-    <section><h2>Export &amp; BOQ</h2>
-      <div class="grid2">
-        <button id="expPng" class="pink">PNG</button><button id="expSvg">SVG</button>
-        <button id="expPdf">PDF</button><button id="expDxf">DXF</button>
-        <button id="expBoq">BOQ CSV</button><button id="expJson">Project JSON</button>
-      </div>
-      <label>Estimate rate ₹/sq ft<input id="boqRate" type="number" min="0" step="50" value="1800"></label>
-      <div id="boqSummary" class="hint"></div>
-      <label>Load project JSON<input id="loadJson" type="file" accept="application/json"></label>
-      <div class="row"><button id="resetBtn">Reset preset</button><button id="clearBtn">Clear elements</button></div>
-    </section>
+    <section><h2>About v4.0</h2><p class="hint">200 elements · 10 presets. Simple and clean — nothing unnecessary.</p></section>
   </aside>
 </main>
 <div id="sheetBackdrop" hidden></div>
 <div id="colourwayModal" hidden><div class="cw-box">
-  <div class="cw-head"><div><h2>Colourway Variants</h2>
-  <p>Same elevation, 6 boss-style colourways. Tap a variant to apply it (Undo brings your colours back).</p></div>
-  <div class="cw-actions"><button id="cwPng" class="pink">Export sheet PNG</button>
-  <button id="cwPdf">Export sheet PDF</button><button id="cwClose">Close (Esc)</button></div></div>
+  <div class="cw-head"><div><h2>Colourways</h2><p>Same elevation, six muted palettes. Tap one to apply.</p></div>
+  <div class="cw-actions"><button id="cwClose">Close</button></div></div>
   <div id="cwGrid"></div>
 </div></div>
-<div id="cmdModal" hidden><div class="cmd-box">
-  <input id="cmdInput" type="search" placeholder="Type a command… (export, grid, preset, measure)">
-  <div id="cmdList"></div><button id="cmdClose">Close (Esc)</button>
-</div></div>
-<script type="module" src="src/app.js?v=3.6"></script>
+<script src="src/app-v4.js?v=4.0"></script>
 </body></html>
