@@ -67,3 +67,19 @@ aside input[type=file]{width:100%;font-size:12px;color:#ffd1e6;margin:6px 0}
 #stage [data-grip="array"]{cursor:ew-resize}
 .dyn-box{border:1.5px solid #2e9bff;border-radius:12px;padding:9px 11px;margin:8px 0;background:rgba(46,155,255,.08)}
 .dyn-title{font-weight:800;color:#7cc4ff;margin-bottom:5px}
+/* v1.1 colourway variants */
+.toolbar button.pink{background:#ff2e88;color:#fff;border-color:#ff2e88}
+#colourwayModal{position:fixed;inset:0;background:rgba(10,5,14,.72);z-index:60;overflow:auto;padding:3vh 14px}
+#colourwayModal[hidden]{display:none}
+.cw-box{background:#111116;color:#fff;border:2px solid #ff2e88;border-radius:18px;padding:16px;width:min(1180px,100%);margin:0 auto}
+.cw-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.cw-head h2{margin:0;color:#ff7ab8}.cw-head p{margin:5px 0 0;color:#c9c2d4;font-size:13px}
+.cw-actions{display:flex;gap:7px;flex-wrap:wrap}
+#cwGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.cw-card{background:#1e1e28;border:2px solid #333344;border-radius:14px;padding:8px;color:#fff;text-align:center}
+.cw-card:hover{border-color:#ff2e88;background:#2a1622}
+.cw-card svg{width:100%;height:auto;display:block;border-radius:9px;background:#f8f2e1}
+.cw-name{display:block;font-weight:800;margin-top:8px}
+.cw-apply{display:block;color:#ff7ab8;font-size:12px;font-weight:700;margin-top:2px}
+@media(max-width:900px){#cwGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){#cwGrid{grid-template-columns:1fr}}
