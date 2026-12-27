@@ -1,0 +1,273 @@
+{
+ "version": "v3.4",
+ "elements": 5000,
+ "hand": 5000,
+ "param": 0,
+ "presets": 524,
+ "uniqueNames": 524,
+ "uniqueHashes": 524,
+ "uniqueElementsUsed": 82,
+ "usagePct": 1.6,
+ "totalPlacements": 11872,
+ "unknown": 0,
+ "variant": 0,
+ "grassNamedPlacements": 1293,
+ "perCatPlacements": {
+  "Signature": 57,
+  "Structural & Projections": 2780,
+  "Extras": 2300,
+  "Gates & Compound": 1172,
+  "Windows": 1660,
+  "Railings & Parapet": 484,
+  "Roof & Terrace": 103,
+  "Cladding & Panels": 1661,
+  "Balconies": 1290,
+  "Doors": 365
+ },
+ "perCatUnique": {
+  "Signature": 12,
+  "Structural & Projections": 8,
+  "Extras": 4,
+  "Gates & Compound": 6,
+  "Windows": 13,
+  "Railings & Parapet": 1,
+  "Roof & Terrace": 5,
+  "Cladding & Panels": 13,
+  "Balconies": 11,
+  "Doors": 9
+ },
+ "perBatchPlacements": {
+  "Original": 11872
+ },
+ "perBatchUnique": {
+  "Original": 82
+ },
+ "topRepeats": [
+  [
+   "floating-slab-brow",
+   1299
+  ],
+  [
+   "portal-recess-bay",
+   1297
+  ],
+  [
+   "x-updown-wall-washer",
+   780
+  ],
+  [
+   "hanging-planter-spill",
+   524
+  ],
+  [
+   "low-hedge-compound",
+   524
+  ],
+  [
+   "wall-lantern-pair",
+   524
+  ],
+  [
+   "parapet-cap-light-slot",
+   484
+  ],
+  [
+   "house-number-totem",
+   472
+  ],
+  [
+   "stepped-reveal-window",
+   412
+  ],
+  [
+   "jaali-block-wall",
+   360
+  ],
+  [
+   "picture-window-frame",
+   246
+  ],
+  [
+   "planter-edge-balcony",
+   238
+  ],
+  [
+   "arched-keystone-window",
+   235
+  ],
+  [
+   "twin-arched-balcony-void",
+   226
+  ],
+  [
+   "roller-shutter-bay",
+   225
+  ]
+ ],
+ "curated": {
+  "n": 24,
+  "min": 15,
+  "avg": 20.4,
+  "max": 30,
+  "avgUniq": 15.2,
+  "overlapPresets": 3,
+  "overlapPairs": 4,
+  "distort": 24,
+  "oob": 0,
+  "noRoof": 0,
+  "noGround": 0,
+  "maxColours": 8,
+  "avgColours": 7.2
+ },
+ "generated": {
+  "n": 500,
+  "min": 15,
+  "avg": 22.8,
+  "max": 32,
+  "avgUniq": 14.4,
+  "overlapPresets": 0,
+  "overlapPairs": 0,
+  "distort": 500,
+  "oob": 0,
+  "noRoof": 0,
+  "noGround": 0,
+  "maxColours": 9,
+  "avgColours": 7.4
+ },
+ "worstOverlap": [
+  {
+   "kind": "curated",
+   "name": "V14 Compound Villa — 38 ft G+2",
+   "count": 20,
+   "uniq": 15,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 2,
+   "hasRoof": true,
+   "hasGround": true
+  },
+  {
+   "kind": "curated",
+   "name": "Signature 15 — Dynamic Blocks",
+   "count": 20,
+   "uniq": 17,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 1,
+   "hasRoof": true,
+   "hasGround": true
+  },
+  {
+   "kind": "curated",
+   "name": "V15 Signature Mix — 40 ft G+3",
+   "count": 26,
+   "uniq": 19,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 1,
+   "hasRoof": true,
+   "hasGround": true
+  }
+ ],
+ "worstDistort": [
+  {
+   "kind": "curated",
+   "name": "Signature 15 — Dynamic Blocks",
+   "count": 20,
+   "uniq": 17,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 1,
+   "hasRoof": true,
+   "hasGround": true
+  },
+  {
+   "kind": "curated",
+   "name": "Dimensioned 30 ft Sheet (all 15)",
+   "count": 16,
+   "uniq": 16,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 0,
+   "hasRoof": true,
+   "hasGround": true
+  },
+  {
+   "kind": "curated",
+   "name": "Sepia 30 ft G+2 Sheet",
+   "count": 20,
+   "uniq": 15,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 0,
+   "hasRoof": true,
+   "hasGround": true
+  },
+  {
+   "kind": "curated",
+   "name": "Brick Curved Sheet + Details",
+   "count": 20,
+   "uniq": 14,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 0,
+   "hasRoof": true,
+   "hasGround": true
+  },
+  {
+   "kind": "curated",
+   "name": "Compact — 23 ft G+1",
+   "count": 15,
+   "uniq": 15,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 0,
+   "hasRoof": true,
+   "hasGround": true
+  },
+  {
+   "kind": "curated",
+   "name": "V1 Courtyard Modern — 30 ft G+2",
+   "count": 20,
+   "uniq": 15,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 0,
+   "hasRoof": true,
+   "hasGround": true
+  },
+  {
+   "kind": "curated",
+   "name": "V2 Glass Villa — 40 ft G+2",
+   "count": 20,
+   "uniq": 15,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 0,
+   "hasRoof": true,
+   "hasGround": true
+  },
+  {
+   "kind": "curated",
+   "name": "V3 Compact Brick — 23 ft G+1",
+   "count": 15,
+   "uniq": 15,
+   "colours": 7,
+   "distort": 1,
+   "oob": 0,
+   "overlap": 0,
+   "hasRoof": true,
+   "hasGround": true
+  }
+ ]
+}
