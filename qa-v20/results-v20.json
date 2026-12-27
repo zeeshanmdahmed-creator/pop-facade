@@ -1,0 +1,121 @@
+{
+ "R": {
+  "loadMs": 4117,
+  "counts": {
+   "version": "v2.0",
+   "elements": 5000,
+   "uniqueIds": 5000,
+   "uniqueNames": 5000,
+   "cats": {
+    "Structural & Projections": 458,
+    "Windows": 845,
+    "Balconies": 780,
+    "Railings & Parapet": 306,
+    "Cladding & Panels": 497,
+    "Doors": 585,
+    "Roof & Terrace": 267,
+    "Extras": 381,
+    "Signature": 577,
+    "Gates & Compound": 304
+   },
+   "genPresets": 500,
+   "collections": [
+    "Lighting & Glow",
+    "Green & Planters",
+    "Screens & Jaali",
+    "Frames & Portals",
+    "Corner Treatments",
+    "Stair Towers",
+    "Commercial Frontage",
+    "Signage & Nameplates",
+    "Boundary & Streetscape",
+    "Skyline & Parapet Art",
+    "Texture & Groove Bands",
+    "Heritage / Arches",
+    "Modern Minimal",
+    "Vastu / Entrance",
+    "Balcony Furniture & Life",
+    "Windowsills & Vents"
+   ],
+   "libDomItems": 60,
+   "presetDomItems": 64,
+   "libCount": "5,000 elements match · showing 60 · Windows 845 · Doors 585 · Balconies 780 · Structural & Projections 458 · Cladding & Panels 497 · Extras 381 · Gates & Compound 304 · Roof & Terrace 267 · Railings & Parapet 306 · Signature 577",
+   "presetCount": "24 curated + 500 generated match · showing 40 generated",
+   "nan": false
+  },
+  "search": {
+   "ms": 4,
+   "count": "454 elements match · showing 60 · Windows 70 · Doors 49 · Balconies 54 · Structu",
+   "dom": 60
+  },
+  "windowsCat": "845 elements match · showing 60 · Windows 845",
+  "showMore": {
+   "before": 60,
+   "after": 180
+  },
+  "addVariant": "Deccan Teak Stepped Reveal Window · Arch Repeat V0002Paramet",
+  "grips": {
+   "grips": [
+    "stretch:detail",
+    "visibility",
+    "flip",
+    "array"
+   ],
+   "insp": "Deccan Teak Stepped Reveal Window · Arch Repeat V0002",
+   "inspCat": "Windows · Library → Windows → Deccan Teak Stepped Reveal Window · Arch Repeat V0002Parametric variant · Deccan · Teak · Arch Repeat · Pilaster",
+   "nan": false
+  },
+  "preset0": "#001 G+1 Heritage Hero Box — 20 ft · Sage / Cream",
+  "preset0Render": {
+   "els": 9,
+   "nan": false,
+   "title": "#001 G+1 Heritage Hero Box · 20 ft"
+  },
+  "preset123": "#124 G+4 Courtyard Glass Villa — 44 ft · Terracotta / Wood",
+  "preset123Render": {
+   "els": 17,
+   "nan": false,
+   "title": "#124 G+4 Courtyard Glass Villa · 44 ft"
+  },
+  "preset250": "#251 G+3 Classic Alternating Frame — 34 ft · Sage / Cream",
+  "preset250Render": {
+   "els": 16,
+   "nan": false,
+   "title": "#251 G+3 Classic Alternating Frame · 34 ft"
+  },
+  "preset499": "#500 G+4 Tropical Glass Villa — 41 ft · Slate / Brass",
+  "preset499Render": {
+   "els": 20,
+   "nan": false,
+   "title": "#500 G+4 Tropical Glass Villa · 41 ft"
+  },
+  "presetSearch": {
+   "count": "0 curated + 31 generated match · showing 31 generated",
+   "dom": 31
+  },
+  "presetFloorFilter": "24 curated + 125 generated match · showing 40 generated",
+  "ipad129-portrait-v20": {
+   "inner": [
+    1024,
+    1366
+   ],
+   "overflowX": false,
+   "svg": true,
+   "nan": false
+  },
+  "ipad129-landscape-v20": {
+   "inner": [
+    1366,
+    1024
+   ],
+   "overflowX": false,
+   "svg": true,
+   "nan": false
+  },
+  "libSheet": {
+   "bodyClass": "show-left",
+   "dom": 180
+  }
+ },
+ "errors": []
+}
