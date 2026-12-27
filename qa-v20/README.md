@@ -17,5 +17,4 @@
   ipad129-landscape-v20.png, ipad129-library-v20.png.
 - Honest limits: variants share base artwork with different trim/palette/
   pattern/profile (labelled); generated presets are compositions, some dense
-  at G+4; headless proof only, Zeeshan iPad verdict pending; category list
-  not locked — provisional collections awaiting his approval.
+  at G+4; headless proof only, Zeeshan iPad verdict pending; approved new categories as filters; Depth On/Off flat mode verified.
