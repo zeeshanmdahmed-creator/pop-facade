@@ -28,10 +28,10 @@ import * as waterfall from './glass-waterfall-corner.js';
 import * as sunFan from './sun-path-louvre-fan.js';
 import * as courtyard from './courtyard-void-frame.js';
 import * as waveParapet from './sculpted-wave-parapet.js';
-import {ELEMENTS_V10} from './catalog-v10.js?v=2.0';
-import {ELEMENTS_V11} from './catalog-v11.js?v=2.0';
-import {foliage,f} from '../depth/engine.js?v=2.0';
-import {buildVariants} from './variants-v20.js?v=2.0';
+import {ELEMENTS_V10} from './catalog-v10.js?v=2.1';
+import {ELEMENTS_V11} from './catalog-v11.js?v=2.1';
+import {foliage,f} from '../depth/engine.js?v=2.1';
+import {buildVariants} from './variants-v20.js?v=2.1';
 const base=[portal,stepped,brow,tray,finRail,loggia,finScreen,folded,stone,corner,pivot,ribbon,pergola,planter,parapet,
   origami,waveRibbon,mashrabiya,cubeRoom,spiral,treePorch,moonGate,kinetic,terraced,ringWin,zigzag,waterfall,sunFan,courtyard,waveParapet]
   .map(m=>({...m.meta, draw:m.draw}));
@@ -54,5 +54,10 @@ export const BASE_ELEMENTS=[...base.map(withDyn),...ELEMENTS_V10,...ELEMENTS_V11
 export const VARIANTS=buildVariants(BASE_ELEMENTS,5000-BASE_ELEMENTS.length);
 export const ELEMENTS=[...BASE_ELEMENTS,...VARIANTS];
 export const byId = Object.fromEntries(ELEMENTS.map(e=>[e.id,e]));
-const CAT_ORDER=['Windows','Doors','Balconies','Structural & Projections','Cladding & Panels','Extras','Gates & Compound','Roof & Terrace','Railings & Parapet','Signature'];
+// v2.1: category order copied exactly from Facade Studio Pro
+// (Windows, Doors, Gates & Compound, Balconies, Railings & Parapet,
+// Cladding & Panels, Roof & Terrace, Structural & Projections, Extras),
+// with PopFacade's own Signature last. Organisation only — no Facade
+// element designs, names or artwork copied.
+const CAT_ORDER=['Windows','Doors','Gates & Compound','Balconies','Railings & Parapet','Cladding & Panels','Roof & Terrace','Structural & Projections','Extras','Signature'];
 export const CATEGORIES = CAT_ORDER.filter(c=>ELEMENTS.some(e=>e.cat===c));
