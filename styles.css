@@ -132,3 +132,7 @@ button,.toolbar select,aside input,aside select{touch-action:manipulation}
   .head-actions .ghost{display:none}
   .head-actions #undoBtn,.head-actions #redoBtn{display:inline-flex}
 }
+/* v2.0 scale: counts + paginated lists */
+#libCount,#presetCount{margin:6px 0;line-height:1.5}
+#libMore,#presetMore{justify-content:center;color:#ff7ab8;font-weight:800}
+aside select optgroup{background:#1e1e28;color:#ff7ab8}
