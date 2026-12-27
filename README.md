@@ -1,3 +1,6 @@
+# PopFacade v1.2 — iPad optimised
+Canvas-first on iPad (≤1180px): Library/Presets + Inspector are bottom sheets (toolbar ☰ Library · Presets / Inspector), 44px touch targets, single-row scrolling toolbar with Colourways visible, pinch-to-zoom + zoom buttons, colourway modal fits, bad saved zoom/pan clamped so canvas never blanks. Network-first service worker popfacade-v1.2 + ?v=1.2 cache-bust. Headless iPad QA in qa-v12/; Zeeshan iPad verdict pending.
+
 # PopFacade v1.1 — 107 Elements + 24 Presets + Colourways
 v1.1 (boss G+1..G+4 grammar): **Colourways** toolbar button — current elevation in
 6 colourways (Sage/Cream, Maroon/Cream, Navy/White, Terracotta/Wood, Pink/Maroon,
