@@ -6,7 +6,7 @@
 // profile frame, corner motifs), material palette, depth, size, dynamic
 // default and start state. Every variant keeps ◆ stretch / ▶ visibility /
 // ⇋ flip / ▦ array grips + front/accent colours via the app.
-import {f,shade,mute,ink,INK} from '../depth/engine.js?v=2.6';
+import {f,shade,mute,ink,INK} from '../depth/engine.js?v=2.7';
 
 export const VARIANT_STYLES=['Heritage','Modern','Minimal','Tropical','Colonial','Industrial','Art Deco','Vernacular','Coastal','Contemporary','Classic','Neo-Classical','Rustic','Urban','Courtyard','Hyderabadi','Deccan','Mediterranean','Scandinavian','Brutalist'];
 export const VARIANT_MATERIALS=[
