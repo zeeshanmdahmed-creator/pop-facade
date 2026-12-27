@@ -28,10 +28,15 @@ import * as waterfall from './glass-waterfall-corner.js';
 import * as sunFan from './sun-path-louvre-fan.js';
 import * as courtyard from './courtyard-void-frame.js';
 import * as waveParapet from './sculpted-wave-parapet.js';
-import {ELEMENTS_V10} from './catalog-v10.js?v=2.3';
-import {ELEMENTS_V11} from './catalog-v11.js?v=2.3';
-import {foliage,f} from '../depth/engine.js?v=2.3';
-import {buildVariants} from './variants-v20.js?v=2.3';
+import {ELEMENTS_V10} from './catalog-v10.js?v=2.4';
+import {ELEMENTS_V11} from './catalog-v11.js?v=2.4';
+import {foliage,f} from '../depth/engine.js?v=2.4';
+import {buildVariants} from './variants-v20.js?v=2.4';
+import {handDrawnElements} from './handdrawn-engine.js?v=2.4';
+import {BATCH1_A} from './handdrawn-batch1-a.js?v=2.4';
+import {BATCH1_B} from './handdrawn-batch1-b.js?v=2.4';
+import {BATCH1_C} from './handdrawn-batch1-c.js?v=2.4';
+import {BATCH1_D} from './handdrawn-batch1-d.js?v=2.4';
 const base=[portal,stepped,brow,tray,finRail,loggia,finScreen,folded,stone,corner,pivot,ribbon,pergola,planter,parapet,
   origami,waveRibbon,mashrabiya,cubeRoom,spiral,treePorch,moonGate,kinetic,terraced,ringWin,zigzag,waterfall,sunFan,courtyard,waveParapet]
   .map(m=>({...m.meta, draw:m.draw}));
@@ -47,11 +52,22 @@ const withDyn=e=>e.dyn?e:{...e,
       s+=`<circle cx="${f(cx)}" cy="${f(p.y+.55)}" r=".42" fill="#ffe2ae" opacity=".35"/><circle cx="${f(cx)}" cy="${f(p.y+.55)}" r=".11" fill="#fff3cf"/>`;}
     if(p.state==='Planted')s+=foliage(p.x+.3,p.y+p.h-1.05,p.w-.6,.85,'#6f9163',107,.75);
     return s;}};
-export const BASE_ELEMENTS=[...base.map(withDyn),...ELEMENTS_V10,...ELEMENTS_V11];
-// v2.0: 107 hand-built originals + 4,893 parametric variants = 5,000.
-// Nothing copied from Facade Studio Pro; categories mirror a facade
-// catalogue (Windows/Doors/Balconies prominent) with original artwork.
-export const VARIANTS=buildVariants(BASE_ELEMENTS,5000-BASE_ELEMENTS.length);
+export const ORIGINAL_BASES=[...base.map(withDyn),...ELEMENTS_V10,...ELEMENTS_V11];
+/* v2.4 Batch 1: individually authored hand-drawn definitions, NO grass.
+   Zeeshan rejected parametric variants — these replace them batch by batch
+   toward 5,000 hand-drawn. Honest counts exported for the UI. */
+export const BATCH1_ELEMENTS=handDrawnElements(
+  [...BATCH1_A,...BATCH1_B,...BATCH1_C,...BATCH1_D],'Batch 1');
+export const BASE_ELEMENTS=[...ORIGINAL_BASES,...BATCH1_ELEMENTS];
+// v2.4: 107 originals + Batch 1 hand-drawn + remaining parametric = 5,000.
+// Variants are generated from the ORIGINAL 107 only and sliced, so every
+// surviving variant keeps its exact v2.0-v2.3 id (saved projects safe);
+// the last variants in the old queue are the ones retired by Batch 1.
+export const VARIANTS=buildVariants(ORIGINAL_BASES,4893)
+  .slice(0,5000-BASE_ELEMENTS.length);
+export const HAND_DRAWN_COUNT=BASE_ELEMENTS.length;
+export const PARAMETRIC_COUNT=VARIANTS.length;
+export const BATCH1_COUNT=BATCH1_ELEMENTS.length;
 export const ELEMENTS=[...BASE_ELEMENTS,...VARIANTS];
 export const byId = Object.fromEntries(ELEMENTS.map(e=>[e.id,e]));
 // v2.2: category order copied exactly from Facade Studio Pro
