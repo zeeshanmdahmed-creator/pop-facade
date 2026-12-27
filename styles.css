@@ -141,3 +141,46 @@ aside select optgroup{background:#1e1e28;color:#ff7ab8}
 #catChips .chip{flex:0 0 auto;min-height:40px;padding:7px 12px;font-size:12px;background:#1e1e28;color:#fff;border:1px solid #333344}
 #catChips .chip.new{border-color:#7a2e5a;color:#ffd1e6}
 #catChips .chip.on{background:#ff2e88;color:#fff;border-color:#ff2e88}
+/* v2.1 library organisation — Facade Studio tabs + category accordion */
+#leftTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;position:sticky;top:-14px;z-index:5;background:#111116;padding:8px 0}
+#leftTabs button{min-height:48px;background:#1e1e28;color:#fff;border:1px solid #333344;font-size:13px}
+#leftTabs button.on{background:#ff2e88;border-color:#ff2e88;color:#fff}
+#libControls{display:flex;gap:6px;align-items:stretch;margin:8px 0 4px}
+#libControls #libSearch{flex:1;min-width:0;margin-top:0}
+#libControls button{min-height:48px;background:#1e1e28;color:#fff;border:1px solid #333344;flex:0 0 auto}
+#libControls button.on{background:#3a2a12;border-color:#c9a86a;color:#ffd9a0}
+.lib-cat{border:1px solid #333344;border-radius:12px;overflow:hidden;margin:8px 0;background:#17171f}
+.lib-cat.collection{border-color:#4a2440}
+.lib-cat-head{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;text-align:left;background:#1e1e28;color:#fff;border:none;border-radius:0;padding:10px 12px;font-size:14px}
+.lib-cat-head:hover{background:#2a1622;transform:none}
+.lib-chev{color:#ff7ab8;font-size:16px;flex:0 0 auto}
+.lib-cat-label{flex:1;min-width:0;font-weight:800}
+.lib-cat-count{font-family:ui-monospace,monospace;font-size:12.5px;font-weight:700;color:#ffd1e6;background:#111116;border:1px solid #3a3a4c;border-radius:999px;padding:3px 10px;flex:0 0 auto}
+.lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.lib-card{display:flex;flex-direction:column;min-width:0;border:1px solid #333344;border-radius:12px;background:#1e1e28;overflow:hidden}
+.lib-card .lib-item{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:transparent;border:none;border-radius:0;padding:8px 7px;color:#fff}
+.lib-card .lib-item:hover{background:#2a1622;transform:none}
+.lib-thumb{width:100%;height:84px;display:block;border-radius:8px;background:#f8f2e1}
+.lib-name{font-size:12px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lib-size{font-family:ui-monospace,monospace;font-size:10.5px;color:#a99fc0}
+.lib-badge{font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px}
+.lib-badge.hand{background:#ff2e88;color:#fff}
+.lib-badge.var{background:#2c2c3a;color:#ffd1e6;border:1px solid #4a2440}
+.lib-card .fav-btn{min-height:44px;background:transparent;border:none;border-top:1px solid #333344;border-radius:0;color:#a99fc0;font-size:11.5px;padding:6px}
+.lib-card .fav-btn.on{color:#ffd9a0}
+.lib-showing{padding:2px 12px 8px;font-size:12.5px;font-weight:800;color:#ff7ab8}
+.lib-more{display:block;width:calc(100% - 16px);margin:0 8px 10px;min-height:56px;background:#ff2e88;color:#fff;border-color:#ff2e88;font-size:14px}
+.lib-more small{display:block;font-size:11px;font-weight:600;opacity:.92;margin-top:2px}
+.lib-end{padding:0 12px 12px;font-size:12px;color:#8ef0b3;font-weight:700}
+.lib-sentinel{height:2px}
+.lib-divider{margin:18px 0 4px;font-size:13px;font-weight:800;color:#ff7ab8}
+.lib-divider small{display:block;color:#c9c2d4;font-size:11.5px;font-weight:400;line-height:1.5;margin-top:3px}
+@media(max-width:1180px){
+  .lib-grid{grid-template-columns:repeat(3,1fr)}
+  .lib-cat-head{min-height:56px;font-size:15px}
+  #leftTabs button{min-height:52px;font-size:14px}
+}
+@media(max-width:640px){.lib-grid{grid-template-columns:1fr 1fr}}
+
+@media(max-width:1180px){#leftTabs{grid-template-columns:repeat(4,1fr)}#leftTabs button{font-size:13px;padding:8px 4px}}
+@media(max-width:640px){#leftTabs{grid-template-columns:1fr 1fr}}
