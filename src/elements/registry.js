@@ -28,9 +28,10 @@ import * as waterfall from './glass-waterfall-corner.js';
 import * as sunFan from './sun-path-louvre-fan.js';
 import * as courtyard from './courtyard-void-frame.js';
 import * as waveParapet from './sculpted-wave-parapet.js';
-import {ELEMENTS_V10} from './catalog-v10.js';
-import {ELEMENTS_V11} from './catalog-v11.js';
-import {foliage,f} from '../depth/engine.js';
+import {ELEMENTS_V10} from './catalog-v10.js?v=2.0';
+import {ELEMENTS_V11} from './catalog-v11.js?v=2.0';
+import {foliage,f} from '../depth/engine.js?v=2.0';
+import {buildVariants} from './variants-v20.js?v=2.0';
 const base=[portal,stepped,brow,tray,finRail,loggia,finScreen,folded,stone,corner,pivot,ribbon,pergola,planter,parapet,
   origami,waveRibbon,mashrabiya,cubeRoom,spiral,treePorch,moonGate,kinetic,terraced,ringWin,zigzag,waterfall,sunFan,courtyard,waveParapet]
   .map(m=>({...m.meta, draw:m.draw}));
@@ -46,7 +47,12 @@ const withDyn=e=>e.dyn?e:{...e,
       s+=`<circle cx="${f(cx)}" cy="${f(p.y+.55)}" r=".42" fill="#ffe2ae" opacity=".35"/><circle cx="${f(cx)}" cy="${f(p.y+.55)}" r=".11" fill="#fff3cf"/>`;}
     if(p.state==='Planted')s+=foliage(p.x+.3,p.y+p.h-1.05,p.w-.6,.85,'#6f9163',107,.75);
     return s;}};
-export const ELEMENTS=[...base.map(withDyn),...ELEMENTS_V10,...ELEMENTS_V11];
+export const BASE_ELEMENTS=[...base.map(withDyn),...ELEMENTS_V10,...ELEMENTS_V11];
+// v2.0: 107 hand-built originals + 4,893 parametric variants = 5,000.
+// Nothing copied from Facade Studio Pro; categories mirror a facade
+// catalogue (Windows/Doors/Balconies prominent) with original artwork.
+export const VARIANTS=buildVariants(BASE_ELEMENTS,5000-BASE_ELEMENTS.length);
+export const ELEMENTS=[...BASE_ELEMENTS,...VARIANTS];
 export const byId = Object.fromEntries(ELEMENTS.map(e=>[e.id,e]));
 const CAT_ORDER=['Windows','Doors','Balconies','Structural & Projections','Cladding & Panels','Extras','Gates & Compound','Roof & Terrace','Railings & Parapet','Signature'];
 export const CATEGORIES = CAT_ORDER.filter(c=>ELEMENTS.some(e=>e.cat===c));
