@@ -1,6 +1,6 @@
-import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=2.1';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.1';
-import { GEN_PRESETS, buildGeneratedPreset } from './presets-v20.js?v=2.1';
+import { ELEMENTS, byId, CATEGORIES } from './elements/registry.js?v=2.2';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.2';
+import { GEN_PRESETS, buildGeneratedPreset } from './presets-v20.js?v=2.2';
 /* v2.0 APPROVED new categories (Zeeshan approved all; may add more).
    They sit alongside core Doors/Windows/Balconies/Cladding/Gates/Roof/
    Railings/Structural/Signature as category filters over the 5,000. */
@@ -22,6 +22,111 @@ const COLLECTIONS=[
 ];
 const inCollection=(e,name)=>{const c=COLLECTIONS.find(c=>c[0]===name);
   return c?c[1].test(e.name+' '+e.cat+' '+(e.pattern||'')):false;};
+
+/* v2.2 — ★ Boss Essentials: pinned top collection from the G+1..G+4 boss
+   PDF analysis (81 elevation images, report in boss-elevation-pdfs/).
+   These are the repeat-use elements Zeeshan will reach for on almost every
+   elevation, grouped by role with a why/frequency badge from the PDFs.
+   Collection only: every entry references an existing element (also in its
+   core category), so core categories still sum to exactly 5,000 and no
+   variant IDs shift. No boss/Facade artwork copied — grammar only. */
+const BOSS_ESSENTIAL_GROUPS=[
+ ['Massing & Frame',[
+  ['stacked-box-balcony','CORE · stacked cantilever box, G+1–G+4'],
+  ['portal-recess-bay','CORE · thick picture-frame bay'],
+  ['double-height-void','Double-height frame, G+2+'],
+  ['cantilever-beam-band','Cantilever shadow gap over GF'],
+  ['floating-slab-brow','Layered slab band, every floor'],
+  ['parapet-cap-light-slot','Designed parapet cap, never plain'],
+  ['exposed-frame-grid','Frame grid for stacked floors'],
+  ['arch-arcade-bay','Arcade bay, softer front'],
+  [['var','stacked-box-balcony','Deep Frame'],'Colourway-ready box variant'],
+ ]],
+ ['Balcony Void',[
+  ['tray-balcony','CORE · recessed glowing void'],
+  ['deep-shade-balcony','Deep void + wood soffit, premium'],
+  ['screened-loggia','Void + jali end screen'],
+  ['twin-arched-balcony-void','Twin arches, G+3 system'],
+  ['planter-edge-balcony','Balcony + planter edge'],
+  ['corner-balcony-wrap','Corner wrap, G+2+'],
+  ['curved-glass-balcony','Glass-front void, premium'],
+  ['pergola-balcony','Pergola over top balcony'],
+  [['var','tray-balcony','Deep Frame'],'Colourway-ready void variant'],
+ ]],
+ ['Windows & Vents',[
+  ['picture-window-frame','CORE · white box-framed window'],
+  ['oriel-window-box','Projecting box window'],
+  ['stepped-reveal-window','Stepped reveal, solid bay'],
+  ['ribbon-window-deep-mullions','Ribbon window, solid bay'],
+  ['slit-window-fins','Slit stair window + fins'],
+  ['vent-block-window','Small square vents in groups'],
+  ['porthole-cluster','Round/square accent vents'],
+  ['corner-wrap-window','Corner window wrap'],
+  [['var','picture-window-frame','Deep Frame'],'Colourway-ready window variant'],
+ ]],
+ ['Vertical Tie & Texture',[
+  ['deep-fin-screen','CORE · full-height fin screen tie'],
+  ['timber-batten-wall','Wood batten column / zone'],
+  ['fluted-stone-panels','Stone/texture floor zoning'],
+  ['shadow-gap-stone-field','Texture field, budget→premium'],
+  ['circular-cutout-column','Disc column tie, G+4'],
+  ['x-groove-column','X-groove column tie, G+4'],
+  ['checkerboard-corner-panel','Checker corner zoning, G+3'],
+  ['jaali-block-wall','Jaali screen / end panel'],
+  ['mashrabiya-geometric-screen','Geometric screen signature'],
+  ['stair-core-tower','Glass stair tower tie'],
+ ]],
+ ['Lighting & Glow',[
+  ['x-updown-wall-washer','★ Most repeated premium cue'],
+  ['wall-lantern-pair','Round/disc wall lights'],
+  ['gate-canopy-light','Porch/gate soffit downlights'],
+  ['house-number-totem','Lit house number at gate'],
+  ['name-plate-monolith','Lit name plate / signage'],
+ ]],
+ ['Green & Planters',[
+  ['hanging-planter-spill','Hanging spill from void/parapet'],
+  ['planter-lip-cascading-green','Planter lip, cascading green'],
+  ['low-hedge-compound','Hedge planter along compound'],
+  ['bench-planter','Entrance planter staging'],
+ ]],
+ ['Gate, Ground & Entry',[
+  ['sliding-slat-gate','CORE · slatted MS/wood gate'],
+  ['compound-wall-piers','Granite piers + compound wall'],
+  ['laser-cut-gate','Pattern gate, premium'],
+  ['arched-pedestrian-gate','Pedestrian side gate'],
+  ['pivot-entry-portal','Main door portal under box'],
+  ['recessed-porch-door','Recessed porch entry'],
+  ['double-leaf-carved-door','Wood main door'],
+  ['sidelight-entry-combo','Door + sidelight combo'],
+  [['var','sliding-slat-gate','Deep Frame'],'Colourway-ready gate variant'],
+ ]],
+ ['Commercial & Rails',[
+  ['roller-shutter-bay','CORE · shop shutter, G+2–G+4 GF'],
+  ['glass-fin-railing','Frameless glass rail, premium'],
+  ['cable-rail-system','SS cable rail, mid budget'],
+  ['vertical-bar-rail','SS bar rail, budget/mid'],
+  ['aluminium-louvre-cladding','Louvre block / vent panel'],
+ ]],
+];
+const resolveEssential=spec=>{
+  if(Array.isArray(spec)){
+    const [,baseId,profile]=spec;
+    return ELEMENTS.find(e=>e.variant&&e.baseId===baseId&&e.profile===profile)
+      ||ELEMENTS.find(e=>e.variant&&e.baseId===baseId)||byId[baseId];
+  }
+  return byId[spec];
+};
+const BOSS_ESSENTIAL_META={}; const BOSS_ESSENTIAL_ITEMS=[];
+for(const [group,entries] of BOSS_ESSENTIAL_GROUPS)
+  for(const [spec,why] of entries){
+    const e=resolveEssential(spec);
+    if(e&&!BOSS_ESSENTIAL_META[e.id]){
+      BOSS_ESSENTIAL_META[e.id]={group,why,order:BOSS_ESSENTIAL_ITEMS.length};
+      BOSS_ESSENTIAL_ITEMS.push(e);
+    }
+  }
+const BOSS_ESSENTIAL_LABEL='★ Boss Essentials — Use Every Time';
+
 
 
 // v0.4 proof presets echoing the 3 reference sheets (not verbatim copies)
@@ -694,7 +799,7 @@ function renderInspector(){
   act('delBtn',()=>{ S.items=S.items.filter((_,j)=>!selected.has(j)); selected.clear(); });
 }
 /* ---------- Library / layers / presets ---------- */
-/* ---------- v2.1 Library — organised exactly like Facade Studio Pro ----------
+/* ---------- v2.2 Library — organised exactly like Facade Studio Pro ----------
    Left-panel tabs (Presets / Elements / Project / Layers, one section at a
    time) + search / favourites / Expand-Collapse row + collapsible category
    accordion (chevron + label + count) + 2-column thumbnail cards with
@@ -707,15 +812,18 @@ function renderInspector(){
    labelled. */
 const LIB_PAGE=48, LIB_MORE=120;
 const LIB_SECTIONS=[
+  {key:'essentials:boss',label:BOSS_ESSENTIAL_LABEL,kind:'essentials',
+    items:BOSS_ESSENTIAL_ITEMS},
   ...CATEGORIES.map(c=>({key:'cat:'+c,label:c,kind:'core',
     items:ELEMENTS.filter(e=>e.cat===c)})),
   ...COLLECTIONS.map(([n])=>({key:'col:'+n,label:n,kind:'collection',
     items:ELEMENTS.filter(e=>inCollection(e,n))})),
 ];
-LIB_SECTIONS.forEach(sec=>sec.items.sort((a,b)=>
+LIB_SECTIONS.forEach(sec=>{ if(sec.kind==='essentials')return; // curated order
+  sec.items.sort((a,b)=>
   (a.variant?1:0)-(b.variant?1:0)||
-  String(a.code||a.name).localeCompare(String(b.code||b.name))));
-const libExpanded=new Set(['cat:Windows']); // Facade default: Windows open
+  String(a.code||a.name).localeCompare(String(b.code||b.name)));});
+const libExpanded=new Set(['essentials:boss']); // v2.2: Boss Essentials pinned open first
 const libShownMap={}; let libFavOnly=false, libObserver=null;
 const fmtN=n=>n.toLocaleString('en-IN');
 function libQuery(){ return ($('libSearch')?.value||'').trim().toLowerCase(); }
@@ -730,7 +838,8 @@ function libSectionItems(sec){
       e.cat.toLowerCase().includes(q)||(e.code||'').toLowerCase().includes(q)||
       (e.style||'').toLowerCase().includes(q)||(e.material||'').toLowerCase().includes(q)||
       (e.pattern||'').toLowerCase().includes(q)||(e.profile||'').toLowerCase().includes(q)||
-      (e.variant?'variant parametric':'hand-built original curated').includes(q);
+      (e.variant?'variant parametric':'hand-built original curated').includes(q)||
+      ((BOSS_ESSENTIAL_META[e.id]?.group+' '+BOSS_ESSENTIAL_META[e.id]?.why+' boss essentials use every time').toLowerCase().includes(q));
   });
 }
 /* Card thumbnail. Hand-built: real true-depth drawing. Variant: light
@@ -772,12 +881,14 @@ function libThumb(e,secKey){
 }
 function libCard(e,secKey){
   const fav=S.favs.includes(e.id);
+  const ess=secKey==='essentials:boss'?BOSS_ESSENTIAL_META[e.id]:null;
   return `<div class="lib-card">
     <button class="lib-item" data-add="${e.id}" aria-label="Add ${esc(e.name)} to elevation">
       ${libThumb(e,secKey)}
       <span class="lib-name">${esc(e.name)}</span>
       <span class="lib-size">${e.w}′ × ${e.h}′ · depth ${e.depth}″</span>
       <span class="lib-badge ${e.variant?'var':'hand'}">${e.variant?'Parametric variant · '+esc(e.code||''):'★ Hand-built original'}</span>
+      ${ess?`<span class="lib-why">${esc(ess.why)}</span>`:''}
     </button>
     <button class="fav-btn ${fav?'on':''}" data-fav="${e.id}" aria-pressed="${fav}"
       aria-label="${fav?'Remove':'Add'} ${esc(e.name)} ${fav?'from':'to'} favourites">${fav?'★ Favourite':'☆ Add favourite'}</button>
@@ -857,7 +968,8 @@ function renderLibrary(reset){
     ? `<strong>${fmtN(matchCore)}</strong> of ${fmtN(coreTotal)} elements match`+
       (q?` “${esc(q)}”`:'')+(libFavOnly?' · favourites only':'')+
       ` — matching categories are open below (collections repeat matches).`
-    : `<strong>${fmtN(coreTotal)} elements</strong> in ${CATEGORIES.length} core categories `+
+    : `<strong>📌 ${esc(BOSS_ESSENTIAL_LABEL)} (${fmtN(BOSS_ESSENTIAL_ITEMS.length)})</strong> pinned first — repeat-use kit from 81 boss elevations. `+
+      `<strong>${fmtN(coreTotal)} elements</strong> in ${CATEGORIES.length} core categories `+
       `(${CATEGORIES.map(c=>{const s=LIB_SECTIONS.find(x=>x.label===c);
         return esc(c)+' '+fmtN(s.items.length);}).join(' · ')})`+
       ` + ${COLLECTIONS.length} new-category collections below. Tap a category to open it.`;
@@ -876,19 +988,35 @@ function renderLibrary(reset){
     if(sec.kind==='collection'&&!dividerDone){dividerDone=true;
       html+=`<div class="lib-divider">New categories — collections<small>Approved additions. Elements here also appear in a core category above, so counts overlap — core categories above add up to 5,000.</small></div>`;}
     const open=filtering||libExpanded.has(sec.key);
-    const shown=open?Math.min(items.length,libShownMap[sec.key]||(filtering?24:LIB_PAGE)):0;
+    const isEss=sec.kind==='essentials';
+    const shown=open?(isEss?items.length
+      :Math.min(items.length,libShownMap[sec.key]||(filtering?24:LIB_PAGE))):0;
     if(open)libShownMap[sec.key]=shown;
+    let body='';
+    if(open&&isEss){
+      const keep=new Set(items.map(e=>e.id));
+      body=`<p class="lib-ess-note">Pinned collection from the G+1–G+4 boss PDF analysis (81 elevation images) — the elements you will use on almost every elevation, grouped by role. These also live in their core categories below, so counts overlap; core categories still add up to 5,000.</p>`+
+        BOSS_ESSENTIAL_GROUPS.map(([group])=>{
+          const gItems=items.filter(e=>keep.has(e.id)&&BOSS_ESSENTIAL_META[e.id]?.group===group);
+          return gItems.length?`<div class="lib-subhead">${esc(group)}<span>${gItems.length}</span></div>
+            <div class="lib-grid" data-lib-grid="${sec.key}" data-ess-group="${esc(group)}">${
+              gItems.map(e=>libCard(e,sec.key)).join('')}</div>`:'';
+        }).join('')+
+        `<div data-lib-foot="${sec.key}">${libFooter(sec,items,shown)}</div>`;
+    }else if(open){
+      body=`<div class="lib-grid" data-lib-grid="${sec.key}">${
+          items.slice(0,shown).map(e=>libCard(e,sec.key)).join('')||
+          '<p class="hint">No elements match.</p>'}</div>
+        <div data-lib-foot="${sec.key}">${libFooter(sec,items,shown)}</div>`;
+    }
     html+=`<div class="lib-cat ${sec.kind}">
       <button class="lib-cat-head" data-cat-toggle="${sec.key}" aria-expanded="${open}">
         <span class="lib-chev">${open?'▾':'▸'}</span>
-        <span class="lib-cat-label">${esc(sec.label)}</span>
+        <span class="lib-cat-label">${isEss?'📌 ':''}${esc(sec.label)}</span>
         <span class="lib-cat-count">${filtering&&items.length!==sec.items.length
           ?fmtN(items.length)+' / '+fmtN(sec.items.length):fmtN(sec.items.length)}</span>
       </button>
-      ${open?`<div class="lib-grid" data-lib-grid="${sec.key}">${
-          items.slice(0,shown).map(e=>libCard(e,sec.key)).join('')||
-          '<p class="hint">No elements match.</p>'}</div>
-        <div data-lib-foot="${sec.key}">${libFooter(sec,items,shown)}</div>`:''}
+      ${body}
     </div>`;
   }
   $('libList').innerHTML=html||`<p class="hint">No elements match “${esc(q)}”.</p>`;
@@ -1299,7 +1427,7 @@ proj('pFloors','floors',1);proj('pFloorH','floorH',1);proj('pParapet','parapet',
 proj('pWall','wall');proj('pAccent','accent'); if($('pDrawing'))proj('pDrawing','drawing'); if($('pScale'))proj('pScale','scale'); if($('pSheetTitle'))proj('pSheetTitle','sheetTitle');
 $('addFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.min(4,S.project.floors+1);syncProjectInputs();render();};
 $('removeFloorBtn').onclick=()=>{pushHistory();S.project.floors=Math.max(0,S.project.floors-1);syncProjectInputs();render();};
-/* v2.1 left-panel tabs + library controls (Facade Studio organisation) */
+/* v2.2 left-panel tabs + library controls (Facade Studio organisation) */
 { let libSearchT=null;
   $('libSearch').addEventListener('input',()=>{clearTimeout(libSearchT);
     libSearchT=setTimeout(()=>renderLibrary(true),120);});
@@ -1400,7 +1528,7 @@ addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName;
 });
 let rzT=null; addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,180);});
 syncProjectInputs(); renderLibrary(); renderPresets(); render();
-window.__PF={ELEMENTS,byId,CATEGORIES,GEN_PRESETS,buildGeneratedPreset,applyGenerated,COLLECTIONS,LIB_SECTIONS,libExpanded,libLoadMore,renderLibrary,
+window.__PF={ELEMENTS,byId,CATEGORIES,GEN_PRESETS,buildGeneratedPreset,applyGenerated,COLLECTIONS,LIB_SECTIONS,BOSS_ESSENTIAL_ITEMS,BOSS_ESSENTIAL_META,BOSS_ESSENTIAL_GROUPS,libExpanded,libLoadMore,renderLibrary,
   getState:()=>S,select:i=>{selected=new Set([i]);render();}};
 const _qp=new URLSearchParams(location.search).get('preset');
 if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPreset(); selected.clear(); syncProjectInputs(); render(); }
@@ -1433,5 +1561,5 @@ if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPre
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js?v=2.1').catch(()=>{});}
+    navigator.serviceWorker.register('sw.js?v=2.2').catch(()=>{});}
 })();
