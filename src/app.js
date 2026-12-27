@@ -1,6 +1,6 @@
-import { ELEMENTS, byId, CATEGORIES, HAND_DRAWN_COUNT, PARAMETRIC_COUNT, BATCH1_COUNT } from './elements/registry.js?v=2.4';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.4';
-import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=2.4';
+import { ELEMENTS, byId, CATEGORIES, HAND_DRAWN_COUNT, PARAMETRIC_COUNT, BATCH1_COUNT, LATEST_BATCH_LABEL, LATEST_BATCH_COUNT } from './elements/registry.js?v=2.5';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=2.5';
+import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=2.5';
 /* v2.0 APPROVED new categories (Zeeshan approved all; may add more).
    They sit alongside core Doors/Windows/Balconies/Cladding/Gates/Roof/
    Railings/Structural/Signature as category filters over the 5,000. */
@@ -795,7 +795,7 @@ function libSectionItems(sec){
       e.cat.toLowerCase().includes(q)||(e.code||'').toLowerCase().includes(q)||
       (e.style||'').toLowerCase().includes(q)||(e.material||'').toLowerCase().includes(q)||
       (e.pattern||'').toLowerCase().includes(q)||(e.profile||'').toLowerCase().includes(q)||
-      (e.variant?'variant parametric':e.handDrawn?'hand-drawn hand drawn batch 1 curated':'hand-built original curated').includes(q)||
+      (e.variant?'variant parametric':e.handDrawn?'hand-drawn hand drawn batch curated':'hand-built original curated').includes(q)||
       ((BOSS_ESSENTIAL_META[e.id]?.group+' '+BOSS_ESSENTIAL_META[e.id]?.why+' boss essentials use every time').toLowerCase().includes(q));
   });
 }
@@ -925,7 +925,7 @@ function renderLibrary(reset){
     ? `<strong>${fmtN(matchCore)}</strong> of ${fmtN(coreTotal)} elements match`+
       (q?` “${esc(q)}”`:'')+(libFavOnly?' · favourites only':'')+
       ` — matching categories are open below (collections repeat matches).`
-    : `<strong>✎ Hand-drawn ${fmtN(HAND_DRAWN_COUNT)} / 5,000 (${(HAND_DRAWN_COUNT/50).toFixed(1)}%)</strong> · Batch 1 added ${fmtN(BATCH1_COUNT)} new hand-drawn, no grass · parametric remaining ${fmtN(PARAMETRIC_COUNT)}${libHideParam?' (hidden — tap Parametric: Hidden to show)':' (shown last in each category)'}. `+
+    : `<strong>✎ Hand-drawn ${fmtN(HAND_DRAWN_COUNT)} / 5,000 (${(HAND_DRAWN_COUNT/50).toFixed(1)}%)</strong> · ${LATEST_BATCH_LABEL} added ${fmtN(LATEST_BATCH_COUNT)} new hand-drawn, no grass · parametric remaining ${fmtN(PARAMETRIC_COUNT)}${libHideParam?' (hidden — tap Parametric: Hidden to show)':' (shown last in each category)'}. `+
       `<strong>📌 ${esc(BOSS_ESSENTIAL_LABEL)} (${fmtN(BOSS_ESSENTIAL_ITEMS.length)})</strong> pinned first. `+
       `<strong>${fmtN(coreTotal)} elements</strong> in ${CATEGORIES.length} core categories `+
       `(${CATEGORIES.map(c=>{const s=LIB_SECTIONS.find(x=>x.label===c);
@@ -1439,5 +1439,5 @@ if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPre
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js?v=2.4').catch(()=>{});}
+    navigator.serviceWorker.register('sw.js?v=2.5').catch(()=>{});}
 })();
