@@ -1,3 +1,13 @@
+# PopFacade v2.4 — Batch 1 hand-drawn (240) + Grass toggle
+Zeeshan rejected parametric elements. Batch 1: 240 individually authored
+hand-drawn elements (no grass), hand-drawn total 347/5,000 (6.9%),
+parametric remaining 4,653 and hidden by default (toggle in library).
+🌿 Grass: Off by default in toolbar — foliage/planter/hedge layers
+stripped from elements, presets, colourways and exports; persists.
+524 presets + Boss Essentials 60 verified hand-drawn only.
+QA: qa-v24/ (validate.mjs, test.mjs, contact-batch1.svg).
+Headless only; Zeeshan iPad verdict pending.
+
 # PopFacade v2.3 — all 524 presets analysed + corrected
 Every preset rebuilt on one aligned boss-grammar builder
 (`src/presets-v23.js`): balcony bay in portal frame + solid window bay on
