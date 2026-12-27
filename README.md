@@ -108,3 +108,6 @@ Proper presets: curated 24 audited (were 9–16 elements) and enriched to >=15 e
 
 # PopFacade v2.5 — Batch 2 hand-drawn (480)
 Hand-drawn 827/5,000 (16.5%), parametric 4,173 hidden by default. Batch 2: 480 individually authored, no grass. Grass toggle default Off. QA qa-v25/.
+
+# PopFacade v2.6 — Batch 3 hand-drawn (480)
+Hand-drawn 1,307/5,000 (26.1%), parametric 3,693 hidden by default. No grass in Batch 3. QA qa-v26/.
