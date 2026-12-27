@@ -1,6 +1,6 @@
-import { ELEMENTS, byId, CATEGORIES, HAND_DRAWN_COUNT, PARAMETRIC_COUNT, BATCH1_COUNT, LATEST_BATCH_LABEL, LATEST_BATCH_COUNT } from './elements/registry.js?v=3.5';
-import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=3.5';
-import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=3.5';
+import { ELEMENTS, byId, CATEGORIES, HAND_DRAWN_COUNT, PARAMETRIC_COUNT, BATCH1_COUNT, LATEST_BATCH_LABEL, LATEST_BATCH_COUNT } from './elements/registry.js?v=3.6';
+import { shade, foliage, woodSlats, f, ink, hatch, wash, woodGrain, tree, hedge, dapple, INK, patternFill } from './depth/engine.js?v=3.6';
+import { GEN_PRESETS, buildGeneratedPreset, buildElevation } from './presets-v23.js?v=3.6';
 /* v2.0 APPROVED new categories (Zeeshan approved all; may add more).
    They sit alongside core Doors/Windows/Balconies/Cladding/Gates/Roof/
    Railings/Structural/Signature as category filters over the 5,000. */
@@ -398,7 +398,7 @@ function host(){
     s+=levelMarkers()+leaders()+detailCallouts()+titleBlock();
   }
   if(S.refImg && S.refOp>0) s+=`<image href="${S.refImg}" x="2" y="1" width="36" height="32" opacity="${S.refOp/100}" preserveAspectRatio="xMidYMid meet"/>`;
-  if(v.grid){ s+='<g stroke="#ff2e88" stroke-width=".025" opacity=".35">';
+  if(v.grid){ s+='<g stroke="#1D4ED8" stroke-width=".025" opacity=".35">';
     for(let x=0;x<=40;x+=2) s+=`<line x1="${x}" y1="0" x2="${x}" y2="34"/>`;
     for(let y=0;y<=34;y+=2) s+=`<line x1="0" y1="${y}" x2="40" y2="${y}"/>`; s+='</g>'; }
   if(!technical && v.dims){ const ftIn=n=>`${Math.floor(n)}'-${Math.round((n%1)*12)}"`;
@@ -683,7 +683,7 @@ function bindDrag(){
 /* ---------- Inspector ---------- */
 function renderInspector(){
   const b=$('inspBody'), it=selItem();
-  if(!it){ b.innerHTML='<p class="hint">Tap an element, then drag the pink corner/edge handles to resize, ↻ to rotate, body to move. Shift-click for multi-select. Library → category → element adds new ones.</p>'; return; }
+  if(!it){ b.innerHTML='<p class="hint">Tap an element, then drag the blue corner/edge handles to resize, ↻ to rotate, body to move. Shift-click for multi-select. Library → category → element adds new ones.</p>'; return; }
   const e=byId[it.type], multi=selected.size>1;
   b.innerHTML=`<div class="insp-name">${esc(e.name)}${multi?` +${selected.size-1} more`:''}</div>
     <div class="insp-cat">${e.cat} · Library → ${e.cat} → ${e.name}${e.variant?`<br>Parametric variant · ${e.style} · ${e.material} · ${e.pattern} · ${e.profile}`:e.handDrawn?`<br>✎ Hand-drawn · ${e.batch} · no grass`:'<br>★ Hand-built original'}</div>
@@ -1449,5 +1449,5 @@ if(_qp!==null && BUILTIN_PRESETS[+_qp]){ BUILTIN_PRESETS[+_qp].apply();enrichPre
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchActive=false;};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js?v=3.5').catch(()=>{});}
+    navigator.serviceWorker.register('sw.js?v=3.6').catch(()=>{});}
 })();
