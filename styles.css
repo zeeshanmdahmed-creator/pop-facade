@@ -333,8 +333,8 @@ aside::-webkit-scrollbar-thumb:hover{background:var(--fs-faint)}
 #delBtn{background:#fff;color:#b91c1c;border-color:#fecaca}#delBtn:hover{background:#fef2f2;color:#991b1b}
 
 /* v4.0 simple clean — stage ratio + preset desc */
-#stage svg{width:min(100%,calc(76dvh * 120 / 80))}
+#stage svg{width:min(100%,calc(76dvh * 120 / 91))}
 .preset-item small{color:var(--fs-muted)}
 .preset-item{min-height:52px}
 #leftTabs{grid-template-columns:repeat(3,1fr)}
-@media(max-width:1180px){#stage svg{width:min(100%,calc((100dvh - 215px) * 120 / 80))}}
+@media(max-width:1180px){#stage svg{width:min(100%,calc((100dvh - 215px) * 120 / 91))}}
