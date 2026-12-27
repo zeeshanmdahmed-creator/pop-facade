@@ -4,7 +4,7 @@
 // designed parapet, slatted gate / roller shutter. Curated palettes only.
 // Items are generated on demand when a preset is loaded (iPad-fast);
 // metadata for all 500 is tiny. Composition hash per preset is unique.
-import {ELEMENTS} from './elements/registry.js?v=2.0';
+import {ELEMENTS} from './elements/registry.js?v=2.1';
 
 const STYLES=['Heritage','Modern','Minimal','Tropical','Colonial','Industrial','Art Deco','Vernacular','Coastal','Contemporary','Classic','Courtyard','Hyderabadi','Deccan','Mediterranean','Scandinavian'];
 const ARCHETYPES=['Hero Box','Stacked Repeat','Rental Repeat','Alternating Frame','Corner Wrap','Arcade Bay','Screen House','Glass Villa','Frame House','Terrace Living','Gatehouse','Pilotis House'];
